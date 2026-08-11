@@ -352,7 +352,11 @@ export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem })
 
           {/* ── RIGHT STICKY COLUMN ── */}
           <div className="">
-  <BookingPanel price={clinic?.per_treatment_price} />
+  <BookingPanel
+    clinicId={clinic?.id}
+    clinicName={clinic?.name}
+    price={clinic?.per_treatment_price}
+  />
 </div>
 
         </div>

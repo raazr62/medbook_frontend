@@ -1,7 +1,20 @@
 import { Link } from "react-router-dom";
 
-function BookingPanel({ price = "74" }: { price?: string }) {
+function BookingPanel({
+  clinicId,
+  clinicName,
+  price = "74",
+}: {
+  clinicId?: number;
+  clinicName?: string;
+  price?: string;
+}) {
   const displayPrice = price.startsWith("$") ? price : `$${price}`;
+  const bookingParams = new URLSearchParams();
+
+  if (clinicId) bookingParams.set("clinic", String(clinicId));
+  if (clinicName) bookingParams.set("clinicName", clinicName);
+  if (price) bookingParams.set("price", price);
 
   return (
     <div className="sticky top-6 self-start bg-white rounded-2xl border border-gray-100 shadow-md p-5 flex flex-col gap-4">
@@ -11,7 +24,7 @@ function BookingPanel({ price = "74" }: { price?: string }) {
       </div>
 
       <Link
-      to={"/booking-form"}
+      to={`/booking-form?${bookingParams.toString()}`}
         className="w-full py-3 rounded-xl text-white text-sm font-semibold transition-opacity hover:opacity-90 text-center"
         style={{ background: "linear-gradient(135deg, #38bdf8, #0ea5e9)" }}
       >

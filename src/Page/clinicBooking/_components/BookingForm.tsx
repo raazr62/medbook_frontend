@@ -1,4 +1,11 @@
-import { useState, useRef } from "react";
+import { useState, useRef, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
+import {
+  ClinicApiError,
+  createAppointment,
+  type AppointmentSchedule,
+} from "../../../lib/clinicApi";
+import { useAuthStore } from "../../../store/authStore";
 
 // ── Types ──────────────────────────────────────────────
 type ShiftOption = "Morning shift" | "Afternoon shift" | "Evening shift";
@@ -8,6 +15,20 @@ interface SelectedDate {
   day: number;
   shift: ShiftOption;
 }
+
+type PatientFormValues = {
+  fullName: string;
+  email: string;
+  phone: string;
+  birthDate: string;
+  language: string;
+};
+
+type HomeClinicValues = {
+  country: string;
+  clinicName: string;
+  consultantName: string;
+};
 
 // ── Helpers ─────────────────────────────────────────────
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -20,6 +41,30 @@ const SHIFTS: ShiftOption[] = ["Morning shift","Afternoon shift","Evening shift"
 
 function getDayName(year: number, month: number, day: number) {
   return FULL_DAY_NAMES[new Date(year, month, day).getDay()];
+}
+
+function formatTreatmentDate(year: number, month: number, day: number) {
+  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function mapShift(shift: ShiftOption): AppointmentSchedule["shift"] {
+  if (shift === "Afternoon shift") return "afternoon";
+  if (shift === "Evening shift") return "evening";
+  return "morning";
+}
+
+function normalizeBirthDate(value: string) {
+  const trimmed = value.trim();
+  const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+  const slashDate = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+
+  if (isoDate.test(trimmed)) return trimmed;
+
+  const match = trimmed.match(slashDate);
+  if (!match) return trimmed;
+
+  const [, day, month, year] = match;
+  return `${year}-${month}-${day}`;
 }
 
 
@@ -97,6 +142,7 @@ function InteractiveCalendar({
           const isSelected = selectedDays.includes(day);
           return (
             <button
+              type="button"
               key={idx}
               onClick={() => onToggleDay(day)}
               className={`flex items-center justify-center h-8 w-8 mx-auto rounded-full text-[12px] font-medium transition-all
@@ -133,6 +179,7 @@ function ShiftRow({
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <button
+            type="button"
             onClick={() => setOpen((v) => !v)}
             className="w-full flex items-center justify-between border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-600 bg-white hover:border-gray-300 transition-colors"
           >
@@ -143,6 +190,7 @@ function ShiftRow({
             <div className="absolute top-full left-0 mt-1 w-full bg-white border border-gray-100 rounded-lg shadow-lg z-10 overflow-hidden">
               {SHIFTS.map((s) => (
                 <button
+                  type="button"
                   key={s}
                   onClick={() => { onChangeShift(s); setOpen(false); }}
                   className={`w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-sky-50 hover:text-sky-500 ${
@@ -156,6 +204,7 @@ function ShiftRow({
           )}
         </div>
         <button
+          type="button"
           onClick={onRemove}
           className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors"
         >
@@ -167,8 +216,24 @@ function ShiftRow({
 }
 
 // ── Right Panel ─────────────────────────────────────────
-function BookingSummaryPanel({ selectedCount }: { selectedCount: number }) {
-  const total = 79 * selectedCount;
+function BookingSummaryPanel({
+  selectedCount,
+  clinicName,
+  price,
+  isSubmitting,
+  submitError,
+  submitSuccess,
+  onConfirm,
+}: {
+  selectedCount: number;
+  clinicName: string;
+  price: number;
+  isSubmitting: boolean;
+  submitError: string | null;
+  submitSuccess: string | null;
+  onConfirm: () => void;
+}) {
+  const total = price * selectedCount;
   return (
     <div className="sticky top-6 flex flex-col gap-4">
       {/* Clinic card */}
@@ -180,7 +245,7 @@ function BookingSummaryPanel({ selectedCount }: { selectedCount: number }) {
             className="w-16 h-16 rounded-xl object-cover shrink-0"
           />
           <div>
-            <h3 className="text-sm font-bold text-gray-800 mb-1">City Medical Center</h3>
+            <h3 className="text-sm font-bold text-gray-800 mb-1">{clinicName}</h3>
             <p className="text-xs text-gray-400 leading-relaxed">
               Block 21A, Orchard Boulevard, #12-144<br />
               Orchard Gateway Tower 2, Near Somerset<br />
@@ -195,20 +260,25 @@ function BookingSummaryPanel({ selectedCount }: { selectedCount: number }) {
         <div>
           <p className="text-sm font-semibold text-gray-700 mb-3">Price Details</p>
           <div className="flex justify-between items-center text-sm text-gray-600 mb-4">
-            <span>$79 × {selectedCount} treatment{selectedCount !== 1 ? "s" : ""}</span>
+            <span>${price} × {selectedCount} treatment{selectedCount !== 1 ? "s" : ""}</span>
             <span className="font-semibold text-gray-800">${total}</span>
           </div>
           <button
+            type="button"
+            onClick={onConfirm}
+            disabled={selectedCount === 0 || isSubmitting}
             className="w-full py-2.5 rounded-xl text-sm font-semibold transition-all"
             style={{
-              background: selectedCount > 0
+              background: selectedCount > 0 && !isSubmitting
                 ? "linear-gradient(135deg, #38bdf8, #0ea5e9)"
                 : "#e5e7eb",
-              color: selectedCount > 0 ? "white" : "#9ca3af",
+              color: selectedCount > 0 && !isSubmitting ? "white" : "#9ca3af",
             }}
           >
-            Confirm Your Booking
+            {isSubmitting ? "Confirming..." : "Confirm Your Booking"}
           </button>
+          {submitError && <p className="mt-3 text-xs text-red-500">{submitError}</p>}
+          {submitSuccess && <p className="mt-3 text-xs text-green-500">{submitSuccess}</p>}
         </div>
       </div>
     </div>
@@ -217,20 +287,40 @@ function BookingSummaryPanel({ selectedCount }: { selectedCount: number }) {
 
 // ── Main Page ───────────────────────────────────────────
 export default function BookAppointmentPage() {
-  const YEAR = 2025;
+  const [searchParams] = useSearchParams();
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const YEAR = 2026;
   const MONTH = 10; // November
+  const clinicId = searchParams.get("clinic") ?? "3";
+  const clinicName = searchParams.get("clinicName") ?? "City Medical Center";
+  const priceFromParams = Number.parseFloat(searchParams.get("price") ?? "79");
+  const price = Number.isFinite(priceFromParams) ? priceFromParams : 79;
 
   const [selectedDates, setSelectedDates] = useState<SelectedDate[]>([
     { day: 23, shift: "Morning shift" },
-    { day: 26, shift: "Morning shift" },
-    { day: 27, shift: "Morning shift" },
+    { day: 26, shift: "Afternoon shift" },
   ]);
 
+  const [patientDetails, setPatientDetails] = useState<PatientFormValues>({
+    fullName: "",
+    email: "",
+    phone: "",
+    birthDate: "",
+    language: "English",
+  });
+  const [homeClinic, setHomeClinic] = useState<HomeClinicValues>({
+    country: "Singapore",
+    clinicName: "",
+    consultantName: "",
+  });
   const [treatment, setTreatment] = useState<TreatmentType>("Dialysis HD");
   const [patientStatus, setPatientStatus] = useState({ hiv: false, hbv: false, hcv: false });
   const [insurance, setInsurance] = useState({ ehic: false, ghic: false });
   const [carepartner, setCarepartner] = useState(false);
-  const [uploadedFile, setUploadedFile] = useState<string | null>(null);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const selectedDays = selectedDates.map((d) => d.day);
@@ -258,10 +348,83 @@ export default function BookAppointmentPage() {
     return `${dayName}, ${MONTH_NAMES[MONTH]} ${day}`;
   }
 
+  async function handleSubmit(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
+    setSubmitError(null);
+    setSubmitSuccess(null);
+
+    if (selectedDates.length === 0) {
+      setSubmitError("Please select at least one treatment date.");
+      return;
+    }
+
+    if (
+      !patientDetails.fullName.trim() ||
+      !patientDetails.email.trim() ||
+      !patientDetails.phone.trim() ||
+      !patientDetails.birthDate.trim()
+    ) {
+      setSubmitError("Please complete the patient details before booking.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      await createAppointment(
+        {
+          clinic: clinicId,
+          patient_detail: {
+            full_name: patientDetails.fullName.trim(),
+            email: patientDetails.email.trim(),
+            phone: patientDetails.phone.trim(),
+            birth_date: normalizeBirthDate(patientDetails.birthDate),
+            language: patientDetails.language,
+          },
+          schedules: selectedDates.map(({ day, shift }) => ({
+            treatment_date: formatTreatmentDate(YEAR, MONTH, day),
+            shift: mapShift(shift),
+          })),
+          health_status: {
+            hivpositive: patientStatus.hiv,
+            hbvpositive: patientStatus.hbv,
+            hcvpositive: patientStatus.hcv,
+          },
+          insurance: {
+            ehic_holder: insurance.ehic,
+            ghic_holder: insurance.ghic,
+          },
+          treatment_type: {
+            treatment_type: treatment === "Dialysis HD" ? "HD" : "HDF",
+          },
+          care_partner: {
+            bringing_partner: carepartner,
+          },
+          home_clinic: {
+            clinic_name: homeClinic.clinicName.trim(),
+            home_clinic_consultant_name: homeClinic.consultantName.trim(),
+          },
+          medical_reports: uploadedFile,
+        },
+        accessToken
+      );
+
+      setSubmitSuccess("Your appointment request has been submitted.");
+    } catch (error) {
+      setSubmitError(
+        error instanceof ClinicApiError
+          ? error.message
+          : "Unable to submit your appointment. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-white">
       <div className="max-w-7xl mx-auto px-8 py-10">
-        <div className="flex gap-10 items-start">
+        <form className="flex gap-10 items-start" onSubmit={handleSubmit}>
 
           {/* ── LEFT COLUMN ── */}
           <div className="flex-1 min-w-0">
@@ -321,6 +484,13 @@ export default function BookAppointmentPage() {
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">Full Name</label>
                   <input
                     type="text"
+                    value={patientDetails.fullName}
+                    onChange={(e) =>
+                      setPatientDetails((details) => ({
+                        ...details,
+                        fullName: e.target.value,
+                      }))
+                    }
                     placeholder="Enter your full name"
                     className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:border-sky-300 transition-colors"
                   />
@@ -331,6 +501,13 @@ export default function BookAppointmentPage() {
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">Email Address</label>
                   <input
                     type="email"
+                    value={patientDetails.email}
+                    onChange={(e) =>
+                      setPatientDetails((details) => ({
+                        ...details,
+                        email: e.target.value,
+                      }))
+                    }
                     placeholder="email@example.com"
                     className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:border-sky-300 transition-colors"
                   />
@@ -346,6 +523,13 @@ export default function BookAppointmentPage() {
                     </div>
                     <input
                       type="tel"
+                      value={patientDetails.phone}
+                      onChange={(e) =>
+                        setPatientDetails((details) => ({
+                          ...details,
+                          phone: e.target.value,
+                        }))
+                      }
                       placeholder="111 222 333 444"
                       className="flex-1 px-4 py-2.5 text-sm text-gray-700 placeholder-gray-300 focus:outline-none bg-white"
                     />
@@ -358,6 +542,13 @@ export default function BookAppointmentPage() {
                   <div className="relative">
                     <input
                       type="text"
+                      value={patientDetails.birthDate}
+                      onChange={(e) =>
+                        setPatientDetails((details) => ({
+                          ...details,
+                          birthDate: e.target.value,
+                        }))
+                      }
                       placeholder="dd/mm/yyyy"
                       className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:border-sky-300 transition-colors pr-10"
                     />
@@ -371,7 +562,16 @@ export default function BookAppointmentPage() {
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">Language Preference</label>
                   <div className="relative">
-                    <select className="w-full appearance-none border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-600 focus:outline-none focus:border-sky-300 transition-colors bg-white pr-10">
+                    <select
+                      value={patientDetails.language}
+                      onChange={(e) =>
+                        setPatientDetails((details) => ({
+                          ...details,
+                          language: e.target.value,
+                        }))
+                      }
+                      className="w-full appearance-none border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-600 focus:outline-none focus:border-sky-300 transition-colors bg-white pr-10"
+                    >
                       <option>English</option>
                       <option>Arabic</option>
                       <option>French</option>
@@ -432,6 +632,7 @@ export default function BookAppointmentPage() {
                   <div className="flex gap-2">
                     {(["Dialysis HD", "Dialysis HDF"] as TreatmentType[]).map((t) => (
                       <button
+                        type="button"
                         key={t}
                         onClick={() => setTreatment(t)}
                         className="px-5 py-2 rounded-full text-sm font-semibold border transition-all"
@@ -471,7 +672,16 @@ export default function BookAppointmentPage() {
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">Home Clinic Country</label>
                   <div className="relative">
-                    <select className="w-full appearance-none border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-600 focus:outline-none focus:border-sky-300 transition-colors bg-white pr-10">
+                    <select
+                      value={homeClinic.country}
+                      onChange={(e) =>
+                        setHomeClinic((clinic) => ({
+                          ...clinic,
+                          country: e.target.value,
+                        }))
+                      }
+                      className="w-full appearance-none border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-600 focus:outline-none focus:border-sky-300 transition-colors bg-white pr-10"
+                    >
                       <option>Singapore</option>
                       <option>United Arab Emirates</option>
                       <option>United Kingdom</option>
@@ -488,6 +698,13 @@ export default function BookAppointmentPage() {
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">Home Clinic Name</label>
                   <input
                     type="text"
+                    value={homeClinic.clinicName}
+                    onChange={(e) =>
+                      setHomeClinic((clinic) => ({
+                        ...clinic,
+                        clinicName: e.target.value,
+                      }))
+                    }
                     placeholder="Clinic Name"
                     className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:border-sky-300 transition-colors"
                   />
@@ -496,6 +713,13 @@ export default function BookAppointmentPage() {
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">Home Clinic Consultant Name</label>
                   <input
                     type="text"
+                    value={homeClinic.consultantName}
+                    onChange={(e) =>
+                      setHomeClinic((clinic) => ({
+                        ...clinic,
+                        consultantName: e.target.value,
+                      }))
+                    }
                     placeholder="Consultant Name"
                     className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:border-sky-300 transition-colors"
                   />
@@ -516,22 +740,23 @@ export default function BookAppointmentPage() {
                 type="file"
                 ref={fileRef}
                 className="hidden"
-                accept=".pdf,.jpg,.jpeg,.png"
+                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
-                  if (f) setUploadedFile(f.name);
+                  if (f) setUploadedFile(f);
                 }}
               />
               <button
+                type="button"
                 onClick={() => fileRef.current?.click()}
                 className="w-full border-2 border-dashed border-gray-200 rounded-xl py-8 flex flex-col items-center justify-center hover:border-sky-300 transition-colors"
               >
                 <UploadIcon />
                 {uploadedFile ? (
-                  <p className="text-sm text-sky-500 font-medium">{uploadedFile}</p>
+                  <p className="text-sm text-sky-500 font-medium">{uploadedFile.name}</p>
                 ) : (
                   <p className="text-xs text-gray-400 text-center">
-                    Select a file to upload. Formats: PDF,<br />JPG, PNG. Max size: 5MB.
+                    Select a file to upload. Formats: PDF, DOC,<br />JPG, PNG. Max size: 5MB.
                   </p>
                 )}
               </button>
@@ -541,10 +766,18 @@ export default function BookAppointmentPage() {
 
           {/* ── RIGHT STICKY COLUMN ── */}
           <div className="">
-            <BookingSummaryPanel selectedCount={selectedDates.length} />
+            <BookingSummaryPanel
+              selectedCount={selectedDates.length}
+              clinicName={clinicName}
+              price={price}
+              isSubmitting={isSubmitting}
+              submitError={submitError}
+              submitSuccess={submitSuccess}
+              onConfirm={() => void handleSubmit()}
+            />
           </div>
 
-        </div>
+        </form>
       </div>
     </div>
   );

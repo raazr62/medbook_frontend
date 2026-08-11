@@ -3,6 +3,12 @@
 import { Download, Star, Package, Calendar, Clock, MapPin } from "lucide-react";
 import ReviewModal from "./ReviewModal";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  getAppointments,
+  type AppointmentListItem,
+} from "../../../lib/clinicApi";
+import { useAuthStore } from "../../../store/authStore";
 
 interface Booking {
   id: string;
@@ -16,36 +22,78 @@ interface Booking {
   location: string;
 }
 
-const bookings: Booking[] = [
-  {
-    id: "1",
-    instituteName: "City Health Institute",
-    status: "Completed",
-    bookingId: "BK-2024-1234",
-    amount: 450.0,
-    treatmentType: "Dialysis HD",
-    treatmentDates: "Dec 15, 2024 - Dec 22, 2024",
-    selectedShift: "Morning",
-    location: "New York, NY",
-  },
-  {
-    id: "2",
-    instituteName: "City Health Institute",
-    status: "Completed",
-    bookingId: "BK-2024-1234",
-    amount: 450.0,
-    treatmentType: "Dialysis HD",
-    treatmentDates: "Dec 15, 2024 - Dec 22, 2024",
-    selectedShift: "Morning",
-    location: "New York, NY",
-  },
-];
-
 const statusStyles: Record<Booking["status"], string> = {
   Completed: "bg-green-100 text-green-600",
   Pending: "bg-yellow-100 text-yellow-600",
   Cancelled: "bg-red-100 text-red-600",
 };
+
+const formatStatus = (status: string): Booking["status"] => {
+  const normalized = status.toLowerCase();
+
+  if (normalized === "completed") return "Completed";
+  if (normalized === "cancelled" || normalized === "canceled") return "Cancelled";
+  return "Pending";
+};
+
+const formatTreatmentType = (type: string) => {
+  if (type === "HD") return "Dialysis HD";
+  if (type === "HDF") return "Dialysis HDF";
+  return type || "Not available";
+};
+
+const formatDate = (value: string) => {
+  const date = new Date(`${value}T00:00:00`);
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
+
+const formatTreatmentDates = (schedules: AppointmentListItem["schedules"]) => {
+  if (schedules.length === 0) return "Not available";
+
+  const sortedSchedules = [...schedules].sort((a, b) =>
+    a.treatment_date.localeCompare(b.treatment_date)
+  );
+
+  if (sortedSchedules.length === 1) {
+    return formatDate(sortedSchedules[0].treatment_date);
+  }
+
+  return `${formatDate(sortedSchedules[0].treatment_date)} - ${formatDate(
+    sortedSchedules[sortedSchedules.length - 1].treatment_date
+  )}`;
+};
+
+const formatShift = (shift: string) =>
+  shift ? `${shift.charAt(0).toUpperCase()}${shift.slice(1)}` : "Not available";
+
+const formatSelectedShift = (schedules: AppointmentListItem["schedules"]) => {
+  if (schedules.length === 0) return "Not available";
+
+  const uniqueShifts = Array.from(
+    new Set(schedules.map((schedule) => formatShift(schedule.shift)))
+  );
+
+  return uniqueShifts.join(", ");
+};
+
+const mapAppointmentToBooking = (appointment: AppointmentListItem): Booking => ({
+  id: String(appointment.id),
+  instituteName: `Clinic #${appointment.clinic}`,
+  status: formatStatus(appointment.status),
+  bookingId: appointment.appointment_id,
+  amount: 0,
+  treatmentType: formatTreatmentType(appointment.treatment_type.treatment_type),
+  treatmentDates: formatTreatmentDates(appointment.schedules),
+  selectedShift: formatSelectedShift(appointment.schedules),
+  location: "Not available",
+});
 
 const BookingCard = ({ booking }: { booking: Booking }) => {
     const [openModal, setOpenModal] = useState(false);
@@ -143,9 +191,30 @@ const BookingCard = ({ booking }: { booking: Booking }) => {
 };
 
 const BookingHistory = () => {
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ["appointments", accessToken],
+    queryFn: () => getAppointments(accessToken),
+  });
+
+  const apiBookings = data?.data.map(mapAppointmentToBooking) ?? [];
+
   return (
     <div className="flex flex-col gap-4 p-5 rounded-3xl bg-gray-100">
-      {bookings.map((booking) => (
+      {isLoading && (
+        <p className="text-sm text-gray-500">Loading bookings...</p>
+      )}
+      {isError && (
+        <p className="text-sm text-red-500">
+          {error instanceof Error
+            ? error.message
+            : "Unable to load booking history."}
+        </p>
+      )}
+      {!isLoading && !isError && apiBookings.length === 0 && (
+        <p className="text-sm text-gray-500">No bookings found.</p>
+      )}
+      {!isLoading && !isError && apiBookings.map((booking) => (
         <BookingCard key={booking.id} booking={booking} />
       ))}
     </div>
