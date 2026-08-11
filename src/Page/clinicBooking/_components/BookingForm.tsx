@@ -1,9 +1,12 @@
-import { useState, useRef, type FormEvent } from "react";
+import { useEffect, useMemo, useState, useRef, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   ClinicApiError,
   createAppointment,
+  getBookedSlots,
   type AppointmentSchedule,
+  type BookedSlot,
 } from "../../../lib/clinicApi";
 import { useAuthStore } from "../../../store/authStore";
 
@@ -51,6 +54,32 @@ function mapShift(shift: ShiftOption): AppointmentSchedule["shift"] {
   if (shift === "Afternoon shift") return "afternoon";
   if (shift === "Evening shift") return "evening";
   return "morning";
+}
+
+function mapApiShiftToOption(shift: string): ShiftOption {
+  if (shift === "afternoon") return "Afternoon shift";
+  if (shift === "evening") return "Evening shift";
+  return "Morning shift";
+}
+
+function getAvailableShift(bookedShifts: Set<AppointmentSchedule["shift"]>) {
+  return SHIFTS.find((shift) => !bookedShifts.has(mapShift(shift)));
+}
+
+function createBookedSlotMap(bookedSlots: BookedSlot[]) {
+  return bookedSlots.reduce<Record<string, Set<AppointmentSchedule["shift"]>>>(
+    (slotMap, slot) => {
+      const shift = mapShift(mapApiShiftToOption(slot.shift));
+
+      if (!slotMap[slot.treatment_date]) {
+        slotMap[slot.treatment_date] = new Set();
+      }
+
+      slotMap[slot.treatment_date].add(shift);
+      return slotMap;
+    },
+    {}
+  );
 }
 
 function normalizeBirthDate(value: string) {
@@ -103,11 +132,12 @@ function UploadIcon() {
 
 // ── Calendar Component ──────────────────────────────────
 function InteractiveCalendar({
-  year, month, selectedDays, onToggleDay,
+  year, month, selectedDays, disabledDays, onToggleDay,
 }: {
   year: number;
   month: number;
   selectedDays: number[];
+  disabledDays: number[];
   onToggleDay: (day: number) => void;
 }) {
   const firstDay = new Date(year, month, 1).getDay();
@@ -140,14 +170,18 @@ function InteractiveCalendar({
           const isSat = col === 6;
           const isSun = col === 0;
           const isSelected = selectedDays.includes(day);
+          const isDisabled = disabledDays.includes(day);
           return (
             <button
               type="button"
               key={idx}
+              disabled={isDisabled}
               onClick={() => onToggleDay(day)}
               className={`flex items-center justify-center h-8 w-8 mx-auto rounded-full text-[12px] font-medium transition-all
                 ${isSelected
                   ? "text-white"
+                  : isDisabled
+                  ? "text-gray-300 cursor-not-allowed bg-gray-50"
                   : isSat || isSun
                   ? "text-sky-400 hover:bg-sky-50"
                   : "text-gray-700 hover:bg-gray-100"
@@ -165,10 +199,11 @@ function InteractiveCalendar({
 
 // ── Shift Selector Row ──────────────────────────────────
 function ShiftRow({
-  label, shift, onChangeShift, onRemove,
+  label, shift, bookedShifts, onChangeShift, onRemove,
 }: {
   label: string;
   shift: ShiftOption;
+  bookedShifts: Set<AppointmentSchedule["shift"]>;
   onChangeShift: (s: ShiftOption) => void;
   onRemove: () => void;
 }) {
@@ -188,18 +223,27 @@ function ShiftRow({
           </button>
           {open && (
             <div className="absolute top-full left-0 mt-1 w-full bg-white border border-gray-100 rounded-lg shadow-lg z-10 overflow-hidden">
-              {SHIFTS.map((s) => (
-                <button
-                  type="button"
-                  key={s}
-                  onClick={() => { onChangeShift(s); setOpen(false); }}
-                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-sky-50 hover:text-sky-500 ${
-                    shift === s ? "text-sky-500 bg-sky-50/50" : "text-gray-600"
-                  }`}
-                >
-                  {s}
-                </button>
-              ))}
+              {SHIFTS.map((s) => {
+                const isBooked = bookedShifts.has(mapShift(s));
+
+                return (
+                  <button
+                    type="button"
+                    key={s}
+                    disabled={isBooked}
+                    onClick={() => { onChangeShift(s); setOpen(false); }}
+                    className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
+                      isBooked
+                        ? "text-gray-300 cursor-not-allowed bg-gray-50"
+                        : shift === s
+                        ? "text-sky-500 bg-sky-50/50 hover:bg-sky-50 hover:text-sky-500"
+                        : "text-gray-600 hover:bg-sky-50 hover:text-sky-500"
+                    }`}
+                  >
+                    {s}{isBooked ? " - Booked" : ""}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -295,6 +339,11 @@ export default function BookAppointmentPage() {
   const clinicName = searchParams.get("clinicName") ?? "City Medical Center";
   const priceFromParams = Number.parseFloat(searchParams.get("price") ?? "79");
   const price = Number.isFinite(priceFromParams) ? priceFromParams : 79;
+  const { data: bookedSlotsData } = useQuery({
+    queryKey: ["booked-slots", clinicId],
+    queryFn: () => getBookedSlots(clinicId),
+    enabled: Boolean(clinicId),
+  });
 
   const [selectedDates, setSelectedDates] = useState<SelectedDate[]>([
     { day: 23, shift: "Morning shift" },
@@ -322,20 +371,69 @@ export default function BookAppointmentPage() {
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const bookedSlotMap = useMemo(
+    () => createBookedSlotMap(bookedSlotsData?.booked_slots ?? []),
+    [bookedSlotsData?.booked_slots]
+  );
+  const disabledDays = useMemo(() => {
+    return Object.entries(bookedSlotMap)
+      .filter(([treatmentDate, bookedShifts]) => {
+        const [year, month] = treatmentDate.split("-");
+
+        return (
+          year === String(YEAR) &&
+          month === String(MONTH + 1).padStart(2, "0") &&
+          SHIFTS.every((shift) => bookedShifts.has(mapShift(shift)))
+        );
+      })
+      .map(([treatmentDate]) => Number(treatmentDate.split("-")[2]))
+      .filter((day) => Number.isFinite(day));
+  }, [bookedSlotMap]);
 
   const selectedDays = selectedDates.map((d) => d.day);
 
+  function getBookedShifts(day: number) {
+    return bookedSlotMap[formatTreatmentDate(YEAR, MONTH, day)] ?? new Set<AppointmentSchedule["shift"]>();
+  }
+
+  function isBookedSlot(day: number, shift: ShiftOption) {
+    return getBookedShifts(day).has(mapShift(shift));
+  }
+
+  useEffect(() => {
+    setSelectedDates((previousDates) =>
+      previousDates.flatMap((selectedDate) => {
+        const bookedShifts = getBookedShifts(selectedDate.day);
+
+        if (!bookedShifts.has(mapShift(selectedDate.shift))) {
+          return selectedDate;
+        }
+
+        const availableShift = getAvailableShift(bookedShifts);
+
+        return availableShift ? { ...selectedDate, shift: availableShift } : [];
+      })
+    );
+  }, [bookedSlotMap]);
+
   function toggleDay(day: number) {
+    const bookedShifts = getBookedShifts(day);
+    const availableShift = getAvailableShift(bookedShifts);
+
+    if (!availableShift) return;
+
     const exists = selectedDates.find((d) => d.day === day);
     if (exists) {
       setSelectedDates((prev) => prev.filter((d) => d.day !== day));
     } else {
-      const sorted = [...selectedDates, { day, shift: "Morning shift" as ShiftOption }].sort((a, b) => a.day - b.day);
+      const sorted = [...selectedDates, { day, shift: availableShift }].sort((a, b) => a.day - b.day);
       setSelectedDates(sorted);
     }
   }
 
   function updateShift(day: number, shift: ShiftOption) {
+    if (isBookedSlot(day, shift)) return;
+
     setSelectedDates((prev) => prev.map((d) => d.day === day ? { ...d, shift } : d));
   }
 
@@ -355,6 +453,11 @@ export default function BookAppointmentPage() {
 
     if (selectedDates.length === 0) {
       setSubmitError("Please select at least one treatment date.");
+      return;
+    }
+
+    if (selectedDates.some(({ day, shift }) => isBookedSlot(day, shift))) {
+      setSubmitError("One or more selected slots are already booked. Please choose another shift.");
       return;
     }
 
@@ -453,6 +556,7 @@ export default function BookAppointmentPage() {
                   year={YEAR}
                   month={MONTH}
                   selectedDays={selectedDays}
+                  disabledDays={disabledDays}
                   onToggleDay={toggleDay}
                 />
               </div>
@@ -463,6 +567,7 @@ export default function BookAppointmentPage() {
                   key={day}
                   label={getDateLabel(day)}
                   shift={shift}
+                  bookedShifts={getBookedShifts(day)}
                   onChangeShift={(s) => updateShift(day, s)}
                   onRemove={() => removeDate(day)}
                 />

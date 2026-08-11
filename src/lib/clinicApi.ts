@@ -153,6 +153,17 @@ export type AppointmentListSchedule = {
   shift: "morning" | "afternoon" | "evening" | string;
 };
 
+export type BookedSlot = {
+  treatment_date: string;
+  shift: "morning" | "afternoon" | "evening" | string;
+};
+
+type BookedSlotsResponse = {
+  clinic_id: string;
+  count: number;
+  booked_slots: BookedSlot[];
+};
+
 export type AppointmentListItem = {
   id: number;
   user: number;
@@ -270,6 +281,11 @@ export const getClinicDetails = (clinicId: string | number) =>
 export const getAppointments = (accessToken?: string | null) =>
   getWithAuth<AppointmentListResponse>("/appointments/", accessToken);
 
+export const getBookedSlots = (clinicId: string | number) =>
+  getWithAuth<BookedSlotsResponse>(
+    `/appointments/booked-slots/?clinic_id=${encodeURIComponent(String(clinicId))}`
+  );
+
 export const createAppointment = async (
   payload: AppointmentPayload,
   accessToken?: string | null
@@ -286,7 +302,11 @@ export const createAppointment = async (
   formData.append("home_clinic", JSON.stringify(payload.home_clinic));
 
   if (payload.medical_reports) {
-    formData.append("medical_reports", payload.medical_reports);
+    formData.append(
+      "medical_reports",
+      payload.medical_reports,
+      payload.medical_reports.name
+    );
   }
 
   const response = await fetch(`${API_BASE_URL}/appointments/`, {
