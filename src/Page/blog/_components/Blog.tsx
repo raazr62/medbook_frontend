@@ -1,5 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { getBlogs, type BlogListItem } from "../../../lib/blogApi";
 
 const posts = [
   {
@@ -7,20 +9,59 @@ const posts = [
     date: "August 5, 2023",
     title: "The Benefits of Mindfulness Meditation for Stress and Anxiety",
     image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=600&q=80",
+    description: "Simple health guidance and patient-friendly care updates.",
+    socialLinks: [],
   },
   {
     id: 2,
     date: "August 5, 2023",
     title: "Healthy Eating on a Budget: Tips and Strategies",
     image: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=600&q=80",
+    description: "Practical tips for better health decisions every day.",
+    socialLinks: [],
   },
   {
     id: 3,
     date: "August 5, 2023",
     title: "The Importance of Regular Cancer Screenings and Early Detection",
     image: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=600&q=80",
+    description: "Understand prevention, early action, and care planning.",
+    socialLinks: [],
   },
 ];
+
+type BlogPostCard = {
+  id: number;
+  date: string;
+  title: string;
+  image: string;
+  description: string;
+  socialLinks: BlogListItem["social_links"];
+};
+
+const fallbackImage =
+  "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=600&q=80";
+
+const formatDate = (date: string) => {
+  const parsed = new Date(date);
+
+  if (Number.isNaN(parsed.getTime())) return date;
+
+  return new Intl.DateTimeFormat("en", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(parsed);
+};
+
+const mapBlogPost = (post: BlogListItem): BlogPostCard => ({
+  id: post.id,
+  date: formatDate(post.published_date),
+  title: post.title,
+  image: post.image_url ?? fallbackImage,
+  description: post.short_description,
+  socialLinks: post.social_links ?? [],
+});
 
 const FacebookIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b0c4d8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -44,15 +85,40 @@ const InstagramIcon = () => (
   </svg>
 );
 
-const XIcon = () => (
+const LinkIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b0c4d8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 6 6 18M6 6l12 12" />
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
   </svg>
 );
 
-const SocialIcons = () => (
+const SocialIcons = ({ links = [] }: { links?: BlogPostCard["socialLinks"] }) => {
+  const displayLinks = links.length > 0 ? links.slice(0, 4) : [];
+
+  if (displayLinks.length > 0) {
+    return (
+      <div className="flex items-center gap-2">
+        {displayLinks.map((link, i) => (
+          <a
+            key={`${link.link}-${i}`}
+            href={link.link}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={link.platform_name}
+            className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer hover:border-[#4fc3f7] transition-colors duration-200"
+            style={{ border: "1.5px solid #d0dde8" }}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <LinkIcon />
+          </a>
+        ))}
+      </div>
+    );
+  }
+
+  return (
   <div className="flex items-center gap-2">
-    {[FacebookIcon, LinkedInIcon, InstagramIcon, XIcon].map((Icon, i) => (
+    {[FacebookIcon, LinkedInIcon, InstagramIcon, LinkIcon].map((Icon, i) => (
       <div
         key={i}
         className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer hover:border-[#4fc3f7] transition-colors duration-200"
@@ -62,7 +128,8 @@ const SocialIcons = () => (
       </div>
     ))}
   </div>
-);
+  );
+};
 
 // Fixed Variants
 const containerVariants = {
@@ -87,6 +154,13 @@ const cardVariants = {
 };
 
 export default function BlogPosts() {
+  const { data } = useQuery({
+    queryKey: ["blogs"],
+    queryFn: getBlogs,
+  });
+
+  const displayPosts = data?.data.map(mapBlogPost) ?? posts;
+
   return (
     <section
       className="w-full bg-white py-10 px-6"
@@ -99,7 +173,7 @@ export default function BlogPosts() {
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
       >
-        {posts.map((post) => (
+        {displayPosts.map((post) => (
           <motion.div
             key={post.id}
             variants={cardVariants}
@@ -129,7 +203,7 @@ export default function BlogPosts() {
                 <span className="text-xs text-gray-400" >
                   {post.date}
                 </span>
-                <SocialIcons />
+                <SocialIcons links={post.socialLinks} />
               </div>
 
               {/* Title */}
@@ -143,6 +217,10 @@ export default function BlogPosts() {
               >
                 {post.title}
               </h3>
+
+              <p className="text-xs text-gray-500 leading-relaxed mb-5 line-clamp-2">
+                {post.description}
+              </p>
 
               {/* Divider */}
               <div className="mb-4" style={{ borderTop: "1px solid #f0f4f8" }} />

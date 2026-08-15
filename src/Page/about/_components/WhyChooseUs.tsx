@@ -1,5 +1,6 @@
 import award from "../../../../public/Icon/awardSmall.svg";
 import doctorImage from "../../../../public/Images/why_choose_us.png";
+import type { AboutWhyChooseUs } from "../../../lib/aboutApi";
 
 const features = [
   {
@@ -28,7 +29,23 @@ const features = [
   },
 ];
 
-const WhyChooseUs = () => {
+type WhyChooseUsProps = {
+  items?: AboutWhyChooseUs[];
+};
+
+const WhyChooseUs = ({ items }: WhyChooseUsProps) => {
+  const displayFeatures =
+    items && items.length > 0
+      ? items
+          .slice()
+          .sort((a, b) => a.id - b.id)
+          .map((item) => ({
+            icon: item.icon_class || award,
+            title: item.title,
+            description: item.description,
+          }))
+      : features;
+
   return (
     <section className="w-full py-12 sm:py-14 md:py-16 px-4 sm:px-6 bg-white">
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-10 md:gap-12">
@@ -51,7 +68,7 @@ const WhyChooseUs = () => {
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-            {features.map((feature, index) => (
+            {displayFeatures.map((feature, index) => (
               <div
                 key={index}
                 className="bg-gray-50 rounded-2xl p-5 sm:p-6 flex flex-col gap-3 sm:gap-4"

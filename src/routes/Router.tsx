@@ -15,6 +15,8 @@ import ResetPassword from "../Page/auth/ResetPassword";
 import ClinicDetails from "../Page/ClinicDetails";
 import BookingPage from "../Page/clinicBooking";
 import UserAccount from "../Page/userAccount";
+import ResourcePage from "../Page/resources";
+import { resourceLinks } from "../Page/resources/resourceData";
 // import NotFound from "../components/custom/NotFound";
 
 /* -------------------- LAZY PAGES -------------------- */
@@ -162,6 +164,14 @@ const router = createBrowserRouter([
           </Suspense>
         ),
       },
+      ...resourceLinks.map(({ to }) => ({
+        path: to,
+        element: (
+          <Suspense fallback={<Loader />}>
+            <ResourcePage />
+          </Suspense>
+        ),
+      })),
       {
   path: "/clinic-details/:slug",
   element: (

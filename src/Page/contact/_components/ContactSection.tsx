@@ -1,7 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useMutation } from "@tanstack/react-query";
 import ContactMap from "./ContactMap";
+import {
+  ContactApiError,
+  submitContactMessage,
+  type ContactSubmitPayload,
+} from "../../../lib/contactApi";
 
 // ─── Query Types ──────────────────────────────────────────────────────────────
 const queryTypes = [
@@ -13,6 +19,16 @@ const queryTypes = [
   "Partnership",
   "Other",
 ];
+
+const queryTypeValues: Record<string, string> = {
+  "General Inquiry": "general_inquiry",
+  "Book an Appointment": "book_an_appointment",
+  "List My Clinic": "list_my_clinic",
+  "Technical Support": "technical_support",
+  "Billing & Payments": "billing_payments",
+  Partnership: "partnership",
+  Other: "other",
+};
 
 // ─── Social Icons ─────────────────────────────────────────────────────────────
 const socials = [
@@ -181,6 +197,43 @@ export default function ContactSection() {
     message: "",
   });
   const [agreed, setAgreed] = useState(false);
+  const [toast, setToast] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+
+  const contactMutation = useMutation({
+    mutationFn: submitContactMessage,
+    onSuccess: (response) => {
+      setToast({
+        type: "success",
+        message: response.message || "Message sent successfully!",
+      });
+      setForm({
+        fullName: "",
+        email: "",
+        queryType: "",
+        message: "",
+      });
+      setAgreed(false);
+    },
+    onError: (error) => {
+      setToast({
+        type: "error",
+        message:
+          error instanceof ContactApiError
+            ? error.message
+            : "Unable to send your message. Please try again.",
+      });
+    },
+  });
+
+  useEffect(() => {
+    if (!toast) return;
+
+    const timeout = window.setTimeout(() => setToast(null), 3500);
+    return () => window.clearTimeout(timeout);
+  }, [toast]);
 
   const set = (key: keyof typeof form) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -188,7 +241,26 @@ export default function ContactSection() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log({ ...form, agreed });
+
+    if (!form.fullName.trim() || !form.email.trim() || !form.queryType || !form.message.trim()) {
+      setToast({ type: "error", message: "Please complete all fields before submitting." });
+      return;
+    }
+
+    if (!agreed) {
+      setToast({ type: "error", message: "Please agree to the privacy policy first." });
+      return;
+    }
+
+    const payload: ContactSubmitPayload = {
+      fullName: form.fullName.trim(),
+      email: form.email.trim(),
+      queryType: queryTypeValues[form.queryType] ?? form.queryType,
+      message: form.message.trim(),
+      isAgree: agreed,
+    };
+
+    contactMutation.mutate(payload);
   };
 
   return (
@@ -196,6 +268,24 @@ export default function ContactSection() {
       className="w-full bg-white py-16 px-4 sm:px-6"
       style={{ fontFamily: "'Nunito Sans', 'Segoe UI', sans-serif" }}
     >
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -16, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className={`fixed right-5 top-28 z-[70] max-w-sm rounded-2xl border px-5 py-4 text-sm font-medium shadow-2xl ${
+              toast.type === "success"
+                ? "border-emerald-100 bg-emerald-50 text-emerald-700"
+                : "border-red-100 bg-red-50 text-red-700"
+            }`}
+          >
+            {toast.message}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="max-w-5xl mx-auto">
 
         {/* ── HEADER ── */}
@@ -311,6 +401,7 @@ export default function ContactSection() {
                     type="text"
                     value={form.fullName}
                     onChange={set("fullName")}
+                    required
                     placeholder="David John"
                     className="px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-700 placeholder-gray-300 outline-none focus:border-[#38bdf8] focus:ring-2 focus:ring-[#38bdf8]/10 transition-all"
                   />
@@ -321,6 +412,7 @@ export default function ContactSection() {
                     type="email"
                     value={form.email}
                     onChange={set("email")}
+                    required
                     placeholder="email@example.com"
                     className="px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-700 placeholder-gray-300 outline-none focus:border-[#38bdf8] focus:ring-2 focus:ring-[#38bdf8]/10 transition-all"
                   />
@@ -344,6 +436,7 @@ export default function ContactSection() {
                 <textarea
                   value={form.message}
                   onChange={set("message")}
+                  required
                   placeholder="Write your message..."
                   rows={5}
                   className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-700 placeholder-gray-300 outline-none focus:border-[#38bdf8] focus:ring-2 focus:ring-[#38bdf8]/10 transition-all resize-none"
@@ -369,12 +462,13 @@ export default function ContactSection() {
               {/* Submit */}
               <motion.button
                 type="submit"
+                disabled={contactMutation.isPending}
                 whileHover={{ opacity: 0.92 }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full py-4 rounded-xl text-white font-semibold text-sm transition-all"
+                className="w-full py-4 rounded-xl text-white font-semibold text-sm transition-all disabled:cursor-not-allowed disabled:opacity-70"
                 style={{ background: "linear-gradient(90deg, #38bdf8 0%, #22d3ee 100%)" }}
               >
-                Submit
+                {contactMutation.isPending ? "Sending..." : "Submit"}
               </motion.button>
             </form>
           </motion.div>

@@ -1,11 +1,19 @@
-// import { useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import BlogDetail from "./_components/BlogDetails";
 import BlogSidebar from "./_components/BlogSidebar";
+import { getBlogDetails } from "../../lib/blogApi";
 
 
 const BlogDetails = () => {
 
-    // const { slug, id } = useParams();
+    const { slug, id } = useParams();
+    const blogId = id ?? slug;
+    const { data, isLoading, isError } = useQuery({
+      queryKey: ["blog-details", blogId],
+      queryFn: () => getBlogDetails(blogId ?? ""),
+      enabled: Boolean(blogId),
+    });
 
   return (
     <section className="max-w-6xl mx-auto px-4 py-10 mt-28">
@@ -13,7 +21,7 @@ const BlogDetails = () => {
 
         {/* LEFT: Blog Content */}
         <div className="flex-1 w-full">
-          <BlogDetail />
+          <BlogDetail blog={data} isLoading={isLoading} isError={isError} />
         </div>
 
         {/* RIGHT: Sidebar (TOP ALIGNED) */}
