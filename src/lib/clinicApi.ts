@@ -275,6 +275,33 @@ const getWithAuth = async <T>(path: string, accessToken?: string | null) => {
 export const getClinics = () =>
   get<{ clinics: ClinicListItem[] }>("/clinics/");
 
+export type ClinicSearchParams = {
+  date: string;
+  location: string;
+};
+
+type ClinicSearchResponse = {
+  location: string;
+  date: string;
+  count: number;
+  clinics: ClinicListItem[];
+};
+
+export const searchClinics = async ({ date, location }: ClinicSearchParams) => {
+  const params = new URLSearchParams({
+    date,
+    location,
+  });
+  const response = await fetch(`${API_BASE_URL}/clinic/search/?${params.toString()}`);
+  const body = await parseJson<ClinicSearchResponse & ApiErrorBody>(response);
+
+  if (!response.ok || !body) {
+    throw new ClinicApiError(extractErrorMessage(body), response.status);
+  }
+
+  return { clinics: body.clinics ?? [] };
+};
+
 export const getClinicDetails = (clinicId: string | number) =>
   get<{ clinic: ClinicDetailsItem }>(`/clinics/${clinicId}/`);
 

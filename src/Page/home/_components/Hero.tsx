@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import hero_image from "../../../../public/Images/hero-doctor-image.png";
 import { Search } from "lucide-react";
 
@@ -13,7 +14,19 @@ const avatars = [
 
 export default function HeroSection() {
   const [location, setLocation] = useState("");
-const [date, setDate] = useState("");
+  const [date, setDate] = useState("");
+  const navigate = useNavigate();
+
+  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const params = new URLSearchParams({
+      location: location.trim(),
+      date,
+    });
+
+    navigate(`/see-all-clinic?${params.toString()}`);
+  };
 
   return (
     <section className="relative w-full overflow-hidden rounded-2xl gradient">
@@ -85,10 +98,7 @@ const [date, setDate] = useState("");
 
               {/* MOBILE SEARCH BAR — stacked */}
               <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  console.log({ location, date });
-                }}
+                onSubmit={handleSearch}
                 className="flex flex-col bg-white rounded-2xl shadow-lg overflow-hidden w-full"
               >
                 {/* Location */}
@@ -117,6 +127,7 @@ const [date, setDate] = useState("");
                     onChange={(e) => setDate(e.target.value)}
                     className="text-sm text-gray-500 bg-transparent outline-none w-full"
                     style={{ colorScheme: "light" }}
+                    min={new Date().toISOString().split("T")[0]}
                     required
                   />
                 </div>
@@ -190,10 +201,7 @@ const [date, setDate] = useState("");
 
               {/* Search Bar */}
               <form
-  onSubmit={(e) => {
-    e.preventDefault();
-    console.log({ location, date });
-  }}
+  onSubmit={handleSearch}
   className="flex items-center bg-white rounded-2xl shadow-lg px-2 py-2 gap-1 mt-2 w-full"
 >
   {/* Location */}

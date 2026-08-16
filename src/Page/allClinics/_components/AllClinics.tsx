@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { getClinics, type ClinicListItem } from "../../../lib/clinicApi";
+import { getClinics, searchClinics, type ClinicListItem } from "../../../lib/clinicApi";
 
 type Treatment = {
   name: string;
@@ -206,9 +206,16 @@ function AllClinics() {
   const [activeFilter, setActiveFilter] = useState<string>("All Dialysis");
   const [sortBy, setSortBy] = useState<string>("Rating");
   const [sortOpen, setSortOpen] = useState<boolean>(false);
-  const { data } = useQuery({
-    queryKey: ["clinics"],
-    queryFn: getClinics,
+  const [searchParams] = useSearchParams();
+  const searchedLocation = searchParams.get("location")?.trim() ?? "";
+  const searchedDate = searchParams.get("date")?.trim() ?? "";
+  const hasSearch = Boolean(searchedLocation && searchedDate);
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ["clinics", { location: searchedLocation, date: searchedDate }],
+    queryFn: () =>
+      hasSearch
+        ? searchClinics({ location: searchedLocation, date: searchedDate })
+        : getClinics(),
   });
 
   const clinics = data?.clinics.map(mapClinic) ?? [];
@@ -247,8 +254,8 @@ function AllClinics() {
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold text-gray-800">
           Discover{" "}
-          <span className="font-bold">{filteredClinics.length * 30 + 2}</span>{" "}
-          Clinics in (Singapore)
+          <span className="font-bold">{filteredClinics.length}</span>{" "}
+          Clinics in ({searchedLocation || "Singapore"})
         </h2>
         <div className="relative">
           <button
@@ -289,6 +296,24 @@ function AllClinics() {
       <div className="h-px w-auto bg-gray-200/60 md:mb-14 mb-8"></div>
 
       {/* Cards Grid */}
+      {isLoading && (
+        <div className="text-center text-gray-500 font-medium py-10">
+          Loading clinics...
+        </div>
+      )}
+
+      {isError && (
+        <div className="text-center text-red-500 font-medium py-10">
+          {error instanceof Error ? error.message : "Unable to load clinics."}
+        </div>
+      )}
+
+      {!isLoading && !isError && filteredClinics.length === 0 && (
+        <div className="text-center text-gray-500 font-medium py-10">
+          No clinics found.
+        </div>
+      )}
+
       <motion.div
   variants={containerVariants}
   initial="hidden"
