@@ -1,10 +1,13 @@
-import { useState, type ReactNode } from "react";
+import { useState, useMemo, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import BookingPanel from "./BookingPanel";
+import ClinicMap from "./ClinicMap";
 import type {
   ClinicAcceptedPatient,
   ClinicDetailsItem,
   ClinicFacility,
   ClinicPaymentMethod,
+  ClinicAvailability,
 } from "../../../lib/clinicApi";
 // ── Types ──────────────────────────────────────────────
 type NearbyTab = "Visit" | "Stay" | "Eat";
@@ -20,25 +23,13 @@ const defaultFacilities = ["Refreshments", "Free Transfer", "Free Parking"];
 const defaultPaymentMethods = ["Cash", "Bank Transfers", "Credit Cards"];
 
 const getAcceptedPatientName = (patient: ClinicAcceptedPatient) =>
-  patient.name ?? patient.patient_type ?? patient.title ?? "";
+  patient.patient_name ?? patient.name ?? patient.patient_type ?? patient.title ?? "";
 
 const getFacilityName = (facility: ClinicFacility) =>
-  facility.name ?? facility.facility_name ?? facility.title ?? "";
+  facility.facility_name ?? facility.name ?? facility.title ?? "";
 
 const getPaymentMethodName = (method: ClinicPaymentMethod) =>
-  method.name ?? method.payment_method ?? method.title ?? "";
-
-const getMapUrl = (clinic?: ClinicDetailsItem) => {
-  const latitude = Number.parseFloat(clinic?.latitude ?? "");
-  const longitude = Number.parseFloat(clinic?.longitude ?? "");
-
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-    return "https://www.openstreetmap.org/export/embed.html?bbox=103.7,1.25,104.0,1.4&layer=mapnik";
-  }
-
-  const offset = 0.03;
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${longitude - offset},${latitude - offset},${longitude + offset},${latitude + offset}&layer=mapnik&marker=${latitude},${longitude}`;
-};
+  method.payment_method_name ?? method.name ?? method.payment_method ?? method.title ?? "";
 
 // ── Icons ──────────────────────────────────────────────
 function ShareIcon() {
@@ -139,51 +130,277 @@ function EatIcon() {
   );
 }
 
-// ── Mini Calendar ───────────────────────────────────────
-function MiniCalendar({ month, year, highlightDays }: { month: number; year: number; highlightDays?: number[] }) {
-  const monthNames = ["January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"];
-  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+// ── Dynamic Treatment Days Calendar ─────────────────────────────────────
+// ── Dynamic Treatment Days Calendar ─────────────────────────────────────
+const parseAvailabilityDate = (dateStr?: string) => {
+  if (!dateStr) return null;
+  const trimmed = dateStr.trim();
+  const parts = trimmed.split("-").map(Number);
+  if (parts.length === 3 && !parts.some(Number.isNaN)) {
+    return { year: parts[0], month: parts[1] - 1, day: parts[2] };
+  }
+  const d = new Date(trimmed);
+  if (!Number.isNaN(d.getTime())) {
+    return { year: d.getFullYear(), month: d.getMonth(), day: d.getDate() };
+  }
+  return null;
+};
+
+function SingleMonthCalendar({
+  year,
+  month,
+  availabilities = [],
+}: {
+  year: number;
+  month: number;
+  availabilities?: ClinicAvailability[];
+}) {
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const { availableDaysSet, hasExplicitAvailabilities } = useMemo(() => {
+    const set = new Set<number>();
+    const hasExplicit = availabilities.length > 0;
+
+    // 1. If specific date strings are in availabilities (e.g. "2026-09-15")
+    availabilities.forEach((item) => {
+      if (item.date) {
+        const parsed = parseAvailabilityDate(item.date);
+        if (parsed && parsed.year === year && parsed.month === month) {
+          set.add(parsed.day);
+        }
+      }
+    });
+
+    // 2. If day of week is specified
+    const weekdayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+    const activeWeekdays = new Set<number>();
+
+    availabilities.forEach((item) => {
+      if (item.day) {
+        const lower = item.day.toLowerCase().trim();
+        const foundIdx = weekdayNames.findIndex((w) => w.startsWith(lower.slice(0, 3)));
+        if (foundIdx !== -1) {
+          activeWeekdays.add(foundIdx);
+        }
+      }
+    });
+
+    if (activeWeekdays.size > 0) {
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayOfWeek = new Date(year, month, d).getDay();
+        if (activeWeekdays.has(dayOfWeek)) {
+          set.add(d);
+        }
+      }
+    }
+
+    // 3. Fallback when no availabilities provided in API: default Sun (0) and Sat (6)
+    if (!hasExplicit) {
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayOfWeek = new Date(year, month, d).getDay();
+        if (dayOfWeek === 0 || dayOfWeek === 6) {
+          set.add(d);
+        }
+      }
+    }
+
+    return { availableDaysSet: set, hasExplicitAvailabilities: hasExplicit };
+  }, [availabilities, year, month, daysInMonth]);
 
   const cells: (number | null)[] = [];
   for (let i = 0; i < firstDay; i++) cells.push(null);
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
-  const highlighted = new Set(highlightDays ?? []);
-
   return (
-    <div className="flex-1 min-w-0">
-      <p className="text-xs font-semibold text-gray-600 text-center mb-2">
-        {monthNames[month]} {year}
-      </p>
-      <div className="grid grid-cols-7 gap-0">
-        {dayNames.map((d) => (
-          <div key={d} className="text-center text-[10px] text-gray-400 font-medium pb-1">{d}</div>
+    <div className="border border-gray-100 rounded-2xl p-6 bg-white shadow-xs flex-1">
+      <h3 className="text-center text-sm font-medium text-gray-800 mb-6">
+        {MONTH_NAMES[month]} {year}
+      </h3>
+
+      <div className="grid grid-cols-7 text-center mb-5">
+        {DAY_NAMES.map((d, idx) => (
+          <div
+            key={d}
+            className={`text-xs font-normal ${
+              idx === 0 || idx === 6 ? "text-sky-400" : "text-gray-700"
+            }`}
+          >
+            {d}
+          </div>
         ))}
+      </div>
+
+      <div className="grid grid-cols-7 text-center gap-y-3">
         {cells.map((day, idx) => {
-          const isHighlighted = day !== null && highlighted.has(day);
-          const isSat = (idx % 7) === 6;
-          const isSun = (idx % 7) === 0;
+          if (day === null) {
+            return <div key={`empty-${idx}`} className="h-6" />;
+          }
+
+          const colIndex = idx % 7;
+          const isWeekend = colIndex === 0 || colIndex === 6;
+          const isAvailable = availableDaysSet.has(day);
+
+          if (hasExplicitAvailabilities) {
+            return (
+              <div
+                key={`day-${day}`}
+                className="flex items-center justify-center h-6"
+              >
+                {isAvailable ? (
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-50 text-sky-600 font-bold border border-sky-300 shadow-xs text-xs">
+                    {day}
+                  </span>
+                ) : (
+                  <span className="text-xs font-normal text-gray-400">{day}</span>
+                )}
+              </div>
+            );
+          }
+
+          // Default styling when no explicit availabilities
+          const isDefaultHighlight = isWeekend || isAvailable;
           return (
             <div
-              key={idx}
-              className={`text-center text-[11px] py-1 rounded ${
-                day === null ? "" :
-                isHighlighted
-                  ? "text-sky-500 font-semibold"
-                  : isSat || isSun
-                  ? "text-sky-400 font-medium"
-                  : "text-gray-700"
+              key={`day-${day}`}
+              className={`text-xs font-normal flex items-center justify-center h-6 ${
+                isDefaultHighlight ? "text-sky-400" : "text-gray-700"
               }`}
             >
-              {day ?? ""}
+              {day}
             </div>
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function TreatmentDaysCalendar({
+  availabilities = [],
+}: {
+  availabilities?: ClinicAvailability[];
+}) {
+  const [monthOffset, setMonthOffset] = useState(0);
+
+  // Auto-focus to the month of the first availability date if available
+  const initialDate = useMemo(() => {
+    for (const item of availabilities) {
+      if (item.date) {
+        const parsed = parseAvailabilityDate(item.date);
+        if (parsed) {
+          return new Date(parsed.year, parsed.month, 1);
+        }
+      }
+    }
+    return new Date();
+  }, [availabilities]);
+
+  const baseDate = useMemo(() => {
+    return new Date(
+      initialDate.getFullYear(),
+      initialDate.getMonth() + monthOffset,
+      1
+    );
+  }, [initialDate, monthOffset]);
+
+  const year1 = baseDate.getFullYear();
+  const month1 = baseDate.getMonth();
+
+  const nextMonthDate = new Date(year1, month1 + 1, 1);
+  const year2 = nextMonthDate.getFullYear();
+  const month2 = nextMonthDate.getMonth();
+
+  const handlePrevMonth = () => {
+    setMonthOffset((prev) => prev - 1);
+  };
+
+  const handleNextMonth = () => {
+    setMonthOffset((prev) => prev + 1);
+  };
+
+  const formattedRange = useMemo(() => {
+    const parsedDates: { year: number; month: number; day: number; timestamp: number }[] = [];
+
+    availabilities.forEach((a) => {
+      if (a.date) {
+        const p = parseAvailabilityDate(a.date);
+        if (p) {
+          parsedDates.push({
+            ...p,
+            timestamp: new Date(p.year, p.month, p.day).getTime(),
+          });
+        }
+      }
+    });
+
+    parsedDates.sort((a, b) => a.timestamp - b.timestamp);
+
+    const formatP = (p: { year: number; month: number; day: number }) =>
+      `${String(p.day).padStart(2, "0")}/${String(p.month + 1).padStart(2, "0")}/${p.year}`;
+
+    if (parsedDates.length === 1) {
+      return formatP(parsedDates[0]);
+    }
+
+    if (parsedDates.length >= 2) {
+      const min = parsedDates[0];
+      const max = parsedDates[parsedDates.length - 1];
+      return `${formatP(min)} - ${formatP(max)}`;
+    }
+
+    return "29/11/2025 - 02/12/2025";
+  }, [availabilities]);
+
+  return (
+    <div className="w-full max-w-2xl">
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm text-gray-700 font-normal">
+          {formattedRange}
+        </p>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handlePrevMonth}
+            aria-label="Previous month"
+            className="p-1 rounded-md border border-gray-200 hover:bg-gray-50 text-gray-500 transition-colors"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleNextMonth}
+            aria-label="Next month"
+            className="p-1 rounded-md border border-gray-200 hover:bg-gray-50 text-gray-500 transition-colors"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <SingleMonthCalendar year={year1} month={month1} availabilities={availabilities} />
+        <SingleMonthCalendar year={year2} month={month2} availabilities={availabilities} />
+      </div>
+
+      {availabilities.length > 0 && (
+        <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-50 border border-sky-300 text-[10px] text-sky-600 font-bold">●</span>
+            <span>Available Treatment Date</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-gray-400 font-normal">12</span>
+            <span>Unavailable Date</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -215,7 +432,7 @@ export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem })
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-7xl mx-auto  py-8">
+      <div className="max-w-7xl mx-auto py-8">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_260px] gap-10">
 
           {/* ── LEFT COLUMN ── */}
@@ -277,15 +494,8 @@ export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem })
 
             {/* Available Treatment Days */}
             <div>
-              <h2 className="text-base font-semibold text-gray-800 mb-1">Available Treatment Days</h2>
-              {/* <p className="text-xs text-gray-400 mb-4">29/11/2025 – 02/12/2025</p> */}
-              <div className="flex gap-6 max-w-lg mt-10">
-                <MiniCalendar
-                  month={10}
-                  year={2025}
-                  highlightDays={[1, 8, 15, 22, 29]}
-                />
-              </div>
+              <h2 className="text-xl font-medium text-gray-800 mb-1">Available Treatment Days</h2>
+              <TreatmentDaysCalendar availabilities={clinic?.availabilities} />
             </div>
 
             <hr className="border-gray-100" />
@@ -304,14 +514,13 @@ export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem })
             </div>
 
             {/* Map */}
-            <div className="rounded-2xl overflow-hidden border border-gray-100 h-86 w-full">
-              <iframe
-                title="Clinic Location"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                loading="lazy"
-                src={getMapUrl(clinic)}
+            <div>
+              <h2 className="text-base font-semibold text-gray-800 mb-3">Clinic Location</h2>
+              <ClinicMap
+                lat={clinic?.latitude}
+                lng={clinic?.longitude}
+                clinicName={clinic?.name}
+                address={address}
               />
             </div>
 

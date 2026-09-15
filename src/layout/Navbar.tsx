@@ -19,10 +19,11 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "@tanstack/react-query";
-import logo from "../../public/Images/logo.svg";
 import { signout } from "../lib/authApi";
 import { useAuthStore } from "../store/authStore";
 import { resourceLinks } from "../Page/resources/resourceData";
+
+const logo = "/Images/logo.svg";
 
 const navLinks = [
   { label: "Home", to: "/" },

@@ -1,13 +1,6 @@
-const API_BASE_URL = "https://alrahman87.softvencealpha.com/api";
+import { apiPostForm, apiPostJson, ApiClientError, type ApiEnvelope, type ApiErrorBody } from "./apiClient";
 
 export type AccountType = "PATIENT" | "CLINIC_OWNER";
-
-type ApiEnvelope<T> = {
-  status: number;
-  success: boolean;
-  message: string;
-  data: T;
-};
 
 export type SignupPayload = {
   fullName: string;
@@ -60,81 +53,34 @@ export type SigninResponse = {
   access: string;
 };
 
-type ApiErrorBody = {
-  message?: string;
-  detail?: string;
-  error?: string;
-  errors?: Record<string, string[] | string>;
-};
-
-export class ApiError extends Error {
-  status?: number;
-  details?: ApiErrorBody;
-
+export class ApiError extends ApiClientError {
   constructor(message: string, status?: number, details?: ApiErrorBody) {
-    super(message);
+    super(message, status, details);
     this.name = "ApiError";
-    this.status = status;
-    this.details = details;
   }
 }
 
-const extractApiErrorMessage = (body: ApiErrorBody | null) => {
-  if (!body) return "Something went wrong. Please try again.";
-  if (body.message) return body.message;
-  if (body.detail) return body.detail;
-  if (body.error) return body.error;
-
-  if (body.errors) {
-    const firstError = Object.values(body.errors)[0];
-    if (Array.isArray(firstError)) return firstError[0];
-    if (typeof firstError === "string") return firstError;
-  }
-
-  return "Something went wrong. Please try again.";
-};
-
-const parseJson = async <T>(response: Response): Promise<T | null> => {
-  const text = await response.text();
-  if (!text) return null;
-
-  try {
-    return JSON.parse(text) as T;
-  } catch {
-    return null;
-  }
-};
-
-const postForm = async <T>(
+const postFormFields = async <T>(
   path: string,
   values: Record<string, string | boolean>
-) => {
+): Promise<ApiEnvelope<T>> => {
   const formData = new FormData();
-
   Object.entries(values).forEach(([key, value]) => {
     formData.append(key, String(value));
   });
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: "POST",
-    body: formData,
-  });
-
-  const body = await parseJson<ApiEnvelope<T> & ApiErrorBody>(response);
-
-  if (!response.ok || !body?.success) {
-    throw new ApiError(
-      extractApiErrorMessage(body),
-      response.status,
-      body ?? undefined
-    );
+  try {
+    return await apiPostForm<ApiEnvelope<T>>(path, formData);
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ApiError(error.message, error.status, error.details);
+    }
+    throw error;
   }
-
-  return body;
 };
 
 export const signup = (payload: SignupPayload) =>
-  postForm<SignupResponse>("/signup/", {
+  postFormFields<SignupResponse>("/signup/", {
     full_name: payload.fullName,
     email: payload.email,
     password: payload.password,
@@ -146,37 +92,29 @@ export const signup = (payload: SignupPayload) =>
   });
 
 export const verifySignupOtp = (payload: VerifyOtpPayload) =>
-  postForm<VerifyOtpResponse>("/verify-otp/", {
+  postFormFields<VerifyOtpResponse>("/verify-otp/", {
     email: payload.email,
     otp: payload.otp,
     purpose: "signup",
   });
 
 export const signin = (payload: SigninPayload) =>
-  postForm<SigninResponse>("/signin/", {
+  postFormFields<SigninResponse>("/signin/", {
     email: payload.email,
     password: payload.password,
   });
 
 export const signout = async (accessToken: string, refreshToken: string) => {
-  const response = await fetch(`${API_BASE_URL}/signout/`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ refresh: refreshToken }),
-  });
-
-  const body = await parseJson<ApiEnvelope<unknown> & ApiErrorBody>(response);
-
-  if (!response.ok || body?.success === false) {
-    throw new ApiError(
-      extractApiErrorMessage(body),
-      response.status,
-      body ?? undefined
+  try {
+    return await apiPostJson<ApiEnvelope<unknown>>(
+      "/signout/",
+      { refresh: refreshToken },
+      { accessToken }
     );
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ApiError(error.message, error.status, error.details);
+    }
+    throw error;
   }
-
-  return body;
 };

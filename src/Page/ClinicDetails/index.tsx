@@ -6,20 +6,39 @@ import { getClinicDetails } from "../../lib/clinicApi"
 
 const ClinicDetails = () => {
   const { id, slug } = useParams();
-  const clinicId = id ?? slug;
-  const { data } = useQuery({
+  const clinicId = id ?? slug ?? "1";
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ["clinic-details", clinicId],
-    queryFn: () => getClinicDetails(clinicId ?? ""),
+    queryFn: () => getClinicDetails(clinicId),
     enabled: Boolean(clinicId),
   });
   const clinic = data?.clinic;
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh] mt-38 text-lg font-medium text-gray-500">
+        Loading clinic details...
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] mt-38 text-center px-4">
+        <h2 className="text-xl font-bold text-red-600 mb-2">Failed to load clinic details</h2>
+        <p className="text-sm text-gray-500 mb-4">
+          {error instanceof Error ? error.message : "Unable to load clinic details."}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 mt-38 px-4">
-        <HeroImage images={clinic?.images}/>
-        <ClinicDetail clinic={clinic}/>
+      <HeroImage images={clinic?.images} />
+      <ClinicDetail clinic={clinic} />
     </div>
-  )
-}
+  );
+};
 
-export default ClinicDetails
+export default ClinicDetails;
