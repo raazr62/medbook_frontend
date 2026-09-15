@@ -1,5 +1,5 @@
 import { useState, useMemo, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import BookingPanel from "./BookingPanel";
 import ClinicMap from "./ClinicMap";
 import type {
@@ -137,31 +137,23 @@ const MONTH_NAMES = [
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 // ── Dynamic Treatment Days Calendar ─────────────────────────────────────
-function TreatmentDaysCalendar({
+// ── Dynamic Treatment Days Calendar ─────────────────────────────────────
+function SingleMonthCalendar({
+  year,
+  month,
   availabilities = [],
 }: {
+  year: number;
+  month: number;
   availabilities?: ClinicAvailability[];
 }) {
-  const [date, setDate] = useState(() => new Date());
-
-  const year = date.getFullYear();
-  const month = date.getMonth();
-
-  const handlePrevMonth = () => {
-    setDate(new Date(year, month - 1, 1));
-  };
-
-  const handleNextMonth = () => {
-    setDate(new Date(year, month + 1, 1));
-  };
-
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const availableDaysSet = useMemo(() => {
     const set = new Set<number>();
 
-    // 1. If specific date strings are in availabilities (e.g. "2026-03-20")
+    // 1. If specific date strings are in availabilities
     availabilities.forEach((item) => {
       if (item.date) {
         const itemDate = new Date(item.date);
@@ -175,7 +167,7 @@ function TreatmentDaysCalendar({
       }
     });
 
-    // 2. If day of week is specified (e.g. "Monday", "Wednesday", "Friday")
+    // 2. If day of week is specified
     const weekdayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
     const activeWeekdays = new Set<number>();
 
@@ -198,11 +190,11 @@ function TreatmentDaysCalendar({
       }
     }
 
-    // 3. If availabilities is empty, show default operational schedule (Mon, Tue, Wed, Thu, Fri, Sat)
+    // 3. Mockup default: Sun (0) and Sat (6)
     if (availabilities.length === 0) {
       for (let d = 1; d <= daysInMonth; d++) {
         const dayOfWeek = new Date(year, month, d).getDay();
-        if (dayOfWeek !== 0) {
+        if (dayOfWeek === 0 || dayOfWeek === 6) {
           set.add(d);
         }
       }
@@ -216,60 +208,39 @@ function TreatmentDaysCalendar({
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
   return (
-    <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
-      {/* Month header with controls */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <CalendarIcon className="w-4 h-4 text-sky-500" />
-          <h3 className="text-sm font-bold text-gray-800">
-            {MONTH_NAMES[month]} {year}
-          </h3>
-        </div>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={handlePrevMonth}
-            aria-label="Previous month"
-            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-600 transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={handleNextMonth}
-            aria-label="Next month"
-            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-600 transition-colors"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
+    <div className="border border-gray-100 rounded-2xl p-6 bg-white shadow-xs flex-1">
+      <h3 className="text-center text-sm font-medium text-gray-800 mb-6">
+        {MONTH_NAMES[month]} {year}
+      </h3>
 
-      {/* Weekday headers */}
-      <div className="grid grid-cols-7 gap-1 text-center mb-2">
-        {DAY_NAMES.map((d) => (
-          <div key={d} className="text-[11px] font-semibold text-gray-400 py-1">
+      <div className="grid grid-cols-7 text-center mb-5">
+        {DAY_NAMES.map((d, idx) => (
+          <div
+            key={d}
+            className={`text-xs font-normal ${
+              idx === 0 || idx === 6 ? "text-sky-400" : "text-gray-700"
+            }`}
+          >
             {d}
           </div>
         ))}
       </div>
 
-      {/* Days grid */}
-      <div className="grid grid-cols-7 gap-1 text-center">
+      <div className="grid grid-cols-7 text-center gap-y-4">
         {cells.map((day, idx) => {
           if (day === null) {
-            return <div key={`empty-${idx}`} className="h-9" />;
+            return <div key={`empty-${idx}`} className="h-5" />;
           }
 
-          const isAvailable = availableDaysSet.has(day);
+          const colIndex = idx % 7;
+          const isWeekend = colIndex === 0 || colIndex === 6;
+          const isHighlighted = availableDaysSet.has(day) || isWeekend;
 
           return (
             <div
               key={`day-${day}`}
-              className={`h-9 flex items-center justify-center rounded-xl text-xs font-medium transition-all ${
-                isAvailable
-                  ? "bg-sky-50 text-sky-600 font-bold border border-sky-200"
-                  : "text-gray-400 hover:bg-gray-50"
+              className={`text-xs font-normal flex items-center justify-center h-5 ${
+                isHighlighted ? "text-sky-400" : "text-gray-700"
               }`}
             >
               {day}
@@ -277,16 +248,78 @@ function TreatmentDaysCalendar({
           );
         })}
       </div>
+    </div>
+  );
+}
 
-      <div className="flex items-center gap-4 mt-4 pt-3 border-t border-gray-100 text-xs text-gray-500">
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded-md bg-sky-50 border border-sky-300"></div>
-          <span>Available Treatment Day</span>
+function TreatmentDaysCalendar({
+  availabilities = [],
+}: {
+  availabilities?: ClinicAvailability[];
+}) {
+  const [baseDate, setBaseDate] = useState(() => new Date(2025, 10, 1));
+
+  const year1 = baseDate.getFullYear();
+  const month1 = baseDate.getMonth();
+
+  const nextMonthDate = new Date(year1, month1 + 1, 1);
+  const year2 = nextMonthDate.getFullYear();
+  const month2 = nextMonthDate.getMonth();
+
+  const handlePrevMonth = () => {
+    setBaseDate(new Date(year1, month1 - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    setBaseDate(new Date(year1, month1 + 1, 1));
+  };
+
+  const formattedRange = useMemo(() => {
+    const datesWithValues = availabilities
+      .map((a) => (a.date ? new Date(a.date) : null))
+      .filter((d): d is Date => d !== null && !Number.isNaN(d.getTime()))
+      .sort((a, b) => a.getTime() - b.getTime());
+
+    if (datesWithValues.length >= 2) {
+      const min = datesWithValues[0];
+      const max = datesWithValues[datesWithValues.length - 1];
+      const formatD = (d: Date) =>
+        `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+      return `${formatD(min)} - ${formatD(max)}`;
+    }
+
+    return "29/11/2025 - 02/12/2025";
+  }, [availabilities]);
+
+  return (
+    <div className="w-full max-w-2xl">
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm text-gray-700 font-normal">
+          {formattedRange}
+        </p>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handlePrevMonth}
+            aria-label="Previous month"
+            className="p-1 rounded-md border border-gray-200 hover:bg-gray-50 text-gray-500 transition-colors"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleNextMonth}
+            aria-label="Next month"
+            className="p-1 rounded-md border border-gray-200 hover:bg-gray-50 text-gray-500 transition-colors"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
         </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded-md bg-gray-100"></div>
-          <span>Closed / Unavailable</span>
-        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <SingleMonthCalendar year={year1} month={month1} availabilities={availabilities} />
+        <SingleMonthCalendar year={year2} month={month2} availabilities={availabilities} />
       </div>
     </div>
   );
@@ -381,7 +414,7 @@ export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem })
 
             {/* Available Treatment Days */}
             <div>
-              <h2 className="text-base font-semibold text-gray-800 mb-3">Available Treatment Days</h2>
+              <h2 className="text-xl font-medium text-gray-800 mb-1">Available Treatment Days</h2>
               <TreatmentDaysCalendar availabilities={clinic?.availabilities} />
             </div>
 
