@@ -219,7 +219,10 @@ function ClinicCard({ clinic }: { clinic: Clinic }) {
 const filterOptions: string[] = ["All Dialysis", "Dialysis HD", "Dialysis HDF"];
 const sortOptions: string[] = ["Rating", "Distance", "Price"];
 
-const parseNumericValue = (str: string): number => {
+const parseNumericValue = (val: unknown): number => {
+  if (val === null || val === undefined) return 0;
+  if (typeof val === "number") return isNaN(val) ? 0 : val;
+  const str = String(val).trim();
   if (!str) return 0;
   const match = str.match(/\d+(\.\d+)?/);
   return match ? parseFloat(match[0]) : 0;
