@@ -56,8 +56,12 @@ const StarRating = ({ rating }: { rating: number }) => (
 export default function Reviews() {
   const [activeIndex, setActiveIndex] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
-  const lastScrollTime = useRef(Date.now());
+  const lastScrollTime = useRef(0);
   const isInViewRef = useRef(false);
+
+  useEffect(() => {
+    lastScrollTime.current = Date.now();
+  }, []);
 
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {

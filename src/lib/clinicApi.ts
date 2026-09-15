@@ -1,26 +1,14 @@
-const API_BASE_URL = "https://alrahman87.softvencealpha.com/api";
+import {
+  apiGet,
+  apiPostForm,
+  ApiClientError,
+  type ApiEnvelope,
+} from "./apiClient";
 
-type ApiEnvelope<T> = {
-  status: number;
-  success: boolean;
-  message: string;
-  data: T;
-};
-
-type ApiErrorBody = {
-  message?: string;
-  detail?: string;
-  error?: string;
-  errors?: Record<string, string[] | string>;
-};
-
-export class ClinicApiError extends Error {
-  status?: number;
-
+export class ClinicApiError extends ApiClientError {
   constructor(message: string, status?: number) {
-    super(message);
+    super(message, status);
     this.name = "ClinicApiError";
-    this.status = status;
   }
 }
 
@@ -219,62 +207,6 @@ type AppointmentListResponse = {
   data: AppointmentListItem[];
 };
 
-const parseJson = async <T>(response: Response): Promise<T | null> => {
-  const text = await response.text();
-  if (!text) return null;
-
-  try {
-    return JSON.parse(text) as T;
-  } catch {
-    return null;
-  }
-};
-
-const extractErrorMessage = (body: ApiErrorBody | null) => {
-  if (body?.message) return body.message;
-  if (body?.detail) return body.detail;
-  if (body?.error) return body.error;
-
-  if (body?.errors) {
-    const firstError = Object.values(body.errors)[0];
-    if (Array.isArray(firstError)) return firstError[0];
-    if (typeof firstError === "string") return firstError;
-  }
-
-  return "Something went wrong. Please try again.";
-};
-
-const get = async <T>(path: string) => {
-  const response = await fetch(`${API_BASE_URL}${path}`);
-  const body = await parseJson<ApiEnvelope<T> & ApiErrorBody>(response);
-
-  if (!response.ok || !body?.success) {
-    throw new ClinicApiError(extractErrorMessage(body), response.status);
-  }
-
-  return body.data;
-};
-
-const getWithAuth = async <T>(path: string, accessToken?: string | null) => {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: accessToken
-      ? {
-          Authorization: `Bearer ${accessToken}`,
-        }
-      : undefined,
-  });
-  const body = await parseJson<T & ApiErrorBody>(response);
-
-  if (!response.ok || !body) {
-    throw new ClinicApiError(extractErrorMessage(body), response.status);
-  }
-
-  return body as T;
-};
-
-export const getClinics = () =>
-  get<{ clinics: ClinicListItem[] }>("/clinics/");
-
 export type ClinicSearchParams = {
   date: string;
   location: string;
@@ -287,31 +219,67 @@ type ClinicSearchResponse = {
   clinics: ClinicListItem[];
 };
 
-export const searchClinics = async ({ date, location }: ClinicSearchParams) => {
-  const params = new URLSearchParams({
-    date,
-    location,
-  });
-  const response = await fetch(`${API_BASE_URL}/clinic/search/?${params.toString()}`);
-  const body = await parseJson<ClinicSearchResponse & ApiErrorBody>(response);
-
-  if (!response.ok || !body) {
-    throw new ClinicApiError(extractErrorMessage(body), response.status);
+export const getClinics = async () => {
+  try {
+    const res = await apiGet<ApiEnvelope<{ clinics: ClinicListItem[] }>>("/clinics/");
+    return res.data;
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
   }
-
-  return { clinics: body.clinics ?? [] };
 };
 
-export const getClinicDetails = (clinicId: string | number) =>
-  get<{ clinic: ClinicDetailsItem }>(`/clinics/${clinicId}/`);
+export const searchClinics = async ({ date, location }: ClinicSearchParams) => {
+  try {
+    const res = await apiGet<ClinicSearchResponse>("/clinic/search/", {
+      params: { date, location },
+    });
+    return { clinics: res.clinics ?? [] };
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
 
-export const getAppointments = (accessToken?: string | null) =>
-  getWithAuth<AppointmentListResponse>("/appointments/", accessToken);
+export const getClinicDetails = async (clinicId: string | number) => {
+  try {
+    const res = await apiGet<ApiEnvelope<{ clinic: ClinicDetailsItem }>>(`/clinics/${clinicId}/`);
+    return res.data;
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
 
-export const getBookedSlots = (clinicId: string | number) =>
-  getWithAuth<BookedSlotsResponse>(
-    `/appointments/booked-slots/?clinic_id=${encodeURIComponent(String(clinicId))}`
-  );
+export const getAppointments = async (accessToken?: string | null) => {
+  try {
+    return await apiGet<AppointmentListResponse>("/appointments/", { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const getBookedSlots = async (clinicId: string | number) => {
+  try {
+    return await apiGet<BookedSlotsResponse>(
+      `/appointments/booked-slots/?clinic_id=${encodeURIComponent(String(clinicId))}`
+    );
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
 
 export const createAppointment = async (
   payload: AppointmentPayload,
@@ -336,21 +304,12 @@ export const createAppointment = async (
     );
   }
 
-  const response = await fetch(`${API_BASE_URL}/appointments/`, {
-    method: "POST",
-    headers: accessToken
-      ? {
-          Authorization: `Bearer ${accessToken}`,
-        }
-      : undefined,
-    body: formData,
-  });
-
-  const body = await parseJson<ApiEnvelope<unknown> & ApiErrorBody>(response);
-
-  if (!response.ok || body?.success === false) {
-    throw new ClinicApiError(extractErrorMessage(body), response.status);
+  try {
+    return await apiPostForm<ApiEnvelope<unknown>>("/appointments/", formData, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
   }
-
-  return body;
 };

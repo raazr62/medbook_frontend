@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -392,29 +392,42 @@ export default function BookAppointmentPage() {
 
   const selectedDays = selectedDates.map((d) => d.day);
 
-  function getBookedShifts(day: number) {
-    return bookedSlotMap[formatTreatmentDate(YEAR, MONTH, day)] ?? new Set<AppointmentSchedule["shift"]>();
-  }
+  const getBookedShifts = useCallback(
+    (day: number) => {
+      return (
+        bookedSlotMap[formatTreatmentDate(YEAR, MONTH, day)] ??
+        new Set<AppointmentSchedule["shift"]>()
+      );
+    },
+    [bookedSlotMap]
+  );
 
   function isBookedSlot(day: number, shift: ShiftOption) {
     return getBookedShifts(day).has(mapShift(shift));
   }
 
   useEffect(() => {
-    setSelectedDates((previousDates) =>
-      previousDates.flatMap((selectedDate) => {
-        const bookedShifts = getBookedShifts(selectedDate.day);
+    const timer = setTimeout(() => {
+      setSelectedDates((previousDates) => {
+        let changed = false;
+        const updated = previousDates.flatMap((selectedDate) => {
+          const bookedShifts = getBookedShifts(selectedDate.day);
 
-        if (!bookedShifts.has(mapShift(selectedDate.shift))) {
-          return selectedDate;
-        }
+          if (!bookedShifts.has(mapShift(selectedDate.shift))) {
+            return selectedDate;
+          }
 
-        const availableShift = getAvailableShift(bookedShifts);
+          changed = true;
+          const availableShift = getAvailableShift(bookedShifts);
+          return availableShift ? { ...selectedDate, shift: availableShift } : [];
+        });
 
-        return availableShift ? { ...selectedDate, shift: availableShift } : [];
-      })
-    );
-  }, [bookedSlotMap]);
+        return changed ? updated : previousDates;
+      });
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [getBookedShifts]);
 
   function toggleDay(day: number) {
     const bookedShifts = getBookedShifts(day);

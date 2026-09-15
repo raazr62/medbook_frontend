@@ -1,10 +1,4 @@
-const API_BASE_URL = "https://alrahman87.softvencealpha.com/api";
-
-type ApiErrorBody = {
-  message?: string;
-  detail?: string;
-  error?: string;
-};
+import { apiGet, ApiClientError } from "./apiClient";
 
 export type BlogSocialLink = {
   platform_name: string;
@@ -39,50 +33,34 @@ export type BlogDetailResponse = {
   blog_detail: BlogDetailItem;
 };
 
-export class BlogApiError extends Error {
-  status?: number;
-
+export class BlogApiError extends ApiClientError {
   constructor(message: string, status?: number) {
-    super(message);
+    super(message, status);
     this.name = "BlogApiError";
-    this.status = status;
   }
 }
 
-const parseJson = async <T>(response: Response): Promise<T | null> => {
-  const text = await response.text();
-  if (!text) return null;
-
+export const getBlogs = async (): Promise<BlogListResponse> => {
   try {
-    return JSON.parse(text) as T;
-  } catch {
-    return null;
+    return await apiGet<BlogListResponse>("/blogs/");
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new BlogApiError(error.message, error.status);
+    }
+    throw error;
   }
 };
 
-const extractErrorMessage = (body: ApiErrorBody | null) =>
-  body?.message ?? body?.detail ?? body?.error ?? "Unable to load blogs.";
-
-export const getBlogs = async () => {
-  const response = await fetch(`${API_BASE_URL}/blogs/`);
-  const body = await parseJson<BlogListResponse & ApiErrorBody>(response);
-
-  if (!response.ok || !body) {
-    throw new BlogApiError(extractErrorMessage(body), response.status);
+export const getBlogDetails = async (blogId: string | number): Promise<BlogDetailItem> => {
+  try {
+    const res = await apiGet<BlogDetailResponse>(
+      `/blogs/${encodeURIComponent(String(blogId))}/`
+    );
+    return res.blog_detail;
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new BlogApiError(error.message, error.status);
+    }
+    throw error;
   }
-
-  return body;
-};
-
-export const getBlogDetails = async (blogId: string | number) => {
-  const response = await fetch(
-    `${API_BASE_URL}/blogs/${encodeURIComponent(String(blogId))}/`
-  );
-  const body = await parseJson<BlogDetailResponse & ApiErrorBody>(response);
-
-  if (!response.ok || !body) {
-    throw new BlogApiError(extractErrorMessage(body), response.status);
-  }
-
-  return body.blog_detail;
 };

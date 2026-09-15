@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 // <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 // npm install leaflet @types/leaflet
 
+import type { Map as LeafletMap } from "leaflet";
+
 interface ContactMapProps {
   lat?: number;
   lng?: number;
@@ -16,7 +18,7 @@ export default function ContactMap({
   zoom = 13,
 }: ContactMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<any>(null);
+  const mapInstanceRef = useRef<LeafletMap | null>(null);
 
   useEffect(() => {
     if (!mapRef.current || mapInstanceRef.current) return;
@@ -24,7 +26,7 @@ export default function ContactMap({
     // Dynamically import leaflet to avoid SSR issues
     import("leaflet").then((L) => {
       // Fix default icon paths broken by bundlers
-      delete (L.Icon.Default.prototype as any)._getIconUrl;
+      delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
       L.Icon.Default.mergeOptions({
         iconRetinaUrl:
           "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
