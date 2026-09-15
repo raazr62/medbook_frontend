@@ -49,6 +49,7 @@ export type ClinicAcceptedPatient = {
   id?: number;
   name?: string;
   patient_type?: string;
+  patient_name?: string;
   title?: string;
 };
 
@@ -56,6 +57,7 @@ export type ClinicPaymentMethod = {
   id?: number;
   name?: string;
   payment_method?: string;
+  payment_method_name?: string;
   title?: string;
 };
 

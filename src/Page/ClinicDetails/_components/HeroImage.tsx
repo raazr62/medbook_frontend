@@ -1,10 +1,11 @@
-import image1 from "../../../../public/Images/Clinic_main_image.png";
-import image2 from "../../../../public/Images/Clininc_image1.png";
-import image3 from "../../../../public/Images/Clinic_image2.png";
-import image4 from "../../../../public/Images/Clinic_image3.png";
 import type { ClinicImage } from "../../../lib/clinicApi";
 
-const fallbackImages = [image1, image2, image3, image4];
+const fallbackImages = [
+  "/Images/Clinic_main_image.png",
+  "/Images/Clininc_image1.png",
+  "/Images/Clinic_image2.png",
+  "/Images/Clinic_image3.png",
+];
 
 const HeroImage = ({ images = [] }: { images?: ClinicImage[] }) => {
   const apiImages = images
