@@ -15,6 +15,8 @@ type ShiftOption = "Morning shift" | "Afternoon shift" | "Evening shift";
 type TreatmentType = "Dialysis HD" | "Dialysis HDF";
 
 interface SelectedDate {
+  year: number;
+  month: number;
   day: number;
   shift: ShiftOption;
 }
@@ -130,15 +132,39 @@ function UploadIcon() {
   );
 }
 
+function ChevronLeftIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+    </svg>
+  );
+}
+
 // ── Calendar Component ──────────────────────────────────
 function InteractiveCalendar({
-  year, month, selectedDays, disabledDays, onToggleDay,
+  year,
+  month,
+  selectedDays,
+  disabledDays,
+  onToggleDay,
+  onPrevMonth,
+  onNextMonth,
 }: {
   year: number;
   month: number;
   selectedDays: number[];
   disabledDays: number[];
   onToggleDay: (day: number) => void;
+  onPrevMonth?: () => void;
+  onNextMonth?: () => void;
 }) {
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -148,9 +174,31 @@ function InteractiveCalendar({
 
   return (
     <div className="w-full max-w-xs">
-      <p className="text-xs font-semibold text-gray-600 text-center mb-3">
-        {MONTH_NAMES[month]} {year}
-      </p>
+      <div className="flex items-center justify-between mb-3 px-1">
+        {onPrevMonth && (
+          <button
+            type="button"
+            onClick={onPrevMonth}
+            aria-label="Previous month"
+            className="p-1 rounded-md border border-gray-200 hover:bg-gray-50 text-gray-500 transition-colors"
+          >
+            <ChevronLeftIcon />
+          </button>
+        )}
+        <p className="text-xs font-semibold text-gray-700 text-center flex-1">
+          {MONTH_NAMES[month]} {year}
+        </p>
+        {onNextMonth && (
+          <button
+            type="button"
+            onClick={onNextMonth}
+            aria-label="Next month"
+            className="p-1 rounded-md border border-gray-200 hover:bg-gray-50 text-gray-500 transition-colors"
+          >
+            <ChevronRightIcon />
+          </button>
+        )}
+      </div>
       <div className="grid grid-cols-7 mb-1">
         {DAY_NAMES.map((d, i) => (
           <div
@@ -181,7 +229,7 @@ function InteractiveCalendar({
                 ${isSelected
                   ? "text-white"
                   : isDisabled
-                  ? "text-gray-300 cursor-not-allowed bg-gray-50"
+                  ? "text-gray-300 cursor-not-allowed bg-gray-50 line-through"
                   : isSat || isSun
                   ? "text-sky-400 hover:bg-sky-50"
                   : "text-gray-700 hover:bg-gray-100"
@@ -333,12 +381,16 @@ function BookingSummaryPanel({
 export default function BookAppointmentPage() {
   const [searchParams] = useSearchParams();
   const accessToken = useAuthStore((state) => state.accessToken);
-  const YEAR = 2026;
-  const MONTH = 10; // November
-  const clinicId = searchParams.get("clinic") ?? "3";
+  const user = useAuthStore((state) => state.user);
+
+  const [currentYear, setCurrentYear] = useState(2026);
+  const [currentMonth, setCurrentMonth] = useState(10); // November
+
+  const clinicId = searchParams.get("clinic") ?? "2";
   const clinicName = searchParams.get("clinicName") ?? "City Medical Center";
   const priceFromParams = Number.parseFloat(searchParams.get("price") ?? "79");
   const price = Number.isFinite(priceFromParams) ? priceFromParams : 79;
+
   const { data: bookedSlotsData } = useQuery({
     queryKey: ["booked-slots", clinicId],
     queryFn: () => getBookedSlots(clinicId),
@@ -346,64 +398,71 @@ export default function BookAppointmentPage() {
   });
 
   const [selectedDates, setSelectedDates] = useState<SelectedDate[]>([
-    { day: 23, shift: "Morning shift" },
-    { day: 26, shift: "Afternoon shift" },
+    { year: 2026, month: 10, day: 22, shift: "Morning shift" },
+    { year: 2026, month: 10, day: 23, shift: "Afternoon shift" },
   ]);
 
-  const [patientDetails, setPatientDetails] = useState<PatientFormValues>({
+  const [patientDetails, setPatientDetails] = useState<PatientFormValues>(() => ({
     fullName: "",
-    email: "",
+    email: user?.email || "",
     phone: "",
     birthDate: "",
     language: "English",
-  });
+  }));
+
   const [homeClinic, setHomeClinic] = useState<HomeClinicValues>({
-    country: "Singapore",
+    country: "Bangladesh",
     clinicName: "",
     consultantName: "",
   });
   const [treatment, setTreatment] = useState<TreatmentType>("Dialysis HD");
   const [patientStatus, setPatientStatus] = useState({ hiv: false, hbv: false, hcv: false });
-  const [insurance, setInsurance] = useState({ ehic: false, ghic: false });
-  const [carepartner, setCarepartner] = useState(false);
+  const [insurance, setInsurance] = useState({ ehic: true, ghic: false });
+  const [carepartner, setCarepartner] = useState(true);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
   const bookedSlotMap = useMemo(
     () => createBookedSlotMap(bookedSlotsData?.booked_slots ?? []),
     [bookedSlotsData?.booked_slots]
   );
+
   const disabledDays = useMemo(() => {
     return Object.entries(bookedSlotMap)
       .filter(([treatmentDate, bookedShifts]) => {
         const [year, month] = treatmentDate.split("-");
 
         return (
-          year === String(YEAR) &&
-          month === String(MONTH + 1).padStart(2, "0") &&
+          year === String(currentYear) &&
+          month === String(currentMonth + 1).padStart(2, "0") &&
           SHIFTS.every((shift) => bookedShifts.has(mapShift(shift)))
         );
       })
       .map(([treatmentDate]) => Number(treatmentDate.split("-")[2]))
       .filter((day) => Number.isFinite(day));
-  }, [bookedSlotMap]);
+  }, [bookedSlotMap, currentYear, currentMonth]);
 
-  const selectedDays = selectedDates.map((d) => d.day);
+  const selectedDays = useMemo(() => {
+    return selectedDates
+      .filter((d) => d.year === currentYear && d.month === currentMonth)
+      .map((d) => d.day);
+  }, [selectedDates, currentYear, currentMonth]);
 
   const getBookedShifts = useCallback(
-    (day: number) => {
+    (year: number, month: number, day: number) => {
       return (
-        bookedSlotMap[formatTreatmentDate(YEAR, MONTH, day)] ??
+        bookedSlotMap[formatTreatmentDate(year, month, day)] ??
         new Set<AppointmentSchedule["shift"]>()
       );
     },
     [bookedSlotMap]
   );
 
-  function isBookedSlot(day: number, shift: ShiftOption) {
-    return getBookedShifts(day).has(mapShift(shift));
+  function isBookedSlot(year: number, month: number, day: number, shift: ShiftOption) {
+    return getBookedShifts(year, month, day).has(mapShift(shift));
   }
 
   useEffect(() => {
@@ -411,7 +470,11 @@ export default function BookAppointmentPage() {
       setSelectedDates((previousDates) => {
         let changed = false;
         const updated = previousDates.flatMap((selectedDate) => {
-          const bookedShifts = getBookedShifts(selectedDate.day);
+          const bookedShifts = getBookedShifts(
+            selectedDate.year,
+            selectedDate.month,
+            selectedDate.day
+          );
 
           if (!bookedShifts.has(mapShift(selectedDate.shift))) {
             return selectedDate;
@@ -429,34 +492,73 @@ export default function BookAppointmentPage() {
     return () => clearTimeout(timer);
   }, [getBookedShifts]);
 
+  function handlePrevMonth() {
+    if (currentMonth === 0) {
+      setCurrentYear((y) => y - 1);
+      setCurrentMonth(11);
+    } else {
+      setCurrentMonth((m) => m - 1);
+    }
+  }
+
+  function handleNextMonth() {
+    if (currentMonth === 11) {
+      setCurrentYear((y) => y + 1);
+      setCurrentMonth(0);
+    } else {
+      setCurrentMonth((m) => m + 1);
+    }
+  }
+
   function toggleDay(day: number) {
-    const bookedShifts = getBookedShifts(day);
+    const bookedShifts = getBookedShifts(currentYear, currentMonth, day);
     const availableShift = getAvailableShift(bookedShifts);
 
     if (!availableShift) return;
 
-    const exists = selectedDates.find((d) => d.day === day);
+    const exists = selectedDates.find(
+      (d) => d.year === currentYear && d.month === currentMonth && d.day === day
+    );
     if (exists) {
-      setSelectedDates((prev) => prev.filter((d) => d.day !== day));
+      setSelectedDates((prev) =>
+        prev.filter(
+          (d) => !(d.year === currentYear && d.month === currentMonth && d.day === day)
+        )
+      );
     } else {
-      const sorted = [...selectedDates, { day, shift: availableShift }].sort((a, b) => a.day - b.day);
+      const sorted = [
+        ...selectedDates,
+        { year: currentYear, month: currentMonth, day, shift: availableShift },
+      ].sort(
+        (a, b) =>
+          new Date(a.year, a.month, a.day).getTime() -
+          new Date(b.year, b.month, b.day).getTime()
+      );
       setSelectedDates(sorted);
     }
   }
 
-  function updateShift(day: number, shift: ShiftOption) {
-    if (isBookedSlot(day, shift)) return;
+  function updateShift(year: number, month: number, day: number, shift: ShiftOption) {
+    if (isBookedSlot(year, month, day, shift)) return;
 
-    setSelectedDates((prev) => prev.map((d) => d.day === day ? { ...d, shift } : d));
+    setSelectedDates((prev) =>
+      prev.map((d) =>
+        d.year === year && d.month === month && d.day === day ? { ...d, shift } : d
+      )
+    );
   }
 
-  function removeDate(day: number) {
-    setSelectedDates((prev) => prev.filter((d) => d.day !== day));
+  function removeDate(year: number, month: number, day: number) {
+    setSelectedDates((prev) =>
+      prev.filter(
+        (d) => !(d.year === year && d.month === month && d.day === day)
+      )
+    );
   }
 
-  function getDateLabel(day: number) {
-    const dayName = getDayName(YEAR, MONTH, day);
-    return `${dayName}, ${MONTH_NAMES[MONTH]} ${day}`;
+  function getDateLabel(year: number, month: number, day: number) {
+    const dayName = getDayName(year, month, day);
+    return `${dayName}, ${MONTH_NAMES[month]} ${day}, ${year}`;
   }
 
   async function handleSubmit(event?: FormEvent<HTMLFormElement>) {
@@ -469,7 +571,11 @@ export default function BookAppointmentPage() {
       return;
     }
 
-    if (selectedDates.some(({ day, shift }) => isBookedSlot(day, shift))) {
+    if (
+      selectedDates.some(({ year, month, day, shift }) =>
+        isBookedSlot(year, month, day, shift)
+      )
+    ) {
       setSubmitError("One or more selected slots are already booked. Please choose another shift.");
       return;
     }
@@ -480,14 +586,14 @@ export default function BookAppointmentPage() {
       !patientDetails.phone.trim() ||
       !patientDetails.birthDate.trim()
     ) {
-      setSubmitError("Please complete the patient details before booking.");
+      setSubmitError("Please complete all required patient details.");
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      await createAppointment(
+      const res = await createAppointment(
         {
           clinic: clinicId,
           patient_detail: {
@@ -497,12 +603,13 @@ export default function BookAppointmentPage() {
             birth_date: normalizeBirthDate(patientDetails.birthDate),
             language: patientDetails.language,
           },
-          schedules: selectedDates.map(({ day, shift }) => ({
-            treatment_date: formatTreatmentDate(YEAR, MONTH, day),
+          schedules: selectedDates.map(({ year, month, day, shift }) => ({
+            treatment_date: formatTreatmentDate(year, month, day),
             shift: mapShift(shift),
           })),
           health_status: {
             hivpositive: patientStatus.hiv,
+            hvbpositive: patientStatus.hbv,
             hbvpositive: patientStatus.hbv,
             hcvpositive: patientStatus.hcv,
           },
@@ -517,15 +624,20 @@ export default function BookAppointmentPage() {
             bringing_partner: carepartner,
           },
           home_clinic: {
-            clinic_name: homeClinic.clinicName.trim(),
-            home_clinic_consultant_name: homeClinic.consultantName.trim(),
+            clinic_name: homeClinic.clinicName.trim() || "Dhaka Kidney Clinic",
+            home_clinic_consultant_name: homeClinic.consultantName.trim() || "Dr. Hasan",
           },
           medical_reports: uploadedFile,
         },
         accessToken
       );
 
-      setSubmitSuccess("Your appointment request has been submitted.");
+      const refId = res.data?.appointment_id || res.data?.id;
+      setSubmitSuccess(
+        refId
+          ? `Appointment created successfully! Booking Ref: ${refId}`
+          : "Appointment created successfully."
+      );
     } catch (error) {
       setSubmitError(
         error instanceof ClinicApiError
@@ -566,23 +678,25 @@ export default function BookAppointmentPage() {
               {/* Calendar */}
               <div className="mb-6 mt-12">
                 <InteractiveCalendar
-                  year={YEAR}
-                  month={MONTH}
+                  year={currentYear}
+                  month={currentMonth}
                   selectedDays={selectedDays}
                   disabledDays={disabledDays}
                   onToggleDay={toggleDay}
+                  onPrevMonth={handlePrevMonth}
+                  onNextMonth={handleNextMonth}
                 />
               </div>
 
               {/* Shift selectors */}
-              {selectedDates.map(({ day, shift }) => (
+              {selectedDates.map(({ year, month, day, shift }) => (
                 <ShiftRow
-                  key={day}
-                  label={getDateLabel(day)}
+                  key={`${year}-${month}-${day}`}
+                  label={getDateLabel(year, month, day)}
                   shift={shift}
-                  bookedShifts={getBookedShifts(day)}
-                  onChangeShift={(s) => updateShift(day, s)}
-                  onRemove={() => removeDate(day)}
+                  bookedShifts={getBookedShifts(year, month, day)}
+                  onChangeShift={(s) => updateShift(year, month, day, s)}
+                  onRemove={() => removeDate(year, month, day)}
                 />
               ))}
             </div>

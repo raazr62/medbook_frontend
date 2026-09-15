@@ -110,30 +110,94 @@ export type AppointmentSchedule = {
   shift: "morning" | "afternoon" | "evening";
 };
 
+export type AppointmentHealthStatus = {
+  hivpositive: boolean;
+  hvbpositive?: boolean;
+  hbvpositive?: boolean;
+  hcvpositive: boolean;
+};
+
+export type AppointmentInsurance = {
+  ehic_holder: boolean;
+  ghic_holder: boolean;
+};
+
+export type AppointmentTreatmentType = {
+  treatment_type: "HD" | "HDF" | string;
+};
+
+export type AppointmentCarePartner = {
+  bringing_partner: boolean;
+};
+
+export type AppointmentHomeClinic = {
+  clinic_name: string;
+  home_clinic_consultant_name: string;
+};
+
 export type AppointmentPayload = {
   clinic: string | number;
   patient_detail: AppointmentPatientDetail;
   schedules: AppointmentSchedule[];
+  health_status: AppointmentHealthStatus;
+  insurance: AppointmentInsurance;
+  treatment_type: AppointmentTreatmentType;
+  care_partner: AppointmentCarePartner;
+  home_clinic: AppointmentHomeClinic;
+  medical_reports?: File | null;
+};
+
+export type AppointmentResponseData = {
+  id: number;
+  user: number;
+  clinic: number;
+  appointment_id: string;
+  schedules: {
+    id: number;
+    appointment: number;
+    treatment_date: string;
+    shift: string;
+  }[];
+  patient_detail: AppointmentPatientDetail & {
+    id: number;
+    appointment: number;
+  };
   health_status: {
+    id: number;
+    appointment: number;
     hivpositive: boolean;
-    hbvpositive: boolean;
+    hvbpositive: boolean;
     hcvpositive: boolean;
   };
   insurance: {
+    id: number;
+    appointment: number;
     ehic_holder: boolean;
     ghic_holder: boolean;
   };
   treatment_type: {
-    treatment_type: "HD" | "HDF";
+    id: number;
+    appointment: number;
+    treatment_type: string;
   };
   care_partner: {
+    id: number;
+    appointment: number;
     bringing_partner: boolean;
   };
   home_clinic: {
+    id: number;
+    appointment: number;
     clinic_name: string;
     home_clinic_consultant_name: string;
   };
-  medical_reports?: File | null;
+  medical_reports?: {
+    id: number;
+    appointment: number;
+    file_url: string;
+  }[];
+  status: string;
+  created_at: string;
 };
 
 export type AppointmentListSchedule = {
@@ -283,6 +347,9 @@ export const getBookedSlots = async (clinicId: string | number) => {
   }
 };
 
+
+
+// Book appointment API
 export const createAppointment = async (
   payload: AppointmentPayload,
   accessToken?: string | null
@@ -292,7 +359,14 @@ export const createAppointment = async (
   formData.append("clinic", String(payload.clinic));
   formData.append("patient_detail", JSON.stringify(payload.patient_detail));
   formData.append("schedules", JSON.stringify(payload.schedules));
-  formData.append("health_status", JSON.stringify(payload.health_status));
+  formData.append(
+    "health_status",
+    JSON.stringify({
+      hivpositive: Boolean(payload.health_status.hivpositive),
+      hvbpositive: Boolean(payload.health_status.hvbpositive ?? payload.health_status.hbvpositive),
+      hcvpositive: Boolean(payload.health_status.hcvpositive),
+    })
+  );
   formData.append("insurance", JSON.stringify(payload.insurance));
   formData.append("treatment_type", JSON.stringify(payload.treatment_type));
   formData.append("care_partner", JSON.stringify(payload.care_partner));
@@ -307,7 +381,7 @@ export const createAppointment = async (
   }
 
   try {
-    return await apiPostForm<ApiEnvelope<unknown>>("/appointments/", formData, { accessToken });
+    return await apiPostForm<ApiEnvelope<AppointmentResponseData>>("/appointments/", formData, { accessToken });
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw new ClinicApiError(error.message, error.status);
