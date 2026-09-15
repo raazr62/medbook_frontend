@@ -1,10 +1,13 @@
-import { useState, type ReactNode } from "react";
+import { useState, useMemo, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from "lucide-react";
 import BookingPanel from "./BookingPanel";
+import ClinicMap from "./ClinicMap";
 import type {
   ClinicAcceptedPatient,
   ClinicDetailsItem,
   ClinicFacility,
   ClinicPaymentMethod,
+  ClinicAvailability,
 } from "../../../lib/clinicApi";
 // ── Types ──────────────────────────────────────────────
 type NearbyTab = "Visit" | "Stay" | "Eat";
@@ -20,25 +23,13 @@ const defaultFacilities = ["Refreshments", "Free Transfer", "Free Parking"];
 const defaultPaymentMethods = ["Cash", "Bank Transfers", "Credit Cards"];
 
 const getAcceptedPatientName = (patient: ClinicAcceptedPatient) =>
-  patient.name ?? patient.patient_type ?? patient.title ?? "";
+  patient.patient_name ?? patient.name ?? patient.patient_type ?? patient.title ?? "";
 
 const getFacilityName = (facility: ClinicFacility) =>
-  facility.name ?? facility.facility_name ?? facility.title ?? "";
+  facility.facility_name ?? facility.name ?? facility.title ?? "";
 
 const getPaymentMethodName = (method: ClinicPaymentMethod) =>
-  method.name ?? method.payment_method ?? method.title ?? "";
-
-const getMapUrl = (clinic?: ClinicDetailsItem) => {
-  const latitude = Number.parseFloat(clinic?.latitude ?? "");
-  const longitude = Number.parseFloat(clinic?.longitude ?? "");
-
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-    return "https://www.openstreetmap.org/export/embed.html?bbox=103.7,1.25,104.0,1.4&layer=mapnik";
-  }
-
-  const offset = 0.03;
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${longitude - offset},${latitude - offset},${longitude + offset},${latitude + offset}&layer=mapnik&marker=${latitude},${longitude}`;
-};
+  method.payment_method_name ?? method.name ?? method.payment_method ?? method.title ?? "";
 
 // ── Icons ──────────────────────────────────────────────
 function ShareIcon() {
@@ -139,50 +130,163 @@ function EatIcon() {
   );
 }
 
-// ── Mini Calendar ───────────────────────────────────────
-function MiniCalendar({ month, year, highlightDays }: { month: number; year: number; highlightDays?: number[] }) {
-  const monthNames = ["January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"];
-  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+// ── Dynamic Treatment Days Calendar ─────────────────────────────────────
+function TreatmentDaysCalendar({
+  availabilities = [],
+}: {
+  availabilities?: ClinicAvailability[];
+}) {
+  const [date, setDate] = useState(() => new Date());
+
+  const year = date.getFullYear();
+  const month = date.getMonth();
+
+  const handlePrevMonth = () => {
+    setDate(new Date(year, month - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    setDate(new Date(year, month + 1, 1));
+  };
 
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const availableDaysSet = useMemo(() => {
+    const set = new Set<number>();
+
+    // 1. If specific date strings are in availabilities (e.g. "2026-03-20")
+    availabilities.forEach((item) => {
+      if (item.date) {
+        const itemDate = new Date(item.date);
+        if (
+          !Number.isNaN(itemDate.getTime()) &&
+          itemDate.getFullYear() === year &&
+          itemDate.getMonth() === month
+        ) {
+          set.add(itemDate.getDate());
+        }
+      }
+    });
+
+    // 2. If day of week is specified (e.g. "Monday", "Wednesday", "Friday")
+    const weekdayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+    const activeWeekdays = new Set<number>();
+
+    availabilities.forEach((item) => {
+      if (item.day) {
+        const lower = item.day.toLowerCase().trim();
+        const foundIdx = weekdayNames.findIndex((w) => w.startsWith(lower.slice(0, 3)));
+        if (foundIdx !== -1) {
+          activeWeekdays.add(foundIdx);
+        }
+      }
+    });
+
+    if (activeWeekdays.size > 0) {
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayOfWeek = new Date(year, month, d).getDay();
+        if (activeWeekdays.has(dayOfWeek)) {
+          set.add(d);
+        }
+      }
+    }
+
+    // 3. If availabilities is empty, show default operational schedule (Mon, Tue, Wed, Thu, Fri, Sat)
+    if (availabilities.length === 0) {
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dayOfWeek = new Date(year, month, d).getDay();
+        if (dayOfWeek !== 0) {
+          set.add(d);
+        }
+      }
+    }
+
+    return set;
+  }, [availabilities, year, month, daysInMonth]);
 
   const cells: (number | null)[] = [];
   for (let i = 0; i < firstDay; i++) cells.push(null);
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
-  const highlighted = new Set(highlightDays ?? []);
-
   return (
-    <div className="flex-1 min-w-0">
-      <p className="text-xs font-semibold text-gray-600 text-center mb-2">
-        {monthNames[month]} {year}
-      </p>
-      <div className="grid grid-cols-7 gap-0">
-        {dayNames.map((d) => (
-          <div key={d} className="text-center text-[10px] text-gray-400 font-medium pb-1">{d}</div>
+    <div className="w-full max-w-md bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
+      {/* Month header with controls */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <CalendarIcon className="w-4 h-4 text-sky-500" />
+          <h3 className="text-sm font-bold text-gray-800">
+            {MONTH_NAMES[month]} {year}
+          </h3>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handlePrevMonth}
+            aria-label="Previous month"
+            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-600 transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={handleNextMonth}
+            aria-label="Next month"
+            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-600 transition-colors"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Weekday headers */}
+      <div className="grid grid-cols-7 gap-1 text-center mb-2">
+        {DAY_NAMES.map((d) => (
+          <div key={d} className="text-[11px] font-semibold text-gray-400 py-1">
+            {d}
+          </div>
         ))}
+      </div>
+
+      {/* Days grid */}
+      <div className="grid grid-cols-7 gap-1 text-center">
         {cells.map((day, idx) => {
-          const isHighlighted = day !== null && highlighted.has(day);
-          const isSat = (idx % 7) === 6;
-          const isSun = (idx % 7) === 0;
+          if (day === null) {
+            return <div key={`empty-${idx}`} className="h-9" />;
+          }
+
+          const isAvailable = availableDaysSet.has(day);
+
           return (
             <div
-              key={idx}
-              className={`text-center text-[11px] py-1 rounded ${
-                day === null ? "" :
-                isHighlighted
-                  ? "text-sky-500 font-semibold"
-                  : isSat || isSun
-                  ? "text-sky-400 font-medium"
-                  : "text-gray-700"
+              key={`day-${day}`}
+              className={`h-9 flex items-center justify-center rounded-xl text-xs font-medium transition-all ${
+                isAvailable
+                  ? "bg-sky-50 text-sky-600 font-bold border border-sky-200"
+                  : "text-gray-400 hover:bg-gray-50"
               }`}
             >
-              {day ?? ""}
+              {day}
             </div>
           );
         })}
+      </div>
+
+      <div className="flex items-center gap-4 mt-4 pt-3 border-t border-gray-100 text-xs text-gray-500">
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded-md bg-sky-50 border border-sky-300"></div>
+          <span>Available Treatment Day</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded-md bg-gray-100"></div>
+          <span>Closed / Unavailable</span>
+        </div>
       </div>
     </div>
   );
@@ -215,7 +319,7 @@ export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem })
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-7xl mx-auto  py-8">
+      <div className="max-w-7xl mx-auto py-8">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_260px] gap-10">
 
           {/* ── LEFT COLUMN ── */}
@@ -277,15 +381,8 @@ export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem })
 
             {/* Available Treatment Days */}
             <div>
-              <h2 className="text-base font-semibold text-gray-800 mb-1">Available Treatment Days</h2>
-              {/* <p className="text-xs text-gray-400 mb-4">29/11/2025 – 02/12/2025</p> */}
-              <div className="flex gap-6 max-w-lg mt-10">
-                <MiniCalendar
-                  month={10}
-                  year={2025}
-                  highlightDays={[1, 8, 15, 22, 29]}
-                />
-              </div>
+              <h2 className="text-base font-semibold text-gray-800 mb-3">Available Treatment Days</h2>
+              <TreatmentDaysCalendar availabilities={clinic?.availabilities} />
             </div>
 
             <hr className="border-gray-100" />
@@ -304,14 +401,13 @@ export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem })
             </div>
 
             {/* Map */}
-            <div className="rounded-2xl overflow-hidden border border-gray-100 h-86 w-full">
-              <iframe
-                title="Clinic Location"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                loading="lazy"
-                src={getMapUrl(clinic)}
+            <div>
+              <h2 className="text-base font-semibold text-gray-800 mb-3">Clinic Location</h2>
+              <ClinicMap
+                lat={clinic?.latitude}
+                lng={clinic?.longitude}
+                clinicName={clinic?.name}
+                address={address}
               />
             </div>
 
