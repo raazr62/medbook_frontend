@@ -138,6 +138,20 @@ const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 // ── Dynamic Treatment Days Calendar ─────────────────────────────────────
 // ── Dynamic Treatment Days Calendar ─────────────────────────────────────
+const parseAvailabilityDate = (dateStr?: string) => {
+  if (!dateStr) return null;
+  const trimmed = dateStr.trim();
+  const parts = trimmed.split("-").map(Number);
+  if (parts.length === 3 && !parts.some(Number.isNaN)) {
+    return { year: parts[0], month: parts[1] - 1, day: parts[2] };
+  }
+  const d = new Date(trimmed);
+  if (!Number.isNaN(d.getTime())) {
+    return { year: d.getFullYear(), month: d.getMonth(), day: d.getDate() };
+  }
+  return null;
+};
+
 function SingleMonthCalendar({
   year,
   month,
@@ -150,19 +164,16 @@ function SingleMonthCalendar({
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-  const availableDaysSet = useMemo(() => {
+  const { availableDaysSet, hasExplicitAvailabilities } = useMemo(() => {
     const set = new Set<number>();
+    const hasExplicit = availabilities.length > 0;
 
-    // 1. If specific date strings are in availabilities
+    // 1. If specific date strings are in availabilities (e.g. "2026-09-15")
     availabilities.forEach((item) => {
       if (item.date) {
-        const itemDate = new Date(item.date);
-        if (
-          !Number.isNaN(itemDate.getTime()) &&
-          itemDate.getFullYear() === year &&
-          itemDate.getMonth() === month
-        ) {
-          set.add(itemDate.getDate());
+        const parsed = parseAvailabilityDate(item.date);
+        if (parsed && parsed.year === year && parsed.month === month) {
+          set.add(parsed.day);
         }
       }
     });
@@ -190,8 +201,8 @@ function SingleMonthCalendar({
       }
     }
 
-    // 3. Mockup default: Sun (0) and Sat (6)
-    if (availabilities.length === 0) {
+    // 3. Fallback when no availabilities provided in API: default Sun (0) and Sat (6)
+    if (!hasExplicit) {
       for (let d = 1; d <= daysInMonth; d++) {
         const dayOfWeek = new Date(year, month, d).getDay();
         if (dayOfWeek === 0 || dayOfWeek === 6) {
@@ -200,7 +211,7 @@ function SingleMonthCalendar({
       }
     }
 
-    return set;
+    return { availableDaysSet: set, hasExplicitAvailabilities: hasExplicit };
   }, [availabilities, year, month, daysInMonth]);
 
   const cells: (number | null)[] = [];
@@ -226,21 +237,40 @@ function SingleMonthCalendar({
         ))}
       </div>
 
-      <div className="grid grid-cols-7 text-center gap-y-4">
+      <div className="grid grid-cols-7 text-center gap-y-3">
         {cells.map((day, idx) => {
           if (day === null) {
-            return <div key={`empty-${idx}`} className="h-5" />;
+            return <div key={`empty-${idx}`} className="h-6" />;
           }
 
           const colIndex = idx % 7;
           const isWeekend = colIndex === 0 || colIndex === 6;
-          const isHighlighted = availableDaysSet.has(day) || isWeekend;
+          const isAvailable = availableDaysSet.has(day);
 
+          if (hasExplicitAvailabilities) {
+            return (
+              <div
+                key={`day-${day}`}
+                className="flex items-center justify-center h-6"
+              >
+                {isAvailable ? (
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-50 text-sky-600 font-bold border border-sky-300 shadow-xs text-xs">
+                    {day}
+                  </span>
+                ) : (
+                  <span className="text-xs font-normal text-gray-400">{day}</span>
+                )}
+              </div>
+            );
+          }
+
+          // Default styling when no explicit availabilities
+          const isDefaultHighlight = isWeekend || isAvailable;
           return (
             <div
               key={`day-${day}`}
-              className={`text-xs font-normal flex items-center justify-center h-5 ${
-                isHighlighted ? "text-sky-400" : "text-gray-700"
+              className={`text-xs font-normal flex items-center justify-center h-6 ${
+                isDefaultHighlight ? "text-sky-400" : "text-gray-700"
               }`}
             >
               {day}
@@ -257,7 +287,28 @@ function TreatmentDaysCalendar({
 }: {
   availabilities?: ClinicAvailability[];
 }) {
-  const [baseDate, setBaseDate] = useState(() => new Date(2025, 10, 1));
+  const [monthOffset, setMonthOffset] = useState(0);
+
+  // Auto-focus to the month of the first availability date if available
+  const initialDate = useMemo(() => {
+    for (const item of availabilities) {
+      if (item.date) {
+        const parsed = parseAvailabilityDate(item.date);
+        if (parsed) {
+          return new Date(parsed.year, parsed.month, 1);
+        }
+      }
+    }
+    return new Date();
+  }, [availabilities]);
+
+  const baseDate = useMemo(() => {
+    return new Date(
+      initialDate.getFullYear(),
+      initialDate.getMonth() + monthOffset,
+      1
+    );
+  }, [initialDate, monthOffset]);
 
   const year1 = baseDate.getFullYear();
   const month1 = baseDate.getMonth();
@@ -267,25 +318,41 @@ function TreatmentDaysCalendar({
   const month2 = nextMonthDate.getMonth();
 
   const handlePrevMonth = () => {
-    setBaseDate(new Date(year1, month1 - 1, 1));
+    setMonthOffset((prev) => prev - 1);
   };
 
   const handleNextMonth = () => {
-    setBaseDate(new Date(year1, month1 + 1, 1));
+    setMonthOffset((prev) => prev + 1);
   };
 
   const formattedRange = useMemo(() => {
-    const datesWithValues = availabilities
-      .map((a) => (a.date ? new Date(a.date) : null))
-      .filter((d): d is Date => d !== null && !Number.isNaN(d.getTime()))
-      .sort((a, b) => a.getTime() - b.getTime());
+    const parsedDates: { year: number; month: number; day: number; timestamp: number }[] = [];
 
-    if (datesWithValues.length >= 2) {
-      const min = datesWithValues[0];
-      const max = datesWithValues[datesWithValues.length - 1];
-      const formatD = (d: Date) =>
-        `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-      return `${formatD(min)} - ${formatD(max)}`;
+    availabilities.forEach((a) => {
+      if (a.date) {
+        const p = parseAvailabilityDate(a.date);
+        if (p) {
+          parsedDates.push({
+            ...p,
+            timestamp: new Date(p.year, p.month, p.day).getTime(),
+          });
+        }
+      }
+    });
+
+    parsedDates.sort((a, b) => a.timestamp - b.timestamp);
+
+    const formatP = (p: { year: number; month: number; day: number }) =>
+      `${String(p.day).padStart(2, "0")}/${String(p.month + 1).padStart(2, "0")}/${p.year}`;
+
+    if (parsedDates.length === 1) {
+      return formatP(parsedDates[0]);
+    }
+
+    if (parsedDates.length >= 2) {
+      const min = parsedDates[0];
+      const max = parsedDates[parsedDates.length - 1];
+      return `${formatP(min)} - ${formatP(max)}`;
     }
 
     return "29/11/2025 - 02/12/2025";
@@ -321,6 +388,19 @@ function TreatmentDaysCalendar({
         <SingleMonthCalendar year={year1} month={month1} availabilities={availabilities} />
         <SingleMonthCalendar year={year2} month={month2} availabilities={availabilities} />
       </div>
+
+      {availabilities.length > 0 && (
+        <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-50 border border-sky-300 text-[10px] text-sky-600 font-bold">●</span>
+            <span>Available Treatment Date</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-gray-400 font-normal">12</span>
+            <span>Unavailable Date</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
