@@ -1,17 +1,4 @@
-const API_BASE_URL = "https://alrahman87.softvencealpha.com/api";
-
-type ApiEnvelope<T> = {
-  success: boolean;
-  message: string;
-  data: T;
-};
-
-type ApiErrorBody = {
-  message?: string;
-  detail?: string;
-  error?: string;
-  errors?: Record<string, string[] | string>;
-};
+import { apiPostForm, ApiClientError, type ApiEnvelope } from "./apiClient";
 
 export type ContactSubmitPayload = {
   fullName: string;
@@ -30,40 +17,12 @@ export type ContactSubmitResponse = {
   created_at: string;
 };
 
-export class ContactApiError extends Error {
-  status?: number;
-
+export class ContactApiError extends ApiClientError {
   constructor(message: string, status?: number) {
-    super(message);
+    super(message, status);
     this.name = "ContactApiError";
-    this.status = status;
   }
 }
-
-const parseJson = async <T>(response: Response): Promise<T | null> => {
-  const text = await response.text();
-  if (!text) return null;
-
-  try {
-    return JSON.parse(text) as T;
-  } catch {
-    return null;
-  }
-};
-
-const extractErrorMessage = (body: ApiErrorBody | null) => {
-  if (body?.message) return body.message;
-  if (body?.detail) return body.detail;
-  if (body?.error) return body.error;
-
-  if (body?.errors) {
-    const firstError = Object.values(body.errors)[0];
-    if (Array.isArray(firstError)) return firstError[0];
-    if (typeof firstError === "string") return firstError;
-  }
-
-  return "Unable to send your message. Please try again.";
-};
 
 export const submitContactMessage = async (payload: ContactSubmitPayload) => {
   const formData = new FormData();
@@ -74,18 +33,12 @@ export const submitContactMessage = async (payload: ContactSubmitPayload) => {
   formData.append("message", payload.message);
   formData.append("is_agree", String(payload.isAgree));
 
-  const response = await fetch(`${API_BASE_URL}/contact-submit/`, {
-    method: "POST",
-    body: formData,
-  });
-
-  const body = await parseJson<ApiEnvelope<ContactSubmitResponse> & ApiErrorBody>(
-    response
-  );
-
-  if (!response.ok || body?.success === false || !body) {
-    throw new ContactApiError(extractErrorMessage(body), response.status);
+  try {
+    return await apiPostForm<ApiEnvelope<ContactSubmitResponse>>("/contact-submit/", formData);
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ContactApiError(error.message, error.status);
+    }
+    throw error;
   }
-
-  return body;
 };

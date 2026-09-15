@@ -1,17 +1,4 @@
-const API_BASE_URL = "https://alrahman87.softvencealpha.com/api";
-
-type ApiEnvelope<T> = {
-  status: number;
-  success: boolean;
-  message: string;
-  data: T;
-};
-
-type ApiErrorBody = {
-  message?: string;
-  detail?: string;
-  error?: string;
-};
+import { apiGet, ApiClientError, type ApiEnvelope } from "./apiClient";
 
 export type AboutStatistic = {
   id: number;
@@ -50,46 +37,26 @@ export type AboutUsResponse = {
   mission_vision: AboutMissionVision[];
 };
 
-export class AboutApiError extends Error {
-  status?: number;
-
+export class AboutApiError extends ApiClientError {
   constructor(message: string, status?: number) {
-    super(message);
+    super(message, status);
     this.name = "AboutApiError";
-    this.status = status;
   }
 }
 
-const parseJson = async <T>(response: Response): Promise<T | null> => {
-  const text = await response.text();
-  if (!text) return null;
-
+export const getAboutUs = async (): Promise<AboutUsResponse> => {
   try {
-    return JSON.parse(text) as T;
-  } catch {
-    return null;
+    const result = await apiGet<ApiEnvelope<AboutUsResponse> | AboutUsResponse>("/about-us/");
+
+    if ("data" in result && result.data) {
+      return result.data;
+    }
+
+    return result as AboutUsResponse;
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new AboutApiError(error.message, error.status);
+    }
+    throw error;
   }
-};
-
-const extractErrorMessage = (body: ApiErrorBody | null) =>
-  body?.message ??
-  body?.detail ??
-  body?.error ??
-  "Unable to load about page content.";
-
-export const getAboutUs = async () => {
-  const response = await fetch(`${API_BASE_URL}/about-us/`);
-  const body = await parseJson<(ApiEnvelope<AboutUsResponse> | AboutUsResponse) & ApiErrorBody>(
-    response
-  );
-
-  if (!response.ok || !body) {
-    throw new AboutApiError(extractErrorMessage(body), response.status);
-  }
-
-  if ("data" in body && body.data) {
-    return body.data;
-  }
-
-  return body as AboutUsResponse;
 };

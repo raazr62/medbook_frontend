@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import hero_image from "../../../../public/Images/hero-doctor-image.png";
 import { Search } from "lucide-react";
+
+const hero_image = "/Images/hero-doctor-image.png";
 
 const avatars = [
   "https://randomuser.me/api/portraits/women/1.jpg",

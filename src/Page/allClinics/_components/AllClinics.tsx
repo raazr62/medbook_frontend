@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -24,11 +24,28 @@ type Clinic = {
 const fallbackImage =
   "https://images.unsplash.com/photo-1587351021355-a479a299d2f9?w=600&q=80";
 
-const getTreatmentName = (treatment: ClinicListItem["treatments"][number]) =>
-  treatment.name ?? treatment.treatment_name ?? treatment.title ?? "Treatment";
+const normalizeTreatmentName = (rawName: string): string => {
+  const lower = rawName.toLowerCase().trim();
+  if (lower === "hdf" || lower.includes("hdf") || lower.includes("hemodiafiltration")) {
+    return "Dialysis HDF";
+  }
+  if (lower === "hd" || lower.includes("hd") || lower.includes("hemodialysis") || lower.includes("dialysis")) {
+    return "Dialysis HD";
+  }
+  return rawName || "Dialysis HD";
+};
 
-const getTreatmentPrice = (treatment: ClinicListItem["treatments"][number]) =>
-  treatment.price ?? treatment.amount ?? "";
+const getTreatmentName = (treatment: ClinicListItem["treatments"][number]) => {
+  const raw = treatment.name ?? treatment.treatment_name ?? treatment.title ?? "Treatment";
+  return normalizeTreatmentName(raw);
+};
+
+const getTreatmentPrice = (treatment: ClinicListItem["treatments"][number]) => {
+  const rawPrice = treatment.price ?? treatment.amount ?? "";
+  if (!rawPrice) return "";
+  const trimmed = String(rawPrice).trim();
+  return /^\d/.test(trimmed) ? `$${trimmed}` : trimmed;
+};
 
 const getFacilityName = (facility: ClinicListItem["facilities"][number]) =>
   facility.name ?? facility.facility_name ?? facility.title ?? "";
@@ -202,14 +219,35 @@ function ClinicCard({ clinic }: { clinic: Clinic }) {
 const filterOptions: string[] = ["All Dialysis", "Dialysis HD", "Dialysis HDF"];
 const sortOptions: string[] = ["Rating", "Distance", "Price"];
 
+const parseNumericValue = (str: string): number => {
+  if (!str) return 0;
+  const match = str.match(/\d+(\.\d+)?/);
+  return match ? parseFloat(match[0]) : 0;
+};
+
+const getClinicMinPrice = (clinic: Clinic): number => {
+  const prices = clinic.treatments
+    .map((t) => parseNumericValue(t.price))
+    .filter((p) => p > 0);
+  return prices.length > 0 ? Math.min(...prices) : Infinity;
+};
+
+const getClinicDistance = (clinic: Clinic): number => {
+  const dist = parseNumericValue(clinic.distance);
+  return dist > 0 ? dist : Infinity;
+};
+
 function AllClinics() {
   const [activeFilter, setActiveFilter] = useState<string>("All Dialysis");
   const [sortBy, setSortBy] = useState<string>("Rating");
   const [sortOpen, setSortOpen] = useState<boolean>(false);
+  const sortRef = useRef<HTMLDivElement>(null);
+
   const [searchParams] = useSearchParams();
   const searchedLocation = searchParams.get("location")?.trim() ?? "";
   const searchedDate = searchParams.get("date")?.trim() ?? "";
   const hasSearch = Boolean(searchedLocation && searchedDate);
+
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["clinics", { location: searchedLocation, date: searchedDate }],
     queryFn: () =>
@@ -218,15 +256,47 @@ function AllClinics() {
         : getClinics(),
   });
 
-  const clinics = data?.clinics.map(mapClinic) ?? [];
+  const clinics = useMemo(() => data?.clinics.map(mapClinic) ?? [], [data?.clinics]);
 
-  const filteredClinics = clinics.filter((clinic) => {
-    if (activeFilter === "All Dialysis") return true;
-    return clinic.treatments.some((t) => t.name === activeFilter);
-  });
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (sortRef.current && !sortRef.current.contains(event.target as Node)) {
+        setSortOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const sortedClinics = useMemo(() => {
+    const filtered = clinics.filter((clinic) => {
+      if (activeFilter === "All Dialysis") return true;
+      return clinic.treatments.some((t) => {
+        const norm = normalizeTreatmentName(t.name);
+        return (
+          norm === activeFilter ||
+          t.name.toLowerCase().includes(activeFilter.toLowerCase().replace("dialysis", "").trim())
+        );
+      });
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "Rating") {
+        return b.rating - a.rating; // Highest rating first
+      }
+      if (sortBy === "Distance") {
+        return getClinicDistance(a) - getClinicDistance(b); // Closest first
+      }
+      if (sortBy === "Price") {
+        return getClinicMinPrice(a) - getClinicMinPrice(b); // Lowest price first
+      }
+      return 0;
+    });
+  }, [clinics, activeFilter, sortBy]);
 
   return (
-    <div className="min-h-screen  py-6">
+    <div className="min-h-screen py-6">
       {/* Filter Bar */}
       <div className="flex items-center gap-3 mb-6">
         <span className="text-gray-700 font-medium text-sm">Filters</span>
@@ -248,25 +318,26 @@ function AllClinics() {
         </div>
       </div>
 
- <div className="h-px w-auto bg-gray-200/60 mt-5 mb-5"></div>
+      <div className="h-px w-auto bg-gray-200/60 mt-5 mb-5"></div>
 
       {/* Header Row */}
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold text-gray-800">
           Discover{" "}
-          <span className="font-bold">{filteredClinics.length}</span>{" "}
+          <span className="font-bold">{sortedClinics.length}</span>{" "}
           Clinics in ({searchedLocation || "Singapore"})
         </h2>
-        <div className="relative">
+        <div ref={sortRef} className="relative">
           <button
+            type="button"
             onClick={() => setSortOpen((v) => !v)}
-            className="flex items-center gap-1.5 text-sm text-gray-600 font-medium"
+            className="flex items-center gap-1.5 text-sm text-gray-600 font-medium hover:text-gray-900 transition-colors cursor-pointer"
           >
             Sort by:{" "}
             <span className="text-gray-800 font-semibold">{sortBy}</span>
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="w-4 h-4 text-gray-500"
+              className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${sortOpen ? "rotate-180" : ""}`}
               viewBox="0 0 20 20"
               fill="currentColor"
             >
@@ -278,12 +349,20 @@ function AllClinics() {
             </svg>
           </button>
           {sortOpen && (
-            <div className="absolute right-0 top-8 bg-white border border-gray-100 shadow-lg rounded-xl overflow-hidden z-10 w-36">
+            <div className="absolute right-0 top-8 bg-white border border-gray-100 shadow-xl rounded-xl overflow-hidden z-20 w-36 py-1">
               {sortOptions.map((opt) => (
                 <button
                   key={opt}
-                  onClick={() => { setSortBy(opt); setSortOpen(false); }}
-                  className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-sky-50 hover:text-sky-500 transition-colors"
+                  type="button"
+                  onClick={() => {
+                    setSortBy(opt);
+                    setSortOpen(false);
+                  }}
+                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors cursor-pointer ${
+                    sortBy === opt
+                      ? "bg-sky-50 text-sky-600 font-semibold"
+                      : "text-gray-700 hover:bg-sky-50 hover:text-sky-500"
+                  }`}
                 >
                   {opt}
                 </button>
@@ -308,23 +387,23 @@ function AllClinics() {
         </div>
       )}
 
-      {!isLoading && !isError && filteredClinics.length === 0 && (
+      {!isLoading && !isError && sortedClinics.length === 0 && (
         <div className="text-center text-gray-500 font-medium py-10">
           No clinics found.
         </div>
       )}
 
       <motion.div
-  variants={containerVariants}
-  initial="hidden"
-  animate="visible"
-  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
->
-        {filteredClinics.map((clinic) => (
-  <motion.div key={clinic.id} variants={cardVariants}>
-    <ClinicCard clinic={clinic} />
-  </motion.div>
-))}
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
+        {sortedClinics.map((clinic) => (
+          <motion.div key={clinic.id} variants={cardVariants}>
+            <ClinicCard clinic={clinic} />
+          </motion.div>
+        ))}
       </motion.div>
     </div>
   );
