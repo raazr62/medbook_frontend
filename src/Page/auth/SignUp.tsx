@@ -165,19 +165,29 @@ const SignUp: React.FC = () => {
             <User size={17} />
             Patient
           </button>
-          <button
-            type="button"
-            onClick={() => handleAccountTypeChange("CLINIC_OWNER")}
-            className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
-              accountType === "CLINIC_OWNER"
-                ? "bg-white text-blue-600 shadow-sm"
-                : "text-gray-600 hover:text-gray-900"
-            }`}
+          <Link
+            to="/list-your-clinic"
+            className="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/50 transition-all"
           >
-            <Building2 size={17} />
+            <Building2 size={17} className="text-emerald-600" />
             Clinic Owner
-          </button>
+          </Link>
         </div>
+
+        {accountType === "CLINIC_OWNER" && (
+          <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
+            <p className="font-bold text-sm mb-1">Looking to list your clinic?</p>
+            <p className="text-emerald-700 mb-2">
+              Clinic owners register through our unified healthcare onboarding portal with facility verification.
+            </p>
+            <Link
+              to="/list-your-clinic"
+              className="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:underline"
+            >
+              Go to Clinic Onboarding & Listing →
+            </Link>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>

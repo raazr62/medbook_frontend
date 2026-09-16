@@ -44,8 +44,8 @@ const guestLinks = [
   },
   {
     label: "I'm a Clinic Owner",
-    description: "Create a clinic-owner account",
-    to: "/signup?account_type=CLINIC_OWNER",
+    description: "List & onboard your clinic",
+    to: "/list-your-clinic",
     icon: <Building2 size={24} className="text-emerald-600" />,
     iconClass: "bg-emerald-100",
   },
