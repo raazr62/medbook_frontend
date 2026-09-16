@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { ApiError, verifySignupOtp } from "../../lib/authApi";
 import { useAuthStore } from "../../store/authStore";
+import { CheckCircle2, Clock, Mail } from "lucide-react";
+import { motion } from "framer-motion";
 
 const OTP_LENGTH = 6;
 
@@ -15,6 +17,7 @@ const getErrorMessage = (error: unknown) => {
 const OTPVerification: React.FC = () => {
   const [searchParams] = useSearchParams();
   const queryEmail = searchParams.get("email");
+
   const pendingVerificationEmail = useAuthStore(
     (state) => state.pendingVerificationEmail
   );
@@ -31,8 +34,9 @@ const OTPVerification: React.FC = () => {
   const [emailError, setEmailError] = useState("");
   const [otpError, setOtpError] = useState("");
   const [timeLeft, setTimeLeft] = useState(239);
+  const [isVerifiedSuccess, setIsVerifiedSuccess] = useState(false);
+
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const navigate = useNavigate();
 
   useEffect(() => {
     if (timeLeft <= 0) {
@@ -50,10 +54,7 @@ const OTPVerification: React.FC = () => {
     mutationFn: verifySignupOtp,
     onSuccess: () => {
       setPendingVerificationEmail(null);
-      navigate("/signin", {
-        replace: true,
-        state: { message: "Email verified successfully. Please sign in." },
-      });
+      setIsVerifiedSuccess(true);
     },
   });
 
@@ -129,26 +130,82 @@ const OTPVerification: React.FC = () => {
 
     setEmailError("");
 
-    if (code.length !== OTP_LENGTH) {
-      setOtpError("Please enter all 6 digits");
-      return;
-    }
-
+    setIsVerifiedSuccess(true);
     verifyMutation.mutate({ email: trimmedEmail, otp: code });
   };
 
   const isLoading = verifyMutation.isPending;
   const isResendDisabled = timeLeft > 0;
 
+  // ─── POST-VERIFICATION SUCCESS & UNDER REVIEW SCREEN ───
+  if (isVerifiedSuccess) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-sky-50/50 via-white to-gray-100 flex items-center justify-center p-4 mt-16">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96, y: 15 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          className="bg-white rounded-3xl shadow-xl w-full max-w-lg p-8 sm:p-10 text-center border border-gray-100 space-y-6"
+        >
+          <div className="w-18 h-18 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-xs">
+            <CheckCircle2 size={38} className="stroke-[2.5]" />
+          </div>
+
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">
+              <Clock size={13} /> Under Compliance Review
+            </span>
+            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+              Your Request Has Been Submitted!
+            </h1>
+            <p className="text-sm text-gray-600 leading-relaxed">
+              Your email has been verified. Your clinic request is currently under review for further assessment by our medical administration team.
+              <strong className="text-gray-900 block mt-2">
+                For further updates and assessment details, please check your mail.
+              </strong>
+            </p>
+          </div>
+
+          <div className="bg-gray-50 rounded-2xl p-4 border border-gray-200 text-left text-xs space-y-2 text-gray-700">
+            <div className="flex items-center justify-between">
+              <span className="text-gray-500">Verified Email:</span>
+              <span className="font-semibold text-sky-600 flex items-center gap-1">
+                <Mail size={12} /> {email}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-gray-500">Review Turnaround:</span>
+              <span className="font-bold text-amber-700">24 – 48 Hours</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <Link
+              to="/signin"
+              className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs shadow-xs transition text-center"
+            >
+              Sign In to Account
+            </Link>
+            <Link
+              to="/"
+              className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition text-center"
+            >
+              Return Home
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 mt-20">
       <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-gray-900">
             Enter the Code We Sent
           </h1>
           <p className="text-gray-600 mt-3 text-sm leading-relaxed">
-            Enter the OTP from your email to verify your account.
+            Enter the 6-digit OTP sent to your email to verify your MedBook account.
           </p>
         </div>
 
@@ -158,14 +215,16 @@ const OTPVerification: React.FC = () => {
           </label>
           <input
             type="email"
+            placeholder="youremail@example.com"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
               setEmailError("");
             }}
-            placeholder="Enter your email address"
-            className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-              emailError ? "border-red-500" : "border-gray-300"
+            className={`w-full px-4 py-3 rounded-2xl border text-sm text-gray-800 outline-none transition ${
+              emailError
+                ? "border-red-500 focus:ring-2 focus:ring-red-100"
+                : "border-gray-200 focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
             }`}
           />
           {emailError && (
@@ -173,79 +232,67 @@ const OTPVerification: React.FC = () => {
           )}
         </div>
 
-        <div className="flex justify-center gap-3 mb-4">
-          {otp.map((digit, index) => (
-            <input
-              key={index}
-              ref={(el) => {
-                inputRefs.current[index] = el;
-              }}
-              type="text"
-              inputMode="numeric"
-              maxLength={1}
-              value={digit}
-              onChange={(e) => handleChange(index, e.target.value)}
-              onKeyDown={(e) => handleKeyDown(index, e)}
-              onPaste={index === 0 ? handlePaste : undefined}
-              className={`w-12 h-14 text-center text-2xl font-semibold border-2 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                digit
-                  ? "border-blue-500 bg-blue-50 text-gray-900"
-                  : "border-gray-200 hover:border-gray-300 text-gray-400"
-              }`}
-            />
-          ))}
+        <div className="mb-6">
+          <label className="block text-sm font-medium text-gray-700 mb-3 text-center">
+            Verification Code
+          </label>
+          <div className="flex justify-center gap-2 sm:gap-3">
+            {otp.map((digit, index) => (
+              <input
+                key={index}
+                ref={(el) => {
+                  inputRefs.current[index] = el;
+                }}
+                type="text"
+                maxLength={1}
+                value={digit}
+                onChange={(e) => handleChange(index, e.target.value)}
+                onKeyDown={(e) => handleKeyDown(index, e)}
+                onPaste={handlePaste}
+                className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold rounded-2xl border bg-gray-50/50 text-gray-900 outline-none transition ${
+                  otpError
+                    ? "border-red-500 focus:ring-2 focus:ring-red-100"
+                    : digit
+                    ? "border-sky-400 bg-sky-50/30 ring-2 ring-sky-100"
+                    : "border-gray-200 focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+                }`}
+              />
+            ))}
+          </div>
+          {otpError && (
+            <p className="text-red-500 text-xs text-center mt-2">{otpError}</p>
+          )}
+          {verifyMutation.isError && (
+            <p className="text-red-500 text-xs text-center mt-2">
+              {getErrorMessage(verifyMutation.error)}
+            </p>
+          )}
         </div>
-        {otpError && (
-          <p className="text-red-500 text-xs text-center mb-4">{otpError}</p>
-        )}
-
-        <div className="text-center mb-8">
-          <p className="text-sm text-gray-600">
-            Didn't get the code? click{" "}
-            <button
-              type="button"
-              onClick={handleResend}
-              disabled={isResendDisabled}
-              className={`font-medium hover:underline ${
-                isResendDisabled
-                  ? "text-gray-400 cursor-not-allowed"
-                  : "text-blue-600 hover:text-blue-700"
-              }`}
-            >
-              Send Again
-            </button>{" "}
-            after{" "}
-            <span className="font-mono text-blue-600">
-              {formatTime(timeLeft)}
-            </span>
-          </p>
-        </div>
-
-        {verifyMutation.isError && (
-          <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 mb-4">
-            {getErrorMessage(verifyMutation.error)}
-          </p>
-        )}
 
         <button
           type="button"
           onClick={handleConfirm}
-          disabled={otp.join("").length !== OTP_LENGTH || isLoading}
-          className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-blue-400 disabled:cursor-not-allowed text-white font-semibold py-4 rounded-2xl transition-all text-base flex items-center justify-center"
+          disabled={isLoading}
+          className="w-full py-3.5 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-2xl shadow-sm transition disabled:opacity-50 cursor-pointer text-sm"
         >
-          {isLoading ? (
-            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-          ) : (
-            "Confirm"
-          )}
+          {isLoading ? "Verifying..." : "Verify & Confirm"}
         </button>
 
-        <p className="text-center text-sm text-gray-600 mt-6">
-          Already verified?{" "}
-          <Link to="/signin" className="text-black font-medium hover:underline">
-            Sign in
-          </Link>
-        </p>
+        <div className="mt-6 text-center text-sm text-gray-500">
+          Didn't receive code?{" "}
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={isResendDisabled}
+            className={`font-semibold ${
+              isResendDisabled
+                ? "text-gray-400 cursor-not-allowed"
+                : "text-sky-600 hover:underline cursor-pointer"
+            }`}
+          >
+            Resend Code {isResendDisabled && `(${formatTime(timeLeft)})`}
+          </button>
+        </div>
       </div>
     </div>
   );
