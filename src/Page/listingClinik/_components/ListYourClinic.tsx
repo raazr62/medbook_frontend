@@ -404,14 +404,46 @@ export default function ListYourClinic() {
     onSuccess: () => {
       setPendingVerificationEmail(ownerData.email.trim());
       setPendingFullName(ownerData.fullName.trim());
+
+      const acceptedInfectious: string[] = [];
+      if (clinicData.isolationHIV) acceptedInfectious.push("HIV");
+      if (clinicData.isolationHBV) acceptedInfectious.push("HBV");
+      if (clinicData.isolationHCV) acceptedInfectious.push("HCV");
+
       setSubmittedClinicInfo({
         clinicName: clinicData.clinicName.trim(),
-        address: clinicData.address.trim(),
+        title: `${clinicData.clinicName.trim()} - International Dialysis Center`,
+        description: `Certified dialysis medical facility located at ${clinicData.address.trim()}, ${clinicData.city.trim()}, providing high-standard renal treatments with ${clinicData.bedCount || "12"} stations.`,
+        country: country.name,
         city: clinicData.city.trim(),
-        bedCount: clinicData.bedCount || "1",
+        address: clinicData.address.trim(),
+        bedCount: clinicData.bedCount || "12",
+        dialysisCost: "280",
+        currency: "USD",
+        dialysisType: clinicData.treatmentHDF ? "Hemodialysis (HD) & Online HDF" : "Hemodialysis (HD)",
+        facilities: [
+          "Multilingual Staff",
+          "Free High-Speed Wi-Fi",
+          "Private Treatment Rooms",
+          "Personal Entertainment TV",
+          "24/7 On-Call Nephrologist",
+          "Wheelchair Accessible",
+        ],
+        acceptedPatients: acceptedInfectious,
+        acceptedInsurances: [
+          "European Health Insurance Card (EHIC)",
+          "Global Health Insurance Card (GHIC)",
+          "Bupa Global",
+          "Cigna Global",
+        ],
+        paymentOptions: ["Credit / Debit Card", "Cash on Arrival", "Direct Bank Transfer"],
+        availableShifts: ["morning", "afternoon", "evening"],
+        operatingDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
         licenseNumber: licenseData.licenseNumber.trim(),
         accreditationBody: licenseData.accreditationBody.trim(),
         contactEmail: ownerData.email.trim(),
+        contactPhone: `${country.dial}${ownerData.phone.trim()}`,
+        ownerName: ownerData.fullName.trim(),
       });
       setIsSubmittedSuccess(true);
     },

@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
+import { useAuthStore } from "../../../../store/authStore";
+
 const defaultFacilities = [
   "Multilingual Staff",
   "Free High-Speed Wi-Fi",
@@ -43,41 +45,98 @@ const defaultPaymentMethods = [
 ];
 
 export default function ClinicProfileManager() {
+  const user = useAuthStore((state) => state.user);
+  const submittedClinicInfo = useAuthStore((state) => state.submittedClinicInfo);
+
+  const initialName =
+    submittedClinicInfo?.clinicName ||
+    user?.full_name ||
+    "Al Rahman Dialysis & Kidney Care Centre";
+
+  const initialAddress =
+    submittedClinicInfo?.address ||
+    "123 Medical Boulevard, Novena Medical Hub #08-12";
+
+  const initialCity = submittedClinicInfo?.city || "Singapore";
+  const initialCountry = submittedClinicInfo?.country || "Singapore";
+  const initialTitle =
+    submittedClinicInfo?.title ||
+    `${initialName} - World-Class International Dialysis Services`;
+  const initialDescription =
+    submittedClinicInfo?.description ||
+    `We provide trusted, cutting-edge hemodialysis and renal treatments tailored for international travelers and residents. Equipped with ${submittedClinicInfo?.bedCount || "12"} modern dialysis stations and dedicated healthcare staff.`;
+
   const [form, setForm] = useState({
-    name: "Al Rahman Advanced Dialysis & Kidney Care Centre",
-    title: "World-Class International Dialysis Services with Dedicated Isolation Units",
-    description:
-      "We provide trusted, cutting-edge hemodialysis and hemodiafiltration treatments tailored for international travelers and holidaymakers. Equipped with modern Fresenius 5008S machines, multilingual nurses, and serene private treatment suites.",
-    country: "Singapore",
-    city: "Singapore",
-    address: "123 Medical Boulevard, Novena Medical Hub #08-12",
-    latitude: "1.3201",
-    longitude: "103.8436",
-    perTreatmentPrice: "280",
-    distanceFromCenter: "2.4 km from Orchard Road",
+    name: initialName,
+    title: initialTitle,
+    description: initialDescription,
+    country: initialCountry,
+    city: initialCity,
+    address: initialAddress,
+    latitude: submittedClinicInfo?.latitude || "1.3201",
+    longitude: submittedClinicInfo?.longitude || "103.8436",
+    perTreatmentPrice: submittedClinicInfo?.dialysisCost || "280",
+    distanceFromCenter: "2.4 km from city center",
   });
 
-  const [facilities, setFacilities] = useState<string[]>([
-    "Multilingual Staff",
-    "Free High-Speed Wi-Fi",
-    "Private Treatment Rooms",
-    "Personal Entertainment TV",
-    "24/7 On-Call Nephrologist",
-    "Wheelchair Accessible",
-  ]);
+  const [facilities, setFacilities] = useState<string[]>(
+    submittedClinicInfo?.facilities && submittedClinicInfo.facilities.length > 0
+      ? submittedClinicInfo.facilities
+      : [
+          "Multilingual Staff",
+          "Free High-Speed Wi-Fi",
+          "Private Treatment Rooms",
+          "Personal Entertainment TV",
+          "24/7 On-Call Nephrologist",
+          "Wheelchair Accessible",
+        ]
+  );
 
-  const [insurances, setInsurances] = useState<string[]>([
-    "European Health Insurance Card (EHIC)",
-    "Global Health Insurance Card (GHIC)",
-    "Bupa Global",
-    "Cigna Global",
-  ]);
+  const [insurances, setInsurances] = useState<string[]>(
+    submittedClinicInfo?.acceptedInsurances && submittedClinicInfo.acceptedInsurances.length > 0
+      ? submittedClinicInfo.acceptedInsurances
+      : [
+          "European Health Insurance Card (EHIC)",
+          "Global Health Insurance Card (GHIC)",
+          "Bupa Global",
+          "Cigna Global",
+        ]
+  );
 
-  const [paymentMethods, setPaymentMethods] = useState<string[]>([
-    "Credit / Debit Card",
-    "Cash on Arrival",
-    "Direct Bank Transfer",
-  ]);
+  const [paymentMethods, setPaymentMethods] = useState<string[]>(
+    submittedClinicInfo?.paymentOptions && submittedClinicInfo.paymentOptions.length > 0
+      ? submittedClinicInfo.paymentOptions
+      : [
+          "Credit / Debit Card",
+          "Cash on Arrival",
+          "Direct Bank Transfer",
+        ]
+  );
+
+  // Sync if store updates
+  React.useEffect(() => {
+    if (submittedClinicInfo) {
+      setForm((prev) => ({
+        ...prev,
+        name: submittedClinicInfo.clinicName || prev.name,
+        address: submittedClinicInfo.address || prev.address,
+        city: submittedClinicInfo.city || prev.city,
+        country: submittedClinicInfo.country || prev.country,
+        title: submittedClinicInfo.title || prev.title,
+        description: submittedClinicInfo.description || prev.description,
+        perTreatmentPrice: submittedClinicInfo.dialysisCost || prev.perTreatmentPrice,
+      }));
+      if (submittedClinicInfo.facilities && submittedClinicInfo.facilities.length > 0) {
+        setFacilities(submittedClinicInfo.facilities);
+      }
+      if (submittedClinicInfo.acceptedInsurances && submittedClinicInfo.acceptedInsurances.length > 0) {
+        setInsurances(submittedClinicInfo.acceptedInsurances);
+      }
+      if (submittedClinicInfo.paymentOptions && submittedClinicInfo.paymentOptions.length > 0) {
+        setPaymentMethods(submittedClinicInfo.paymentOptions);
+      }
+    }
+  }, [submittedClinicInfo]);
 
   const [images, setImages] = useState<string[]>([
     "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=800&auto=format&fit=crop",
