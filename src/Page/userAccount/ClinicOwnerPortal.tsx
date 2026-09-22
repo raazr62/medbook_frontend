@@ -487,10 +487,10 @@ export default function ClinicOwnerPortal() {
                 </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-                Clinic Partner Portal
+                {displayClinicName}
               </h1>
               <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                Manage your dialysis center listing, shift schedules, and approve patient medical travel bookings.
+                Manage your certified dialysis center listing, shift capacities, and approve international patient travel bookings.
               </p>
             </div>
           </div>
