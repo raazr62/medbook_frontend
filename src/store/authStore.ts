@@ -4,12 +4,31 @@ import type { AuthUser } from "../lib/authApi";
 
 export type SubmittedClinicInfo = {
   clinicName?: string;
-  address?: string;
+  title?: string;
+  description?: string;
+  country?: string;
   city?: string;
+  state?: string;
+  postalCode?: string;
+  address?: string;
+  latitude?: string;
+  longitude?: string;
   bedCount?: string;
+  dialysisCost?: string;
+  currency?: string;
+  dialysisType?: string;
+  facilities?: string[];
+  acceptedInsurances?: string[];
+  paymentOptions?: string[];
+  acceptedPatients?: string[];
+  availableShifts?: string[];
+  operatingDays?: string[];
   licenseNumber?: string;
   accreditationBody?: string;
   contactEmail?: string;
+  contactPhone?: string;
+  ownerName?: string;
+  images?: string[];
 };
 
 type AuthState = {
