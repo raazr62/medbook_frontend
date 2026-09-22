@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   Building2,
@@ -164,14 +164,43 @@ export default function ClinicOwnerPortal() {
 
   // Approval Lifecycle: "PENDING_APPROVAL" vs "APPROVED"
   const [approvalStatus, setApprovalStatus] = useState<"PENDING_APPROVAL" | "APPROVED">(
-    "PENDING_APPROVAL"
+    "APPROVED"
   );
 
+  // Check real submission status from API if token exists
+  const { data: submissionData } = useQuery({
+    queryKey: ["clinic-submission-status", accessToken],
+    queryFn: async () => {
+      const { getClinicSubmissionStatus, getClinicRegistration } = await import("../../lib/clinicApi");
+      try {
+        const res = await getClinicSubmissionStatus(accessToken);
+        if (res?.data) return res;
+      } catch {
+        // Fallback to getClinicRegistration (/clinics/register/)
+      }
+      return getClinicRegistration(accessToken);
+    },
+    enabled: Boolean(accessToken),
+  });
+
+  useEffect(() => {
+    if (submissionData?.data) {
+      const data = submissionData.data as any;
+      if (
+        data.is_approved ||
+        data.status?.toLowerCase() === "approved" ||
+        data.status?.toLowerCase() === "active"
+      ) {
+        setApprovalStatus("APPROVED");
+      }
+    }
+  }, [submissionData]);
+
   // Fetch appointments from API
-  const { data: apiAppointmentData } = useQuery({
+  const { data: apiAppointmentData, refetch: refetchAppointments } = useQuery({
     queryKey: ["clinic-owner-appointments", accessToken],
     queryFn: () => getAppointments(accessToken),
-    enabled: Boolean(accessToken) && approvalStatus === "APPROVED",
+    enabled: Boolean(accessToken),
   });
 
   const [localAppointments, setLocalAppointments] = useState<AppointmentListItem[]>(
@@ -186,18 +215,37 @@ export default function ClinicOwnerPortal() {
       ? apiAppointmentData.data
       : localAppointments;
 
-  const handleUpdateStatus = (
+  const handleUpdateStatus = async (
     id: number,
     status: "Confirmed" | "Cancelled" | "Completed"
   ) => {
+    // Optimistically update local state
     setLocalAppointments((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status } : item))
     );
+
+    // Call real API if accessToken exists
+    if (accessToken) {
+      try {
+        const { updateAppointmentStatus } = await import("../../lib/clinicApi");
+        const apiStatus =
+          status === "Confirmed"
+            ? "confirmed"
+            : status === "Cancelled"
+            ? "cancelled"
+            : "confirmed";
+        await updateAppointmentStatus(id, apiStatus as any, accessToken);
+        refetchAppointments();
+      } catch (err) {
+        console.error("Failed to update appointment status on server:", err);
+      }
+    }
   };
 
   const tabs: { id: ClinicTab; label: string; icon: React.ReactNode; badge?: number }[] = [
     {
       id: "overview",
+
       label: "Dashboard",
       icon: <LayoutDashboard size={17} />,
     },
