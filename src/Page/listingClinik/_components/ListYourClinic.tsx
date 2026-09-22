@@ -16,7 +16,7 @@ import {
   Clock,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import {
   signup,
@@ -149,7 +149,6 @@ function CountryDropdown({
 }
 
 export default function ListYourClinic() {
-  const navigate = useNavigate();
   const accessToken = useAuthStore((state) => state.accessToken);
   const setAuth = useAuthStore((state) => state.setAuth);
   const user = useAuthStore((state) => state.user);
@@ -157,6 +156,9 @@ export default function ListYourClinic() {
     (state) => state.setPendingVerificationEmail
   );
   const setPendingFullName = useAuthStore((state) => state.setPendingFullName);
+  const setSubmittedClinicInfo = useAuthStore(
+    (state) => state.setSubmittedClinicInfo
+  );
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [showPassword, setShowPassword] = useState(false);
@@ -402,6 +404,15 @@ export default function ListYourClinic() {
     onSuccess: () => {
       setPendingVerificationEmail(ownerData.email.trim());
       setPendingFullName(ownerData.fullName.trim());
+      setSubmittedClinicInfo({
+        clinicName: clinicData.clinicName.trim(),
+        address: clinicData.address.trim(),
+        city: clinicData.city.trim(),
+        bedCount: clinicData.bedCount || "1",
+        licenseNumber: licenseData.licenseNumber.trim(),
+        accreditationBody: licenseData.accreditationBody.trim(),
+        contactEmail: ownerData.email.trim(),
+      });
       setIsSubmittedSuccess(true);
     },
     onError: (err: unknown) => {
@@ -551,7 +562,7 @@ export default function ListYourClinic() {
             <p className="text-sm sm:text-base text-gray-600 max-w-lg mx-auto leading-relaxed">
               Your clinic registration and medical documents are currently under review by our Medical Compliance Team.
               <strong className="text-gray-900 block mt-1">
-                For further assessment, review updates, and email verification, please check your mail.
+                You will receive email notifications and status updates regarding your application.
               </strong>
             </p>
           </div>
@@ -584,23 +595,21 @@ export default function ListYourClinic() {
               <Sparkles size={14} className="text-sky-600" /> What happens next?
             </p>
             <ol className="list-decimal list-inside space-y-1 text-sky-800 text-[11px] leading-relaxed">
-              <li>Open your inbox and verify your email address using the confirmation code.</li>
               <li>Our medical administration team audits your facility license and serology safety protocols.</li>
-              <li>Once approved by Super Admin, your clinic will go live on the MedBook search marketplace!</li>
+              <li>You can monitor your application review status anytime inside your Clinic Owner Portal.</li>
+              <li>Once approved by Super Admin, you will receive a confirmation email to log in to your Clinic Portal and go live for patient bookings!</li>
             </ol>
           </div>
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <button
-              onClick={() =>
-                navigate(`/verification?email=${encodeURIComponent(ownerData.email)}&account_type=CLINIC_OWNER`)
-              }
-              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs shadow-md shadow-sky-500/20 transition flex items-center justify-center gap-2 cursor-pointer"
+            <Link
+              to="/clinic-dashboard"
+              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs shadow-md shadow-sky-500/20 transition flex items-center justify-center gap-2 cursor-pointer text-center"
             >
-              <Mail size={15} />
-              Verify Email OTP Now
-            </button>
+              <Building2 size={15} />
+              Go to Clinic Dashboard
+            </Link>
             <Link
               to="/"
               className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition text-center"
