@@ -205,6 +205,7 @@ export default function ClinicOwnerPortal() {
     if (submissionData) {
       const raw = submissionData as any;
       const data = (raw && typeof raw === "object" && "data" in raw ? raw.data : raw) || {};
+      const subStatus = (data && typeof data === "object" && data.submission_status) || {};
       const clinicObj = (data && typeof data === "object" && (data.clinic || data.registration || data.data)) || {};
 
       const checkStr = (val: unknown, expected: string) =>
@@ -217,7 +218,12 @@ export default function ClinicOwnerPortal() {
         checkStr(data.status, "approved") ||
         checkStr(data.status, "active") ||
         checkStr(data.clinic_status, "approved") ||
-        checkStr(data.submission_status, "approved") ||
+        subStatus.is_approved === true ||
+        subStatus.approved === true ||
+        subStatus.is_active === true ||
+        checkStr(subStatus.status, "approved") ||
+        checkStr(subStatus.status, "active") ||
+        checkStr(subStatus.status_badge, "APPLICATION APPROVED") ||
         clinicObj.is_approved === true ||
         clinicObj.is_active === true ||
         checkStr(clinicObj.status, "approved") ||
@@ -322,8 +328,10 @@ export default function ClinicOwnerPortal() {
   ];
 
   const subData = submissionData?.data as any;
+  const subStatusObj = subData?.submission_status || subData || {};
 
   const displayClinicName =
+    subStatusObj?.submitted_clinic ||
     subData?.clinic_name ||
     subData?.name ||
     submittedClinicInfo?.clinicName ||
@@ -343,6 +351,7 @@ export default function ClinicOwnerPortal() {
     "12";
 
   const displayEmail =
+    subStatusObj?.contact_email ||
     user?.email ||
     subData?.email ||
     submittedClinicInfo?.contactEmail ||
