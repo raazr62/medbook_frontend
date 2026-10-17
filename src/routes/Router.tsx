@@ -21,6 +21,9 @@ import ResourcePage from "../Page/resources";
 import { resourceLinks } from "../Page/resources/resourceData";
 import LoadingFallback from "../components/common/LoadingFallback";
 import RouteErrorBoundary from "../components/common/RouteErrorBoundary";
+import ProtectedRoute from "../components/common/ProtectedRoute";
+import BillingSuccess from "../Page/billing/BillingSuccess";
+import BillingCancel from "../Page/billing/BillingCancel";
 
 /* -------------------- ROUTER -------------------- */
 const router = createBrowserRouter([
@@ -177,7 +180,9 @@ const router = createBrowserRouter([
         path: "/user-account",
         element: (
           <Suspense fallback={<LoadingFallback />}>
-            <UserAccount />
+            <ProtectedRoute allowedRoles={["PATIENT", "CLINIC_OWNER"]}>
+              <UserAccount />
+            </ProtectedRoute>
           </Suspense>
         ),
       },
@@ -185,7 +190,25 @@ const router = createBrowserRouter([
         path: "/clinic-dashboard",
         element: (
           <Suspense fallback={<LoadingFallback />}>
-            <ClinicDashboard />
+            <ProtectedRoute allowedRoles={["CLINIC_OWNER"]}>
+              <ClinicDashboard />
+            </ProtectedRoute>
+          </Suspense>
+        ),
+      },
+      {
+        path: "/billing/success",
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <BillingSuccess />
+          </Suspense>
+        ),
+      },
+      {
+        path: "/billing/cancel",
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <BillingCancel />
           </Suspense>
         ),
       },

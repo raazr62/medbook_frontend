@@ -24,17 +24,36 @@ export class ContactApiError extends ApiClientError {
   }
 }
 
-export const submitContactMessage = async (payload: ContactSubmitPayload) => {
-  const formData = new FormData();
+export const submitContactMessage = async (
+  payload: ContactSubmitPayload,
+  accessToken?: string | null
+) => {
+  if (accessToken) {
+    const authForm = new FormData();
+    authForm.append("full_name", payload.fullName);
+    authForm.append("email", payload.email);
+    authForm.append("query_type", payload.queryType);
+    authForm.append("message", payload.message);
+    authForm.append("is_agree", String(payload.isAgree));
 
-  formData.append("full_name", payload.fullName);
-  formData.append("email", payload.email);
-  formData.append("query_type", payload.queryType);
-  formData.append("message", payload.message);
-  formData.append("is_agree", String(payload.isAgree));
+    try {
+      return await apiPostForm<ApiEnvelope<ContactSubmitResponse>>("/contact-submit/", authForm, { accessToken });
+    } catch (error) {
+      if (error instanceof ApiClientError && error.status !== 401 && error.status !== 404) {
+        throw new ContactApiError(error.message, error.status);
+      }
+    }
+  }
+
+  // Fallback to public /contact-us/
+  const publicForm = new FormData();
+  publicForm.append("name", payload.fullName);
+  publicForm.append("email", payload.email);
+  publicForm.append("purpose", payload.queryType || "general_inquiry");
+  publicForm.append("message", payload.message);
 
   try {
-    return await apiPostForm<ApiEnvelope<ContactSubmitResponse>>("/contact-submit/", formData);
+    return await apiPostForm<ApiEnvelope<ContactSubmitResponse>>("/contact-us/", publicForm);
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw new ContactApiError(error.message, error.status);

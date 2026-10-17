@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { getHappyPatients } from "../../../lib/cmsApi";
 
 interface Review {
   id: number;
@@ -10,7 +12,7 @@ interface Review {
   rating: number;
 }
 
-const reviews: Review[] = [
+const defaultReviews: Review[] = [
   {
     id: 1,
     name: "Sarah Mitchell",
@@ -54,6 +56,23 @@ const StarRating = ({ rating }: { rating: number }) => (
 );
 
 export default function Reviews() {
+  const { data: happyPatients } = useQuery({
+    queryKey: ["happy-patients"],
+    queryFn: getHappyPatients,
+  });
+
+  const reviews: Review[] =
+    happyPatients && happyPatients.length > 0
+      ? happyPatients.map((p, idx) => ({
+          id: p.id ?? idx + 1,
+          name: p.name || p.full_name || p.patient_name || "Happy Patient",
+          location: p.location || [p.city, p.country].filter(Boolean).join(", ") || "Verified Patient",
+          avatar: p.avatar || p.image || `https://randomuser.me/api/portraits/women/${(idx % 50) + 10}.jpg`,
+          text: p.text || p.message || p.review || p.comment || "",
+          rating: p.rating ?? 5,
+        }))
+      : defaultReviews;
+
   const [activeIndex, setActiveIndex] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
   const lastScrollTime = useRef(0);

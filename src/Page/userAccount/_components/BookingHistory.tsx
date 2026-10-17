@@ -106,6 +106,50 @@ const BookingCard = ({
 }) => {
   const [openModal, setOpenModal] = useState(false);
 
+  const handleDownloadReceipt = () => {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+    printWindow.document.write(`
+      <html>
+        <head>
+          <title>Receipt - ${booking.bookingId}</title>
+          <style>
+            body { font-family: system-ui, -apple-system, sans-serif; padding: 40px; color: #1e293b; max-width: 600px; margin: 0 auto; }
+            .header { border-bottom: 2px solid #0284c7; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+            .title { font-size: 24px; font-weight: bold; color: #0284c7; }
+            .badge { background: #e0f2fe; color: #0369a1; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600; }
+            .item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+            .label { color: #64748b; font-size: 14px; }
+            .val { font-weight: 600; font-size: 14px; }
+            .total { margin-top: 20px; padding-top: 16px; border-top: 2px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; }
+            .footer { margin-top: 40px; font-size: 12px; color: #94a3b8; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <div class="title">Medbook Dialysis Receipt</div>
+              <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Ref: ${booking.bookingId}</div>
+            </div>
+            <div class="badge">${booking.status}</div>
+          </div>
+          <div class="item"><span class="label">Clinic:</span><span class="val">${booking.instituteName}</span></div>
+          <div class="item"><span class="label">Treatment Type:</span><span class="val">${booking.treatmentType}</span></div>
+          <div class="item"><span class="label">Treatment Dates:</span><span class="val">${booking.treatmentDates}</span></div>
+          <div class="item"><span class="label">Shift:</span><span class="val">${booking.selectedShift}</span></div>
+          <div class="item"><span class="label">Location:</span><span class="val">${booking.location}</span></div>
+          <div class="total"><span>Total Paid / Scheduled:</span><span>$${booking.amount.toFixed(2)}</span></div>
+          <div class="footer">Thank you for booking with Medbook. Keep this receipt for your records.</div>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+    }, 250);
+  };
+
   return (
     <div className="bg-white rounded-xl border border-gray-200 px-6 py-5">
       {/* Top Row */}
@@ -170,7 +214,10 @@ const BookingCard = ({
 
       {/* Action Buttons */}
       <div className="flex items-center gap-3">
-        <button className="flex items-center gap-1.5 text-xs bg-gray-100 text-gray-700 border border-gray-200 rounded-lg px-4 py-2 hover:bg-gray-200 transition-colors cursor-pointer">
+        <button
+          onClick={handleDownloadReceipt}
+          className="flex items-center gap-1.5 text-xs bg-gray-100 text-gray-700 border border-gray-200 rounded-lg px-4 py-2 hover:bg-gray-200 transition-colors cursor-pointer"
+        >
           <Download className="w-3.5 h-3.5" />
           Download Receipt
         </button>
