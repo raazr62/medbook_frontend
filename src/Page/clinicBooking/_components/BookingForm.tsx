@@ -5,6 +5,7 @@ import {
   ClinicApiError,
   createAppointment,
   getBookedSlots,
+  checkoutAppointment,
   type AppointmentSchedule,
   type BookedSlot,
 } from "../../../lib/clinicApi";
@@ -316,6 +317,9 @@ function BookingSummaryPanel({
   submitError,
   submitSuccess,
   onConfirm,
+  createdAppointmentId,
+  isCheckingOut,
+  onProceedToPayment,
 }: {
   selectedCount: number;
   clinicName: string;
@@ -324,6 +328,9 @@ function BookingSummaryPanel({
   submitError: string | null;
   submitSuccess: string | null;
   onConfirm: () => void;
+  createdAppointmentId?: string | number | null;
+  isCheckingOut?: boolean;
+  onProceedToPayment?: () => void;
 }) {
   const total = price * selectedCount;
   return (
@@ -359,7 +366,7 @@ function BookingSummaryPanel({
             type="button"
             onClick={onConfirm}
             disabled={selectedCount === 0 || isSubmitting}
-            className="w-full py-2.5 rounded-xl text-sm font-semibold transition-all"
+            className="w-full py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer"
             style={{
               background: selectedCount > 0 && !isSubmitting
                 ? "linear-gradient(135deg, #38bdf8, #0ea5e9)"
@@ -370,7 +377,21 @@ function BookingSummaryPanel({
             {isSubmitting ? "Confirming..." : "Confirm Your Booking"}
           </button>
           {submitError && <p className="mt-3 text-xs text-red-500">{submitError}</p>}
-          {submitSuccess && <p className="mt-3 text-xs text-green-500">{submitSuccess}</p>}
+          {submitSuccess && (
+            <div className="mt-3 space-y-2">
+              <p className="text-xs text-green-600 font-medium">{submitSuccess}</p>
+              {createdAppointmentId && onProceedToPayment && (
+                <button
+                  type="button"
+                  onClick={onProceedToPayment}
+                  disabled={isCheckingOut}
+                  className="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-emerald-500 hover:bg-emerald-600 shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-70"
+                >
+                  {isCheckingOut ? "Connecting Stripe..." : "💳 Pay Now (Stripe Checkout)"}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -403,10 +424,10 @@ export default function BookAppointmentPage() {
   ]);
 
   const [patientDetails, setPatientDetails] = useState<PatientFormValues>(() => ({
-    fullName: "",
+    fullName: user?.full_name || (user as any)?.name || "",
     email: user?.email || "",
-    phone: "",
-    birthDate: "",
+    phone: (user as any)?.phone || "",
+    birthDate: (user as any)?.dob || "",
     language: "English",
   }));
 
@@ -422,7 +443,9 @@ export default function BookAppointmentPage() {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+  const [createdAppointmentId, setCreatedAppointmentId] = useState<string | number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const bookedSlotMap = useMemo(
@@ -633,6 +656,9 @@ export default function BookAppointmentPage() {
       );
 
       const refId = res.data?.appointment_id || res.data?.id;
+      if (refId) {
+        setCreatedAppointmentId(refId);
+      }
       setSubmitSuccess(
         refId
           ? `Appointment created successfully! Booking Ref: ${refId}`
@@ -647,7 +673,29 @@ export default function BookAppointmentPage() {
     } finally {
       setIsSubmitting(false);
     }
-  }
+  };
+
+  const handleProceedToPayment = async () => {
+    if (!createdAppointmentId) return;
+    setIsCheckingOut(true);
+    try {
+      const checkoutRes = await checkoutAppointment(
+        {
+          appointment_id: createdAppointmentId,
+          success_url: `${window.location.origin}/billing/success`,
+          cancel_url: `${window.location.origin}/billing/cancel`,
+        },
+        accessToken
+      );
+      if (checkoutRes.data?.url) {
+        window.location.href = checkoutRes.data.url;
+      }
+    } catch (err: any) {
+      setSubmitError(err?.message || "Could not initialize checkout. Please check your booking in account.");
+    } finally {
+      setIsCheckingOut(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -1005,6 +1053,9 @@ export default function BookAppointmentPage() {
               isSubmitting={isSubmitting}
               submitError={submitError}
               submitSuccess={submitSuccess}
+              createdAppointmentId={createdAppointmentId}
+              isCheckingOut={isCheckingOut}
+              onProceedToPayment={handleProceedToPayment}
               onConfirm={() => void handleSubmit()}
             />
           </div>

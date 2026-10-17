@@ -46,6 +46,27 @@ export const extractErrorMessage = (
   return fallback;
 };
 
+type TokenRefreshHandler = () => Promise<string | null>;
+let onTokenExpiredHandler: TokenRefreshHandler | null = null;
+let isRefreshing = false;
+let refreshPromise: Promise<string | null> | null = null;
+
+export const setTokenExpiredHandler = (handler: TokenRefreshHandler) => {
+  onTokenExpiredHandler = handler;
+};
+
+const handleTokenRefresh = async (): Promise<string | null> => {
+  if (!onTokenExpiredHandler) return null;
+  if (!isRefreshing) {
+    isRefreshing = true;
+    refreshPromise = onTokenExpiredHandler().finally(() => {
+      isRefreshing = false;
+      refreshPromise = null;
+    });
+  }
+  return refreshPromise;
+};
+
 export const parseJson = async <T>(response: Response): Promise<T | null> => {
   const text = await response.text();
   if (!text) return null;
@@ -57,12 +78,46 @@ export const parseJson = async <T>(response: Response): Promise<T | null> => {
   }
 };
 
+type RequestOptions = {
+  accessToken?: string | null;
+  params?: Record<string, string | number | undefined>;
+  _isRetry?: boolean;
+};
+
+const executeFetch = async <T>(
+  url: string,
+  init: RequestInit,
+  options?: RequestOptions,
+  retryFn?: (newToken: string) => Promise<T>
+): Promise<T> => {
+  const response = await fetch(url, init);
+
+  if (response.status === 401 && options?.accessToken && !options._isRetry && retryFn) {
+    const newToken = await handleTokenRefresh();
+    if (newToken) {
+      return await retryFn(newToken);
+    }
+  }
+
+  const body = await parseJson<T & ApiErrorBody>(response);
+
+  if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
+    throw new ApiClientError(extractErrorMessage(body), response.status, body ?? undefined);
+  }
+
+  if (!body) {
+    if (response.ok && init.method === "DELETE") {
+      return {} as T;
+    }
+    throw new ApiClientError("Empty response received.", response.status);
+  }
+
+  return body as T;
+};
+
 export const apiGet = async <T>(
   path: string,
-  options?: {
-    accessToken?: string | null;
-    params?: Record<string, string | number | undefined>;
-  }
+  options?: RequestOptions
 ): Promise<T> => {
   let url = `${API_BASE_URL}${path}`;
 
@@ -79,55 +134,41 @@ export const apiGet = async <T>(
     }
   }
 
-  const response = await fetch(url, {
-    headers: options?.accessToken
-      ? { Authorization: `Bearer ${options.accessToken}` }
-      : undefined,
-  });
-
-  const body = await parseJson<T & ApiErrorBody>(response);
-
-  if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
-    throw new ApiClientError(extractErrorMessage(body), response.status, body ?? undefined);
-  }
-
-  if (!body) {
-    throw new ApiClientError("Empty response received.", response.status);
-  }
-
-  return body as T;
+  return executeFetch<T>(
+    url,
+    {
+      headers: options?.accessToken
+        ? { Authorization: `Bearer ${options.accessToken}` }
+        : undefined,
+    },
+    options,
+    (newToken) => apiGet<T>(path, { ...options, accessToken: newToken, _isRetry: true })
+  );
 };
 
 export const apiPostForm = async <T>(
   path: string,
   formData: FormData,
-  options?: { accessToken?: string | null }
+  options?: RequestOptions
 ): Promise<T> => {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: "POST",
-    headers: options?.accessToken
-      ? { Authorization: `Bearer ${options.accessToken}` }
-      : undefined,
-    body: formData,
-  });
-
-  const body = await parseJson<T & ApiErrorBody>(response);
-
-  if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
-    throw new ApiClientError(extractErrorMessage(body), response.status, body ?? undefined);
-  }
-
-  if (!body) {
-    throw new ApiClientError("Empty response received.", response.status);
-  }
-
-  return body as T;
+  return executeFetch<T>(
+    `${API_BASE_URL}${path}`,
+    {
+      method: "POST",
+      headers: options?.accessToken
+        ? { Authorization: `Bearer ${options.accessToken}` }
+        : undefined,
+      body: formData,
+    },
+    options,
+    (newToken) => apiPostForm<T>(path, formData, { ...options, accessToken: newToken, _isRetry: true })
+  );
 };
 
 export const apiPostJson = async <T>(
   path: string,
   data: unknown,
-  options?: { accessToken?: string | null }
+  options?: RequestOptions
 ): Promise<T> => {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -137,55 +178,41 @@ export const apiPostJson = async <T>(
     headers.Authorization = `Bearer ${options.accessToken}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(data),
-  });
-
-  const body = await parseJson<T & ApiErrorBody>(response);
-
-  if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
-    throw new ApiClientError(extractErrorMessage(body), response.status, body ?? undefined);
-  }
-
-  if (!body) {
-    throw new ApiClientError("Empty response received.", response.status);
-  }
-
-  return body as T;
+  return executeFetch<T>(
+    `${API_BASE_URL}${path}`,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify(data),
+    },
+    options,
+    (newToken) => apiPostJson<T>(path, data, { ...options, accessToken: newToken, _isRetry: true })
+  );
 };
 
 export const apiPutForm = async <T>(
   path: string,
   formData: FormData,
-  options?: { accessToken?: string | null }
+  options?: RequestOptions
 ): Promise<T> => {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: "PUT",
-    headers: options?.accessToken
-      ? { Authorization: `Bearer ${options.accessToken}` }
-      : undefined,
-    body: formData,
-  });
-
-  const body = await parseJson<T & ApiErrorBody>(response);
-
-  if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
-    throw new ApiClientError(extractErrorMessage(body), response.status, body ?? undefined);
-  }
-
-  if (!body) {
-    throw new ApiClientError("Empty response received.", response.status);
-  }
-
-  return body as T;
+  return executeFetch<T>(
+    `${API_BASE_URL}${path}`,
+    {
+      method: "PUT",
+      headers: options?.accessToken
+        ? { Authorization: `Bearer ${options.accessToken}` }
+        : undefined,
+      body: formData,
+    },
+    options,
+    (newToken) => apiPutForm<T>(path, formData, { ...options, accessToken: newToken, _isRetry: true })
+  );
 };
 
 export const apiPutJson = async <T>(
   path: string,
   data: unknown,
-  options?: { accessToken?: string | null }
+  options?: RequestOptions
 ): Promise<T> => {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -195,55 +222,41 @@ export const apiPutJson = async <T>(
     headers.Authorization = `Bearer ${options.accessToken}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify(data),
-  });
-
-  const body = await parseJson<T & ApiErrorBody>(response);
-
-  if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
-    throw new ApiClientError(extractErrorMessage(body), response.status, body ?? undefined);
-  }
-
-  if (!body) {
-    throw new ApiClientError("Empty response received.", response.status);
-  }
-
-  return body as T;
+  return executeFetch<T>(
+    `${API_BASE_URL}${path}`,
+    {
+      method: "PUT",
+      headers,
+      body: JSON.stringify(data),
+    },
+    options,
+    (newToken) => apiPutJson<T>(path, data, { ...options, accessToken: newToken, _isRetry: true })
+  );
 };
 
 export const apiPatchForm = async <T>(
   path: string,
   formData: FormData,
-  options?: { accessToken?: string | null }
+  options?: RequestOptions
 ): Promise<T> => {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: "PATCH",
-    headers: options?.accessToken
-      ? { Authorization: `Bearer ${options.accessToken}` }
-      : undefined,
-    body: formData,
-  });
-
-  const body = await parseJson<T & ApiErrorBody>(response);
-
-  if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
-    throw new ApiClientError(extractErrorMessage(body), response.status, body ?? undefined);
-  }
-
-  if (!body) {
-    throw new ApiClientError("Empty response received.", response.status);
-  }
-
-  return body as T;
+  return executeFetch<T>(
+    `${API_BASE_URL}${path}`,
+    {
+      method: "PATCH",
+      headers: options?.accessToken
+        ? { Authorization: `Bearer ${options.accessToken}` }
+        : undefined,
+      body: formData,
+    },
+    options,
+    (newToken) => apiPatchForm<T>(path, formData, { ...options, accessToken: newToken, _isRetry: true })
+  );
 };
 
 export const apiPatchJson = async <T>(
   path: string,
   data: unknown,
-  options?: { accessToken?: string | null }
+  options?: RequestOptions
 ): Promise<T> => {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -253,42 +266,32 @@ export const apiPatchJson = async <T>(
     headers.Authorization = `Bearer ${options.accessToken}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: "PATCH",
-    headers,
-    body: JSON.stringify(data),
-  });
-
-  const body = await parseJson<T & ApiErrorBody>(response);
-
-  if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
-    throw new ApiClientError(extractErrorMessage(body), response.status, body ?? undefined);
-  }
-
-  if (!body) {
-    throw new ApiClientError("Empty response received.", response.status);
-  }
-
-  return body as T;
+  return executeFetch<T>(
+    `${API_BASE_URL}${path}`,
+    {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify(data),
+    },
+    options,
+    (newToken) => apiPatchJson<T>(path, data, { ...options, accessToken: newToken, _isRetry: true })
+  );
 };
 
 export const apiDelete = async <T>(
   path: string,
-  options?: { accessToken?: string | null }
+  options?: RequestOptions
 ): Promise<T> => {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: "DELETE",
-    headers: options?.accessToken
-      ? { Authorization: `Bearer ${options.accessToken}` }
-      : undefined,
-  });
-
-  const body = await parseJson<T & ApiErrorBody>(response);
-
-  if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
-    throw new ApiClientError(extractErrorMessage(body), response.status, body ?? undefined);
-  }
-
-  return (body ?? {}) as T;
+  return executeFetch<T>(
+    `${API_BASE_URL}${path}`,
+    {
+      method: "DELETE",
+      headers: options?.accessToken
+        ? { Authorization: `Bearer ${options.accessToken}` }
+        : undefined,
+    },
+    options,
+    (newToken) => apiDelete<T>(path, { ...options, accessToken: newToken, _isRetry: true })
+  );
 };
 

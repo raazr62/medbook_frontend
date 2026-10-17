@@ -1,7 +1,6 @@
 import {
   apiGet,
   apiPostForm,
-  apiPostJson,
   apiPutForm,
   ApiClientError,
   type ApiEnvelope,
@@ -177,11 +176,31 @@ export const signin = (payload: SigninPayload) =>
   });
 
 export const signout = async (accessToken: string, refreshToken: string) => {
+  const formData = new FormData();
+  formData.append("refresh_token", refreshToken);
+
   try {
-    return await apiPostJson<ApiEnvelope<unknown>>(
+    return await apiPostForm<ApiEnvelope<unknown>>(
       "/signout/",
-      { refresh_token: refreshToken },
+      formData,
       { accessToken }
+    );
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ApiError(error.message, error.status, error.details);
+    }
+    throw error;
+  }
+};
+
+export const refreshTokenApi = async (refreshToken: string) => {
+  const formData = new FormData();
+  formData.append("refresh", refreshToken);
+
+  try {
+    return await apiPostForm<ApiEnvelope<{ access: string; refresh?: string }>>(
+      "/token/refresh/",
+      formData
     );
   } catch (error) {
     if (error instanceof ApiClientError) {

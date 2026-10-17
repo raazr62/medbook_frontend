@@ -83,3 +83,78 @@ export const getLanguages = async (): Promise<LanguageItem[]> => {
     throw error;
   }
 };
+
+export type ContactInfoItem = {
+  id?: number;
+  email?: string;
+  phone?: string;
+  address?: string;
+  support_hours?: string;
+  emergency_hotline?: string;
+};
+
+export const getContactInfo = async (): Promise<ContactInfoItem> => {
+  try {
+    const res = await apiGet<ApiEnvelope<ContactInfoItem> | ContactInfoItem>("/contact-info/");
+    if ("data" in res && res.data) return res.data;
+    return res as ContactInfoItem;
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new CmsApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export type HappyPatientItem = {
+  id: number;
+  name?: string;
+  full_name?: string;
+  patient_name?: string;
+  location?: string;
+  country?: string;
+  city?: string;
+  avatar?: string | null;
+  image?: string | null;
+  text?: string;
+  message?: string;
+  review?: string;
+  comment?: string;
+  rating?: number;
+};
+
+export const getHappyPatients = async (): Promise<HappyPatientItem[]> => {
+  try {
+    const res = await apiGet<ApiEnvelope<HappyPatientItem[]> | HappyPatientItem[]>("/happy-patients/");
+    if (Array.isArray(res)) return res;
+    if ("data" in res && Array.isArray(res.data)) return res.data;
+    return [];
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new CmsApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export type AboutSystemItem = {
+  title?: string;
+  description?: string;
+  mission?: string;
+  vision?: string;
+  statistics?: Record<string, any>;
+  [key: string]: any;
+};
+
+export const getAboutSystem = async (): Promise<AboutSystemItem> => {
+  try {
+    const res = await apiGet<ApiEnvelope<AboutSystemItem> | AboutSystemItem>("/about-system/");
+    if ("data" in res && res.data) return res.data;
+    return res as AboutSystemItem;
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new CmsApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
