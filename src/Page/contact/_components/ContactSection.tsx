@@ -203,7 +203,7 @@ export default function ContactSection() {
   } | null>(null);
 
   const contactMutation = useMutation({
-    mutationFn: submitContactMessage,
+    mutationFn: (payload: ContactSubmitPayload) => submitContactMessage(payload),
     onSuccess: (response) => {
       setToast({
         type: "success",

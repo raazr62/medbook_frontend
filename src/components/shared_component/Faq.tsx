@@ -1,13 +1,9 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { getFaqs, type FaqItem } from "../../lib/cmsApi";
 
-interface FAQItem {
-  id: number;
-  question: string;
-  answer: string;
-}
-
-const faqs: FAQItem[] = [
+const defaultFaqs: FaqItem[] = [
   {
     id: 1,
     question: "What if I need urgent assistance?",
@@ -47,6 +43,13 @@ const faqs: FAQItem[] = [
 ];
 
 export default function FAQSection() {
+  const { data: apiFaqs } = useQuery({
+    queryKey: ["faqs"],
+    queryFn: getFaqs,
+    staleTime: 1000 * 60 * 10,
+  });
+
+  const faqs = apiFaqs && apiFaqs.length > 0 ? apiFaqs : defaultFaqs;
   const [openIds, setOpenIds] = useState<number[]>([2, 3, 4, 5, 6]);
 
   const toggle = (id: number) => {

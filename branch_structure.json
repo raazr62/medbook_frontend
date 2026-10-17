@@ -1,0 +1,21 @@
+{
+  "default_branch": "main",
+  "branches": [
+    "dev",
+    "main",
+    "nahian",
+    "origin"
+  ],
+  "parent": {
+    "dev": "main",
+    "main": null,
+    "nahian": "main",
+    "origin": "main"
+  },
+  "order": [
+    "main",
+    "dev",
+    "nahian",
+    "origin"
+  ]
+}

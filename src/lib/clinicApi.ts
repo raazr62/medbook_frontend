@@ -4,6 +4,7 @@ import {
   apiPostJson,
   apiPatchForm,
   apiPutForm,
+  apiDelete,
   ApiClientError,
   type ApiEnvelope,
 } from "./apiClient";
@@ -707,6 +708,238 @@ export const getClinicRegistration = async (accessToken?: string | null) => {
     return await apiGet<ApiEnvelope<ClinicRegisterResponse>>("/clinics/register/", {
       accessToken,
     });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+// ─── Clinic Treatments ────────────────────────────────────────────────────────
+export const getClinicTreatments = async (accessToken?: string | null) => {
+  try {
+    return await apiGet<ApiEnvelope<any>>("/clinics/treatments/", { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+// ─── Available Slots & Capacity ───────────────────────────────────────────────
+export const getAvailableSlots = async (clinicId: string | number, accessToken?: string | null) => {
+  try {
+    return await apiGet<ApiEnvelope<any>>(`/available-slots/?clinic_id=${clinicId}`, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const getAppointmentPerSlotLimit = async (accessToken?: string | null) => {
+  try {
+    return await apiGet<ApiEnvelope<any>>("/appointmentper-slot/", { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const createAppointmentPerSlotLimit = async (
+  payload: { clinic: string | number; date: string; shift: string; max_limit: string | number },
+  accessToken?: string | null
+) => {
+  const formData = new FormData();
+  formData.append("clinic", String(payload.clinic));
+  formData.append("date", payload.date);
+  formData.append("shift", payload.shift);
+  formData.append("max_limit", String(payload.max_limit));
+
+  try {
+    return await apiPostForm<ApiEnvelope<any>>("/appointmentper-slot/", formData, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const editSlotCapacity = async (
+  slotId: string | number,
+  formData: FormData,
+  accessToken?: string | null
+) => {
+  try {
+    return await apiPutForm<ApiEnvelope<any>>(`/slot-capacity/${slotId}/`, formData, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const deleteSlotCapacity = async (slotId: string | number, accessToken?: string | null) => {
+  try {
+    return await apiDelete<ApiEnvelope<any>>(`/slot-capacity/${slotId}/`, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+// ─── Availability & Shifts ────────────────────────────────────────────────────
+export const getAvailabilityShifts = async (accessToken?: string | null) => {
+  try {
+    return await apiGet<ApiEnvelope<any>>("/availability-shifts/", { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const updateAvailabilityShifts = async (scheduleData: Record<string, any>, accessToken?: string | null) => {
+  try {
+    return await apiPostJson<ApiEnvelope<any>>("/availability-shifts/", scheduleData, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const addBlackoutDate = async (
+  blackoutData: { clinic_id: number | string; date: string; reason: string },
+  accessToken?: string | null
+) => {
+  try {
+    return await apiPostJson<ApiEnvelope<any>>("/blackout-dates/", blackoutData, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+// ─── Subscriptions ────────────────────────────────────────────────────────────
+export const getSubscriptionPackages = async (accessToken?: string | null) => {
+  try {
+    return await apiGet<ApiEnvelope<any>>("/subscription/packages/", { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const getCurrentSubscription = async (accessToken?: string | null) => {
+  try {
+    return await apiGet<ApiEnvelope<any>>("/current/subscription/", { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const cancelSubscription = async (priceId: string, accessToken?: string | null) => {
+  const formData = new FormData();
+  formData.append("price_id", priceId);
+
+  try {
+    return await apiPostForm<ApiEnvelope<any>>("/cancel/subscription/", formData, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+// ─── Notifications ────────────────────────────────────────────────────────────
+export const saveDeviceToken = async (
+  token: string,
+  deviceType: "android" | "ios" | "web",
+  accessToken?: string | null
+) => {
+  const formData = new FormData();
+  formData.append("token", token);
+  formData.append("device_type", deviceType);
+
+  try {
+    return await apiPostForm<ApiEnvelope<any>>("/device-token/", formData, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const getNotifications = async (tab: "new" | "earlier" = "new", accessToken?: string | null) => {
+  try {
+    return await apiGet<ApiEnvelope<any>>(`/notification-list/?tab=${tab}`, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const markNotificationRead = async (id: number | string, accessToken?: string | null) => {
+  const formData = new FormData();
+  try {
+    return await apiPostForm<ApiEnvelope<any>>(`/mark-read/${id}/`, formData, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const markAllNotificationsRead = async (tab: "earlier" | "new" = "earlier", accessToken?: string | null) => {
+  const formData = new FormData();
+  try {
+    return await apiPostForm<ApiEnvelope<any>>(`/mark-all-read/?tab=${tab}`, formData, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const deleteNotification = async (id: number | string, accessToken?: string | null) => {
+  try {
+    return await apiDelete<ApiEnvelope<any>>(`/delete/${id}/`, { accessToken });
+  } catch (error) {
+    if (error instanceof ApiClientError) {
+      throw new ClinicApiError(error.message, error.status);
+    }
+    throw error;
+  }
+};
+
+export const deleteAllNotifications = async (accessToken?: string | null) => {
+  try {
+    return await apiDelete<ApiEnvelope<any>>("/delete-all/", { accessToken });
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw new ClinicApiError(error.message, error.status);
