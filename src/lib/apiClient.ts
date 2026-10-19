@@ -1,5 +1,5 @@
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "https://alrahman87.softvencealpha.com/api";
+  import.meta.env.VITE_API_BASE_URL ?? "/api";
 
 export type ApiEnvelope<T> = {
   status: number;

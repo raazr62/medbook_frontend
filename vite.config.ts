@@ -10,4 +10,13 @@ export default defineConfig({
       "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
+  server: {
+    proxy: {
+      "/api": {
+        target: "https://alrahman87.dmango.online",
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
 });
