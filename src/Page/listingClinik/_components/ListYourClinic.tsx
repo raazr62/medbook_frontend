@@ -223,9 +223,17 @@ export default function ListYourClinic() {
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
+  const formatPhoneNumber = (dial: string, phone: string) => {
+    const cleanPhone = phone.trim();
+    if (cleanPhone.startsWith("+")) return cleanPhone;
+    const digits = cleanPhone.replace(/^0+/, "");
+    return `${dial.trim()}${digits}`;
+  };
+
   // Step 1: Register User & Trigger Email OTP
   const signupStep1Mutation = useMutation({
     mutationFn: async () => {
+      const formattedPhone = formatPhoneNumber(country.dial, ownerData.phone);
       try {
         return await signup({
           fullName: ownerData.fullName.trim(),
@@ -236,7 +244,7 @@ export default function ListYourClinic() {
           privacyPolicy: true,
           accountType: "CLINIC_OWNER",
           country: country.name,
-          phone: `${country.dial}${ownerData.phone.trim()}`,
+          phone: formattedPhone,
         });
       } catch (err) {
         const msg = err instanceof ApiError || err instanceof Error ? err.message : "";
@@ -271,6 +279,7 @@ export default function ListYourClinic() {
     },
     onSuccess: (res) => {
       if (res === null) return; // Auto signed in and advanced to Step 2
+      setErrorMsg("");
       setPendingVerificationEmail(ownerData.email.trim());
       setPendingFullName(ownerData.fullName.trim());
       setOtpValues(["", "", "", "", "", ""]);
@@ -285,11 +294,12 @@ export default function ListYourClinic() {
         msg.toLowerCase().includes("already exists") ||
         msg.toLowerCase().includes("already registered")
       ) {
+        setErrorMsg("");
         setPendingVerificationEmail(ownerData.email.trim());
         setPendingFullName(ownerData.fullName.trim());
         setOtpValues(["", "", "", "", "", ""]);
         setOtpTimeLeft(239);
-        setOtpError("Account exists. Please enter the OTP code to verify ownership.");
+        setOtpError("An account with this email already exists. Enter the OTP code to verify ownership.");
         setShowOtpModal(true);
         resendOtp({ email: ownerData.email.trim(), purpose: "signup" }).catch(() => {});
       } else {
@@ -385,7 +395,7 @@ export default function ListYourClinic() {
           clinic_name: clinicData.clinicName.trim(),
           contact_person: ownerData.fullName.trim(),
           email: ownerData.email.trim(),
-          phone_number: `${country.dial}${ownerData.phone.trim()}`,
+          phone_number: formatPhoneNumber(country.dial, ownerData.phone),
           password: ownerData.password,
           confirm_password: ownerData.confirmPassword,
           join_network: true,
@@ -442,7 +452,7 @@ export default function ListYourClinic() {
         licenseNumber: licenseData.licenseNumber.trim(),
         accreditationBody: licenseData.accreditationBody.trim(),
         contactEmail: ownerData.email.trim(),
-        contactPhone: `${country.dial}${ownerData.phone.trim()}`,
+        contactPhone: formatPhoneNumber(country.dial, ownerData.phone),
         ownerName: ownerData.fullName.trim(),
       });
       setIsSubmittedSuccess(true);

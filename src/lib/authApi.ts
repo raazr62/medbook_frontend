@@ -136,6 +136,7 @@ export const signup = (payload: SignupPayload) =>
     confirm_password: payload.confirmPassword,
     term_and_condition_accepted: payload.termAndCondition,
     privacy_policy_accepted: payload.privacyPolicy,
+    privacy_and_terms_accepted: payload.termAndCondition && payload.privacyPolicy,
     purpose: "signup",
     account_type: payload.accountType,
     country: payload.country,

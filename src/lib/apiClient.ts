@@ -1,5 +1,22 @@
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "/api";
+const getResolvedBaseUrl = (): string => {
+  const raw = import.meta.env.VITE_API_BASE_URL;
+  // If undefined, empty, or pointing to old dead domain, fallback to "/api"
+  if (!raw || typeof raw !== "string" || raw.includes("softvencealpha.com")) {
+    return "/api";
+  }
+  return raw;
+};
+
+export const API_BASE_URL = getResolvedBaseUrl();
+
+export const normalizeUrl = (path: string): string => {
+  if (path.startsWith("http://") || path.startsWith("https://")) {
+    return path;
+  }
+  const base = getResolvedBaseUrl().trim().replace(/\/+$/, "");
+  const cleanPath = path.trim().replace(/^\/+/, "");
+  return `${base}/${cleanPath}`;
+};
 
 export type ApiEnvelope<T> = {
   status: number;
@@ -14,6 +31,7 @@ export type ApiErrorBody = {
   error?: string;
   errors?: Record<string, string[] | string>;
   success?: boolean;
+  [key: string]: unknown;
 };
 
 export class ApiClientError extends Error {
@@ -30,18 +48,70 @@ export class ApiClientError extends Error {
 
 export const extractErrorMessage = (
   body: ApiErrorBody | null | undefined,
+  status?: number,
   fallback = "Something went wrong. Please try again."
 ): string => {
-  if (!body) return fallback;
-  if (body.message) return body.message;
-  if (body.detail) return body.detail;
-  if (body.error) return body.error;
-
-  if (body.errors) {
-    const firstError = Object.values(body.errors)[0];
-    if (Array.isArray(firstError)) return firstError[0];
-    if (typeof firstError === "string") return firstError;
+  if (!body) {
+    if (status === 404) return "Requested API endpoint not found (404). Please ensure the dev server proxy is active.";
+    if (status === 403) return "Access forbidden (403). Please verify your account permissions.";
+    if (status && status >= 500) return `Backend service temporarily unavailable (${status}). Please try again shortly.`;
+    return fallback;
   }
+
+  if (typeof body === "string") {
+    const text = (body as string).trim();
+    if (text.includes("<html") || text.includes("<!DOCTYPE")) {
+      if (status === 404) return "Requested API endpoint not found (404). Please verify the server connection.";
+      if (status === 403) return "Access forbidden (403).";
+      if (status && status >= 500) return `Backend service temporarily unavailable (${status}).`;
+      return fallback;
+    }
+    return text || fallback;
+  }
+
+  if (typeof body === "object") {
+    if (body.message && typeof body.message === "string" && body.message.trim()) {
+      return body.message;
+    }
+    if (body.detail && typeof body.detail === "string" && body.detail.trim()) {
+      return body.detail;
+    }
+    if (body.error && typeof body.error === "string" && body.error.trim()) {
+      return body.error;
+    }
+
+    // Nested in data: { data: { message: "..." } }
+    if (body.data && typeof body.data === "object") {
+      const d = body.data as Record<string, unknown>;
+      if (typeof d.message === "string" && d.message.trim()) return d.message;
+      if (typeof d.detail === "string" && d.detail.trim()) return d.detail;
+      if (typeof d.error === "string" && d.error.trim()) return d.error;
+    }
+
+    // Nested in errors: { errors: { email: ["..."] } }
+    if (body.errors && typeof body.errors === "object") {
+      const firstError = Object.values(body.errors)[0];
+      if (Array.isArray(firstError) && firstError.length > 0) return String(firstError[0]);
+      if (typeof firstError === "string" && firstError.trim()) return firstError;
+    }
+
+    // DRF Serializer field errors: { email: ["..."], phone: ["..."], non_field_errors: ["..."] }
+    for (const [key, value] of Object.entries(body)) {
+      if (["status", "success", "field", "code", "token"].includes(key)) continue;
+      if (Array.isArray(value) && value.length > 0) {
+        const prefix = key === "non_field_errors" || key === "detail" ? "" : `${key}: `;
+        return `${prefix}${value[0]}`;
+      }
+      if (typeof value === "string" && value.trim()) {
+        const prefix = key === "non_field_errors" || key === "detail" ? "" : `${key}: `;
+        return `${prefix}${value}`;
+      }
+    }
+  }
+
+  if (status === 404) return "Requested API endpoint not found (404).";
+  if (status === 403) return "Access forbidden (403).";
+  if (status && status >= 500) return `Backend service temporarily unavailable (${status}).`;
 
   return fallback;
 };
@@ -90,7 +160,23 @@ const executeFetch = async <T>(
   options?: RequestOptions,
   retryFn?: (newToken: string) => Promise<T>
 ): Promise<T> => {
-  const response = await fetch(url, init);
+  let response: Response;
+  try {
+    response = await fetch(url, init);
+  } catch (fetchErr) {
+    const errText = fetchErr instanceof Error ? fetchErr.message : String(fetchErr);
+    if (
+      errText.includes("Failed to fetch") ||
+      errText.includes("NetworkError") ||
+      errText.includes("fetch failed")
+    ) {
+      throw new ApiClientError(
+        "Unable to connect to the backend server. Please verify your network and ensure the local dev server is running.",
+        undefined
+      );
+    }
+    throw fetchErr;
+  }
 
   if (response.status === 401 && options?.accessToken && !options._isRetry && retryFn) {
     const newToken = await handleTokenRefresh();
@@ -102,14 +188,14 @@ const executeFetch = async <T>(
   const body = await parseJson<T & ApiErrorBody>(response);
 
   if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
-    throw new ApiClientError(extractErrorMessage(body), response.status, body ?? undefined);
+    throw new ApiClientError(extractErrorMessage(body, response.status), response.status, body ?? undefined);
   }
 
   if (!body) {
     if (response.ok && init.method === "DELETE") {
       return {} as T;
     }
-    throw new ApiClientError("Empty response received.", response.status);
+    throw new ApiClientError(extractErrorMessage(null, response.status), response.status);
   }
 
   return body as T;
@@ -119,7 +205,7 @@ export const apiGet = async <T>(
   path: string,
   options?: RequestOptions
 ): Promise<T> => {
-  let url = `${API_BASE_URL}${path}`;
+  let url = normalizeUrl(path);
 
   if (options?.params) {
     const query = new URLSearchParams();
@@ -152,7 +238,7 @@ export const apiPostForm = async <T>(
   options?: RequestOptions
 ): Promise<T> => {
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "POST",
       headers: options?.accessToken
@@ -179,7 +265,7 @@ export const apiPostJson = async <T>(
   }
 
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "POST",
       headers,
@@ -196,7 +282,7 @@ export const apiPutForm = async <T>(
   options?: RequestOptions
 ): Promise<T> => {
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "PUT",
       headers: options?.accessToken
@@ -223,7 +309,7 @@ export const apiPutJson = async <T>(
   }
 
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "PUT",
       headers,
@@ -240,7 +326,7 @@ export const apiPatchForm = async <T>(
   options?: RequestOptions
 ): Promise<T> => {
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "PATCH",
       headers: options?.accessToken
@@ -267,7 +353,7 @@ export const apiPatchJson = async <T>(
   }
 
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "PATCH",
       headers,
@@ -283,7 +369,7 @@ export const apiDelete = async <T>(
   options?: RequestOptions
 ): Promise<T> => {
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "DELETE",
       headers: options?.accessToken
@@ -294,4 +380,5 @@ export const apiDelete = async <T>(
     (newToken) => apiDelete<T>(path, { ...options, accessToken: newToken, _isRetry: true })
   );
 };
+
 
