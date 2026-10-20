@@ -19,4 +19,13 @@ export default defineConfig({
       },
     },
   },
+  preview: {
+    proxy: {
+      "/api": {
+        target: "https://alrahman87.dmango.online",
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
 });

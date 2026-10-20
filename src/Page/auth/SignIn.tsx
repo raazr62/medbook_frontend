@@ -3,6 +3,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { ApiError, signin, type SigninPayload } from "../../lib/authApi";
+import { ApiClientError } from "../../lib/apiClient";
 import { useAuthStore } from "../../store/authStore";
 
 interface FormData {
@@ -21,6 +22,7 @@ type LocationState = {
 
 const getErrorMessage = (error: unknown) => {
   if (error instanceof ApiError) return error.message;
+  if (error instanceof ApiClientError) return error.message;
   if (error instanceof Error) return error.message;
   return "Login failed. Please try again.";
 };
@@ -41,13 +43,15 @@ const SignIn: React.FC = () => {
   const signinMutation = useMutation({
     mutationFn: (payload: SigninPayload) => signin(payload),
     onSuccess: (response) => {
-      const role = response.data.user?.role?.toLowerCase();
+      const payloadData = (response?.data || response) as any;
+      const user = payloadData?.user;
+      const role = user?.role?.toLowerCase();
       const isOwner = role === "clinic_owner" || role === "clinic owner";
 
       setAuth({
-        accessToken: response.data.access,
-        refreshToken: response.data.refresh,
-        user: response.data.user,
+        accessToken: payloadData?.access || payloadData?.access_token || "",
+        refreshToken: payloadData?.refresh || payloadData?.refresh_token || "",
+        user: user,
       });
 
       navigate(isOwner ? "/clinic-dashboard" : "/user-account");

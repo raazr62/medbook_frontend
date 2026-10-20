@@ -47,11 +47,13 @@ export class ApiClientError extends Error {
 }
 
 export const extractErrorMessage = (
-  body: ApiErrorBody | null | undefined,
+  body: ApiErrorBody | string | null | undefined,
   status?: number,
   fallback = "Something went wrong. Please try again."
 ): string => {
   if (!body) {
+    if (status === 400) return "Invalid request. Please check your information and try again.";
+    if (status === 401) return "Invalid credentials or session expired. Please try again.";
     if (status === 404) return "Requested API endpoint not found (404). Please ensure the dev server proxy is active.";
     if (status === 403) return "Access forbidden (403). Please verify your account permissions.";
     if (status && status >= 500) return `Backend service temporarily unavailable (${status}). Please try again shortly.`;
@@ -59,12 +61,15 @@ export const extractErrorMessage = (
   }
 
   if (typeof body === "string") {
-    const text = (body as string).trim();
+    const text = body.trim();
     if (text.includes("<html") || text.includes("<!DOCTYPE")) {
+      if (status === 200) {
+        return "API endpoint returned an HTML page instead of JSON. Please ensure the dev server proxy is active.";
+      }
       if (status === 404) return "Requested API endpoint not found (404). Please verify the server connection.";
       if (status === 403) return "Access forbidden (403).";
       if (status && status >= 500) return `Backend service temporarily unavailable (${status}).`;
-      return fallback;
+      return "Backend service returned an invalid HTML response. Please verify the API proxy.";
     }
     return text || fallback;
   }
@@ -109,6 +114,8 @@ export const extractErrorMessage = (
     }
   }
 
+  if (status === 400) return "Invalid request. Please check your information and try again.";
+  if (status === 401) return "Invalid credentials or session expired. Please try again.";
   if (status === 404) return "Requested API endpoint not found (404).";
   if (status === 403) return "Access forbidden (403).";
   if (status && status >= 500) return `Backend service temporarily unavailable (${status}).`;
@@ -137,15 +144,25 @@ const handleTokenRefresh = async (): Promise<string | null> => {
   return refreshPromise;
 };
 
-export const parseJson = async <T>(response: Response): Promise<T | null> => {
+export type ParsedResponse<T> = {
+  data: T | null;
+  rawText: string;
+};
+
+export const parseResponseBody = async <T>(response: Response): Promise<ParsedResponse<T>> => {
   const text = await response.text();
-  if (!text) return null;
+  if (!text) return { data: null, rawText: "" };
 
   try {
-    return JSON.parse(text) as T;
+    return { data: JSON.parse(text) as T, rawText: text };
   } catch {
-    return null;
+    return { data: null, rawText: text };
   }
+};
+
+export const parseJson = async <T>(response: Response): Promise<T | null> => {
+  const { data } = await parseResponseBody<T>(response);
+  return data;
 };
 
 type RequestOptions = {
@@ -185,17 +202,28 @@ const executeFetch = async <T>(
     }
   }
 
-  const body = await parseJson<T & ApiErrorBody>(response);
+  const { data: body, rawText } = await parseResponseBody<T & ApiErrorBody>(response);
 
   if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
-    throw new ApiClientError(extractErrorMessage(body, response.status), response.status, body ?? undefined);
+    const errorDetails = body ?? (rawText ? { raw: rawText } : undefined);
+    throw new ApiClientError(
+      extractErrorMessage(body ?? rawText, response.status),
+      response.status,
+      errorDetails
+    );
   }
 
   if (!body) {
     if (response.ok && init.method === "DELETE") {
       return {} as T;
     }
-    throw new ApiClientError(extractErrorMessage(null, response.status), response.status);
+    if (rawText && (rawText.includes("<!DOCTYPE") || rawText.includes("<html"))) {
+      throw new ApiClientError(
+        "API endpoint returned an HTML page instead of JSON. Please verify that the API proxy is running.",
+        response.status
+      );
+    }
+    throw new ApiClientError(extractErrorMessage(rawText || null, response.status), response.status);
   }
 
   return body as T;
