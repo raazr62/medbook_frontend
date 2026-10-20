@@ -56,6 +56,7 @@ export const extractErrorMessage = (
     if (status === 401) return "Invalid credentials or session expired. Please try again.";
     if (status === 404) return "Requested API endpoint not found (404). Please ensure the dev server proxy is active.";
     if (status === 403) return "Access forbidden (403). Please verify your account permissions.";
+    if (status === 405) return "Method not allowed (405). The server rejected this HTTP method.";
     if (status && status >= 500) return `Backend service temporarily unavailable (${status}). Please try again shortly.`;
     return fallback;
   }
@@ -68,6 +69,7 @@ export const extractErrorMessage = (
       }
       if (status === 404) return "Requested API endpoint not found (404). Please verify the server connection.";
       if (status === 403) return "Access forbidden (403).";
+      if (status === 405) return "Method not allowed (405). The server rejected this HTTP method.";
       if (status && status >= 500) return `Backend service temporarily unavailable (${status}).`;
       return "Backend service returned an invalid HTML response. Please verify the API proxy.";
     }

@@ -1,11 +1,15 @@
 {
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "https://alrahman87.dmango.online/api/:path*"
+      "source": "/api/(.*)",
+      "destination": "https://alrahman87.dmango.online/api/$1"
     },
     {
-      "source": "/(.*)",
+      "source": "/api",
+      "destination": "https://alrahman87.dmango.online/api/"
+    },
+    {
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
