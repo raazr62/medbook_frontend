@@ -8,6 +8,7 @@ import {
   type AccountType,
   type SignupPayload,
 } from "../../lib/authApi";
+import { ApiClientError } from "../../lib/apiClient";
 import { useAuthStore } from "../../store/authStore";
 
 interface FormData {
@@ -35,6 +36,7 @@ const getAccountTypeFromQuery = (value: string | null): AccountType =>
 
 const getErrorMessage = (error: unknown) => {
   if (error instanceof ApiError) return error.message;
+  if (error instanceof ApiClientError) return error.message;
   if (error instanceof Error) return error.message;
   return "Signup failed. Please try again.";
 };
@@ -145,8 +147,8 @@ const SignUp: React.FC = () => {
   const isLoading = signupMutation.isPending;
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 mt-34">
-      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-8">
+    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8 pt-24 sm:pt-28">
+      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-6 sm:p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-gray-900">
             Sign up for an account

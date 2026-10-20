@@ -4,6 +4,7 @@ import { Eye, EyeOff, CheckCircle2 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { resetPassword, ApiError } from "../../lib/authApi";
+import { ApiClientError } from "../../lib/apiClient";
 import { useAuthStore } from "../../store/authStore";
 
 interface FormData {
@@ -52,6 +53,8 @@ const ResetPassword: React.FC = () => {
     },
     onError: (err: unknown) => {
       if (err instanceof ApiError) {
+        setApiError(err.message);
+      } else if (err instanceof ApiClientError) {
         setApiError(err.message);
       } else if (err instanceof Error) {
         setApiError(err.message);
@@ -103,8 +106,8 @@ const ResetPassword: React.FC = () => {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-8 text-center space-y-5">
+      <div className="min-h-[calc(100vh-5rem)] bg-gray-50 flex items-center justify-center px-4 py-8 pt-24 sm:pt-28">
+        <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-6 sm:p-8 text-center space-y-5">
           <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
             <CheckCircle2 size={36} />
           </div>
@@ -126,8 +129,8 @@ const ResetPassword: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-8">
+    <div className="min-h-[calc(100vh-5rem)] bg-gray-50 flex items-center justify-center px-4 py-8 pt-24 sm:pt-28">
+      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-6 sm:p-8">
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-gray-900">

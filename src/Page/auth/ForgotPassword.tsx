@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { sendOtp, ApiError } from "../../lib/authApi";
+import { ApiClientError } from "../../lib/apiClient";
 import { useAuthStore } from "../../store/authStore";
 
 interface FormData {
@@ -35,6 +36,8 @@ const ForgotPassword: React.FC = () => {
     },
     onError: (err: unknown) => {
       if (err instanceof ApiError) {
+        setApiError(err.message);
+      } else if (err instanceof ApiClientError) {
         setApiError(err.message);
       } else if (err instanceof Error) {
         setApiError(err.message);
@@ -77,8 +80,8 @@ const ForgotPassword: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 mt-34">
-      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-8">
+    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8 pt-24 sm:pt-28">
+      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-6 sm:p-8">
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-gray-900">

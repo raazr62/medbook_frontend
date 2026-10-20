@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { ApiError, verifySignupOtp, resendOtp } from "../../lib/authApi";
+import { ApiClientError } from "../../lib/apiClient";
 import { useAuthStore } from "../../store/authStore";
 import { CheckCircle2, Clock, Mail } from "lucide-react";
 import { motion } from "framer-motion";
@@ -10,6 +11,7 @@ const OTP_LENGTH = 6;
 
 const getErrorMessage = (error: unknown) => {
   if (error instanceof ApiError) return error.message;
+  if (error instanceof ApiClientError) return error.message;
   if (error instanceof Error) return error.message;
   return "OTP verification failed. Please try again.";
 };
@@ -170,7 +172,7 @@ const OTPVerification: React.FC = () => {
   // ─── POST-VERIFICATION SUCCESS SCREEN (ROLE-AWARE) ───
   if (isVerifiedSuccess) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-sky-50/50 via-white to-gray-100 flex items-center justify-center p-4 mt-16">
+      <div className="min-h-[calc(100vh-5rem)] bg-gradient-to-b from-sky-50/50 via-white to-gray-100 flex items-center justify-center px-4 py-8 pt-24 sm:pt-28">
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -262,8 +264,8 @@ const OTPVerification: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 mt-20">
-      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-8">
+    <div className="min-h-[calc(100vh-5rem)] bg-gray-50 flex items-center justify-center px-4 py-8 pt-24 sm:pt-28">
+      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-6 sm:p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-gray-900">
             Enter the Code We Sent

@@ -99,8 +99,8 @@ const SignIn: React.FC = () => {
   const isLoading = signinMutation.isPending;
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 mt-34">
-      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-8">
+    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8 pt-24 sm:pt-28">
+      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-6 sm:p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-gray-900">
             Welcome Back!
