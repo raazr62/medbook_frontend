@@ -12,14 +12,17 @@ import {
 import { ApiClientError } from "../../lib/apiClient";
 import { useAuthStore } from "../../store/authStore";
 import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
+import LegalConsentCheckbox from "../../components/legal/LegalConsentCheckbox";
+import LegalLinks from "../../components/legal/LegalLinks";
+import { audienceForAccountType } from "../../lib/legalApi";
 
 interface FormData {
   fullName: string;
   email: string;
   password: string;
   confirmPassword: string;
-  termAndCondition: boolean;
-  privacyPolicy: boolean;
+  /** One consent covering every current legal document for this audience. */
+  acceptedLegal: boolean;
 }
 
 interface Errors {
@@ -27,8 +30,7 @@ interface Errors {
   email?: string;
   password?: string;
   confirmPassword?: string;
-  termAndCondition?: string;
-  privacyPolicy?: string;
+  acceptedLegal?: string;
 }
 
 const getAccountTypeFromQuery = (value: string | null): AccountType =>
@@ -42,7 +44,7 @@ const SERVER_FIELD_MAP: Record<string, keyof Errors> = {
   email: "email",
   password: "password",
   confirm_password: "confirmPassword",
-  privacy_and_terms_accepted: "termAndCondition",
+  privacy_and_terms_accepted: "acceptedLegal",
 };
 
 const getErrorMessage = (error: unknown) => {
@@ -66,8 +68,7 @@ const SignUp: React.FC = () => {
     email: "",
     password: "",
     confirmPassword: "",
-    termAndCondition: false,
-    privacyPolicy: false,
+    acceptedLegal: false,
   });
 
   const [errors, setErrors] = useState<Errors>({});
@@ -123,12 +124,8 @@ const SignUp: React.FC = () => {
       newErrors.confirmPassword = "Passwords do not match";
     }
 
-    if (!formData.termAndCondition) {
-      newErrors.termAndCondition = "Please accept the terms and conditions";
-    }
-
-    if (!formData.privacyPolicy) {
-      newErrors.privacyPolicy = "Please accept the privacy policy";
+    if (!formData.acceptedLegal) {
+      newErrors.acceptedLegal = "Please accept the terms and privacy policy to continue";
     }
 
     setErrors(newErrors);
@@ -144,6 +141,8 @@ const SignUp: React.FC = () => {
       ...formData,
       fullName: formData.fullName.trim(),
       email: formData.email.trim(),
+      termAndCondition: formData.acceptedLegal,
+      privacyPolicy: formData.acceptedLegal,
       accountType,
     });
   };
@@ -165,6 +164,7 @@ const SignUp: React.FC = () => {
   };
 
   const isLoading = signupMutation.isPending;
+  const legalAudience = audienceForAccountType(accountType);
 
   return (
     <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8 pt-24 sm:pt-28">
@@ -318,44 +318,16 @@ const SignUp: React.FC = () => {
             )}
           </div>
 
-          <div className="space-y-3 pt-2">
-            <label className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                name="privacyPolicy"
-                checked={formData.privacyPolicy}
-                onChange={handleChange}
-                className="mt-1 w-4 h-4 accent-blue-600 border-gray-300 rounded"
-              />
-              <span className="text-sm text-gray-600">
-                I agree to the{" "}
-                <a href="#" className="text-blue-600 hover:underline">
-                  Privacy Policy
-                </a>
-              </span>
-            </label>
-            {errors.privacyPolicy && (
-              <p className="text-red-500 text-xs">{errors.privacyPolicy}</p>
-            )}
-
-            <label className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                name="termAndCondition"
-                checked={formData.termAndCondition}
-                onChange={handleChange}
-                className="mt-1 w-4 h-4 accent-blue-600 border-gray-300 rounded"
-              />
-              <span className="text-sm text-gray-600">
-                I agree to the{" "}
-                <a href="#" className="text-blue-600 hover:underline">
-                  Terms and Conditions
-                </a>
-              </span>
-            </label>
-            {errors.termAndCondition && (
-              <p className="text-red-500 text-xs">{errors.termAndCondition}</p>
-            )}
+          <div className="pt-2">
+            <LegalConsentCheckbox
+              audience={legalAudience}
+              checked={formData.acceptedLegal}
+              onChange={(checked) => {
+                setFormData((prev) => ({ ...prev, acceptedLegal: checked }));
+                setErrors((prev) => ({ ...prev, acceptedLegal: undefined }));
+              }}
+              error={errors.acceptedLegal}
+            />
           </div>
 
           {signupMutation.isError && !serverFieldError && (
@@ -389,7 +361,7 @@ const SignUp: React.FC = () => {
             </div>
             <GoogleSignInButton accountType="PATIENT" text="signup_with" />
             <p className="mt-3 text-center text-xs text-gray-500">
-              By continuing with Google you agree to our Terms and Privacy Policy.
+              By continuing with Google you agree to the <LegalLinks audience={legalAudience} />.
             </p>
           </>
         )}
