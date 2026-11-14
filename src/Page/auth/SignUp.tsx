@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Eye, EyeOff, User, Building2 } from "lucide-react";
+import { User, Building2 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -14,6 +14,9 @@ import { useAuthStore } from "../../store/authStore";
 import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 import LegalConsentCheckbox from "../../components/legal/LegalConsentCheckbox";
 import LegalLinks from "../../components/legal/LegalLinks";
+import FormField from "../../components/form/FormField";
+import { inputClassName } from "../../components/form/inputClassName";
+import PasswordInput from "../../components/form/PasswordInput";
 import { audienceForAccountType } from "../../lib/legalApi";
 
 interface FormData {
@@ -72,8 +75,6 @@ const SignUp: React.FC = () => {
   });
 
   const [errors, setErrors] = useState<Errors>({});
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const signupMutation = useMutation({
     mutationFn: (payload: SignupPayload) => signup(payload),
@@ -167,171 +168,140 @@ const SignUp: React.FC = () => {
   const legalAudience = audienceForAccountType(accountType);
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8 pt-24 sm:pt-28">
-      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-6 sm:p-8">
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-semibold text-gray-900">
-            Sign up for an account
-          </h1>
-          <p className="text-gray-600 mt-2 text-sm">
-            Create your MedBook account to continue.
+    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 pt-20 pb-6">
+      <div className="bg-white rounded-3xl shadow-xl w-full max-w-lg p-5 sm:p-7">
+        <div className="text-center mb-4">
+          <h1 className="text-2xl font-semibold text-gray-900">Create your account</h1>
+          <p className="text-gray-600 mt-1 text-sm">
+            Already have an account?{" "}
+            <Link to="/signin" className="text-blue-600 font-medium hover:underline">
+              Sign in
+            </Link>
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-gray-100 p-1 mb-6">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-gray-100 p-1 mb-4">
           <button
             type="button"
             onClick={() => handleAccountTypeChange("PATIENT")}
-            className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
+            className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-all ${
               accountType === "PATIENT"
                 ? "bg-white text-blue-600 shadow-sm"
                 : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            <User size={17} />
+            <User size={16} />
             Patient
           </button>
           <Link
             to="/list-your-clinic"
-            className="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/50 transition-all"
+            className="flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/50 transition-all"
           >
-            <Building2 size={17} className="text-emerald-600" />
+            <Building2 size={16} className="text-emerald-600" />
             Clinic Owner
           </Link>
         </div>
 
         {accountType === "CLINIC_OWNER" && (
-          <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
-            <p className="font-bold text-sm mb-1">Looking to list your clinic?</p>
-            <p className="text-emerald-700 mb-2">
-              Clinic owners register through our unified healthcare onboarding portal with facility verification.
-            </p>
-            <Link
-              to="/list-your-clinic"
-              className="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:underline"
-            >
-              Go to Clinic Onboarding & Listing →
+          <p className="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-800">
+            Clinic owners register through our clinic onboarding portal.{" "}
+            <Link to="/list-your-clinic" className="font-bold hover:underline">
+              List your clinic →
             </Link>
-          </div>
+          </p>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Full Name
-            </label>
-            <input
-              type="text"
-              name="fullName"
-              value={formData.fullName}
-              onChange={handleChange}
-              placeholder="Enter your full name"
-              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                errors.fullName ? "border-red-500" : "border-gray-300"
-              }`}
-            />
-            {errors.fullName && (
-              <p className="text-red-500 text-xs mt-1">{errors.fullName}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email Address
-            </label>
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Enter your email address"
-              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                errors.email ? "border-red-500" : "border-gray-300"
-              }`}
-            />
-            {errors.email && (
-              <p className="text-red-500 text-xs mt-1">{errors.email}</p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Enter your password"
-                className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all pr-12 ${
-                  errors.password ? "border-red-500" : "border-gray-300"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-              </button>
+        {/* Quickest option first, so it is visible without scrolling. */}
+        {accountType === "PATIENT" && (
+          <>
+            <GoogleSignInButton accountType="PATIENT" text="signup_with" />
+            <p className="mt-2 text-center text-[11px] leading-snug text-gray-500">
+              By continuing with Google you agree to the <LegalLinks audience={legalAudience} />.
+            </p>
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-white px-3 text-gray-500">or sign up with email</span>
+              </div>
             </div>
-            {errors.password && (
-              <p className="text-red-500 text-xs mt-1">{errors.password}</p>
-            )}
+          </>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-3" noValidate>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <FormField label="Full Name" error={errors.fullName}>
+              {(id) => (
+                <input
+                  id={id}
+                  type="text"
+                  name="fullName"
+                  autoComplete="name"
+                  value={formData.fullName}
+                  onChange={handleChange}
+                  placeholder="Your full name"
+                  className={inputClassName(!!errors.fullName)}
+                />
+              )}
+            </FormField>
+            <FormField label="Email Address" error={errors.email}>
+              {(id) => (
+                <input
+                  id={id}
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="you@example.com"
+                  className={inputClassName(!!errors.email)}
+                />
+              )}
+            </FormField>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Confirm Password
-            </label>
-            <div className="relative">
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                placeholder="Confirm your password"
-                className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all pr-12 ${
-                  errors.confirmPassword ? "border-red-500" : "border-gray-300"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                aria-label={
-                  showConfirmPassword
-                    ? "Hide confirm password"
-                    : "Show confirm password"
-                }
-              >
-                {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-              </button>
-            </div>
-            {errors.confirmPassword && (
-              <p className="text-red-500 text-xs mt-1">
-                {errors.confirmPassword}
-              </p>
-            )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <FormField label="Password" error={errors.password}>
+              {(id) => (
+                <PasswordInput
+                  id={id}
+                  name="password"
+                  autoComplete="new-password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="At least 8 characters"
+                  hasError={!!errors.password}
+                />
+              )}
+            </FormField>
+            <FormField label="Confirm Password" error={errors.confirmPassword}>
+              {(id) => (
+                <PasswordInput
+                  id={id}
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  placeholder="Repeat password"
+                  hasError={!!errors.confirmPassword}
+                />
+              )}
+            </FormField>
           </div>
 
-          <div className="pt-2">
-            <LegalConsentCheckbox
-              audience={legalAudience}
-              checked={formData.acceptedLegal}
-              onChange={(checked) => {
-                setFormData((prev) => ({ ...prev, acceptedLegal: checked }));
-                setErrors((prev) => ({ ...prev, acceptedLegal: undefined }));
-              }}
-              error={errors.acceptedLegal}
-            />
-          </div>
+          <LegalConsentCheckbox
+            audience={legalAudience}
+            checked={formData.acceptedLegal}
+            onChange={(checked) => {
+              setFormData((prev) => ({ ...prev, acceptedLegal: checked }));
+              setErrors((prev) => ({ ...prev, acceptedLegal: undefined }));
+            }}
+            error={errors.acceptedLegal}
+          />
 
           {signupMutation.isError && !serverFieldError && (
-            <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">
+            <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">
               {getErrorMessage(signupMutation.error)}
             </p>
           )}
@@ -339,39 +309,15 @@ const SignUp: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-blue-400 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-2xl transition-all duration-200 flex items-center justify-center text-base"
+            className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-blue-400 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-2xl transition-all duration-200 flex items-center justify-center"
           >
             {isLoading ? (
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
-              "Sign Up"
+              "Create Account"
             )}
           </button>
         </form>
-
-        {accountType === "PATIENT" && (
-          <>
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="bg-white px-4 text-gray-500">or</span>
-              </div>
-            </div>
-            <GoogleSignInButton accountType="PATIENT" text="signup_with" />
-            <p className="mt-3 text-center text-xs text-gray-500">
-              By continuing with Google you agree to the <LegalLinks audience={legalAudience} />.
-            </p>
-          </>
-        )}
-
-        <p className="text-center text-sm text-gray-600 mt-6">
-          Already have an account?{" "}
-          <Link to="/signin" className="text-black font-medium hover:underline">
-            Sign in
-          </Link>
-        </p>
       </div>
     </div>
   );
