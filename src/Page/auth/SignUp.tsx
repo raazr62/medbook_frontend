@@ -4,12 +4,14 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import {
   ApiError,
+  getApiErrorField,
   signup,
   type AccountType,
   type SignupPayload,
 } from "../../lib/authApi";
 import { ApiClientError } from "../../lib/apiClient";
 import { useAuthStore } from "../../store/authStore";
+import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 
 interface FormData {
   fullName: string;
@@ -33,6 +35,15 @@ const getAccountTypeFromQuery = (value: string | null): AccountType =>
   value === "CLINIC_OWNER" || value === "clinic_owner"
     ? "CLINIC_OWNER"
     : "PATIENT";
+
+// Backend field name -> form field, so server errors appear under the input.
+const SERVER_FIELD_MAP: Record<string, keyof Errors> = {
+  full_name: "fullName",
+  email: "email",
+  password: "password",
+  confirm_password: "confirmPassword",
+  privacy_and_terms_accepted: "termAndCondition",
+};
 
 const getErrorMessage = (error: unknown) => {
   if (error instanceof ApiError) return error.message;
@@ -70,10 +81,19 @@ const SignUp: React.FC = () => {
       setPendingVerificationEmail(email);
       setPendingFullName(variables.fullName);
       navigate(
-        `/verification?email=${encodeURIComponent(email)}&account_type=${accountType}`
+        `/verification?email=${encodeURIComponent(email)}&account_type=${accountType}&purpose=signup`
       );
     },
+    onError: (error) => {
+      const field = SERVER_FIELD_MAP[getApiErrorField<string>(error, "field") || ""];
+      if (field) setErrors((prev) => ({ ...prev, [field]: getErrorMessage(error) }));
+    },
   });
+
+  // Field-level server errors are shown under their input instead of the banner.
+  const serverFieldError =
+    signupMutation.isError &&
+    !!SERVER_FIELD_MAP[getApiErrorField<string>(signupMutation.error, "field") || ""];
 
   const validateForm = (): boolean => {
     const newErrors: Errors = {};
@@ -338,7 +358,7 @@ const SignUp: React.FC = () => {
             )}
           </div>
 
-          {signupMutation.isError && (
+          {signupMutation.isError && !serverFieldError && (
             <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">
               {getErrorMessage(signupMutation.error)}
             </p>
@@ -356,6 +376,23 @@ const SignUp: React.FC = () => {
             )}
           </button>
         </form>
+
+        {accountType === "PATIENT" && (
+          <>
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="bg-white px-4 text-gray-500">or</span>
+              </div>
+            </div>
+            <GoogleSignInButton accountType="PATIENT" text="signup_with" />
+            <p className="mt-3 text-center text-xs text-gray-500">
+              By continuing with Google you agree to our Terms and Privacy Policy.
+            </p>
+          </>
+        )}
 
         <p className="text-center text-sm text-gray-600 mt-6">
           Already have an account?{" "}

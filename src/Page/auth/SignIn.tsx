@@ -2,9 +2,17 @@ import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { ApiError, signin, type SigninPayload } from "../../lib/authApi";
+import {
+  ApiError,
+  getApiErrorCode,
+  getApiErrorField,
+  signin,
+  type SigninPayload,
+} from "../../lib/authApi";
 import { ApiClientError } from "../../lib/apiClient";
+import { useCompleteAuth } from "../../lib/authFlow";
 import { useAuthStore } from "../../store/authStore";
+import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 
 interface FormData {
   email: string;
@@ -30,7 +38,8 @@ const getErrorMessage = (error: unknown) => {
 const SignIn: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const setAuth = useAuthStore((state) => state.setAuth);
+  const completeAuth = useCompleteAuth();
+  const setPendingVerificationEmail = useAuthStore((state) => state.setPendingVerificationEmail);
   const locationState = location.state as LocationState | null;
 
   const [formData, setFormData] = useState<FormData>({
@@ -40,21 +49,20 @@ const SignIn: React.FC = () => {
 
   const [errors, setErrors] = useState<Errors>({});
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const signinMutation = useMutation({
     mutationFn: (payload: SigninPayload) => signin(payload),
-    onSuccess: (response) => {
-      const payloadData = (response?.data || response) as any;
-      const user = payloadData?.user;
-      const role = user?.role?.toLowerCase();
-      const isOwner = role === "clinic_owner" || role === "clinic owner";
-
-      setAuth({
-        accessToken: payloadData?.access || payloadData?.access_token || "",
-        refreshToken: payloadData?.refresh || payloadData?.refresh_token || "",
-        user: user,
-      });
-
-      navigate(isOwner ? "/clinic-dashboard" : "/user-account");
+    onSuccess: (response) => completeAuth(response.data),
+    onError: (error) => {
+      // Correct password but email not verified yet: the backend has just
+      // sent a new code, so go straight to the code screen.
+      if (getApiErrorCode(error) === "account_not_verified") {
+        const email = getApiErrorField<string>(error, "email") || formData.email.trim();
+        setPendingVerificationEmail(email);
+        navigate(`/verification?email=${encodeURIComponent(email)}&purpose=signup`, {
+          state: { message: "Your email isn't verified yet. We sent you a new code." },
+        });
+      }
     },
   });
 
@@ -84,6 +92,7 @@ const SignIn: React.FC = () => {
     signinMutation.mutate({
       email: formData.email.trim(),
       password: formData.password,
+      rememberMe,
     });
   };
 
@@ -165,7 +174,16 @@ const SignIn: React.FC = () => {
             )}
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex items-center justify-between">
+            <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-4 h-4 accent-blue-600 border-gray-300 rounded"
+              />
+              Remember me
+            </label>
             <Link
               to="/forgot-password"
               className="text-sm text-gray-500 hover:text-gray-700 transition-colors"
@@ -202,17 +220,7 @@ const SignIn: React.FC = () => {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="w-full flex items-center justify-center gap-3 border border-gray-300 rounded-xl py-3 px-4 hover:bg-gray-50 transition-colors"
-        >
-          <img
-            src="https://www.google.com/images/branding/googleg/1x/googleg_standard_color_128dp.png"
-            alt="Google"
-            className="w-5 h-5"
-          />
-          <span className="font-medium text-gray-700">Sign In With Google</span>
-        </button>
+        <GoogleSignInButton accountType="PATIENT" text="signin_with" />
 
         <div className="text-center text-xs text-gray-600 mt-6 space-y-2">
           <p>

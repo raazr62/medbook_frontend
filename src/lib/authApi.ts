@@ -26,6 +26,7 @@ export type SignupResponse = {
   email: string;
   message: string;
   role: string;
+  otp_expires_in?: number;
 };
 
 export type VerifyOtpPayload = {
@@ -34,20 +35,10 @@ export type VerifyOtpPayload = {
   purpose?: "signup" | "password_reset";
 };
 
-export type VerifyOtpResponse = {
-  user: {
-    id: number;
-    email: string;
-    avatar: string | null;
-    is_verified: boolean;
-  };
-  access_token: string;
-  refresh_token: string;
-};
-
 export type SigninPayload = {
   email: string;
   password: string;
+  rememberMe?: boolean;
 };
 
 export type AuthUser = {
@@ -57,12 +48,39 @@ export type AuthUser = {
   role: string;
   full_name?: string;
   name?: string;
+  is_verified?: boolean;
 };
 
+/** Returned by sign-in, Google login and signup OTP verification. */
 export type SigninResponse = {
   user: AuthUser;
   refresh: string;
   access: string;
+  created?: boolean;
+};
+
+/** Signup verification signs the user in; password-reset verification does not. */
+export type VerifyOtpResponse =
+  | SigninResponse
+  | { verified: true; email: string; message?: string };
+
+export const isAuthResponse = (data: unknown): data is SigninResponse =>
+  !!data && typeof data === "object" && typeof (data as SigninResponse).access === "string";
+
+/** Machine-readable error code sent by the backend (e.g. "account_not_verified"). */
+export const getApiErrorCode = (error: unknown): string | undefined => {
+  if (error instanceof ApiClientError) {
+    const code = error.details?.code;
+    return typeof code === "string" ? code : undefined;
+  }
+  return undefined;
+};
+
+export const getApiErrorField = <T = unknown>(error: unknown, field: string): T | undefined => {
+  if (error instanceof ApiClientError && error.details) {
+    return error.details[field] as T | undefined;
+  }
+  return undefined;
 };
 
 export type UserProfile = {
@@ -157,7 +175,7 @@ export const sendOtp = (payload: SendOtpPayload) =>
   });
 
 export const resendOtp = (payload: SendOtpPayload) =>
-  postFormFields<{ message: string; otp?: string }>("/resend-otp/", {
+  postFormFields<{ message?: string; otp_expires_in?: number }>("/resend-otp/", {
     email: payload.email,
     purpose: payload.purpose,
   });
@@ -174,6 +192,7 @@ export const signin = (payload: SigninPayload) =>
   postFormFields<SigninResponse>("/signin/", {
     email: payload.email,
     password: payload.password,
+    remember_me: payload.rememberMe ?? false,
   });
 
 export const signout = async (accessToken: string, refreshToken: string) => {
@@ -308,9 +327,10 @@ export const updateAvatar = async (file: File, accessToken: string) => {
   }
 };
 
-export const googleAuth = async (idToken: string) => {
+export const googleAuth = async (idToken: string, accountType: AccountType = "PATIENT") => {
   const formData = new FormData();
   formData.append("id_token", idToken);
+  formData.append("account_type", accountType);
 
   try {
     return await apiPostForm<ApiEnvelope<SigninResponse>>("/google-auth/", formData);

@@ -1,13 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { ApiError, verifySignupOtp, resendOtp } from "../../lib/authApi";
+import {
+  ApiError,
+  getApiErrorField,
+  isAuthResponse,
+  verifySignupOtp,
+  resendOtp,
+} from "../../lib/authApi";
 import { ApiClientError } from "../../lib/apiClient";
+import { useCompleteAuth } from "../../lib/authFlow";
 import { useAuthStore } from "../../store/authStore";
 import { CheckCircle2, Clock, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 
 const OTP_LENGTH = 6;
+// Matches the backend's resend cooldown (OTP_RESEND_COOLDOWN_SECONDS).
+const RESEND_COOLDOWN_SECONDS = 60;
 
 const getErrorMessage = (error: unknown) => {
   if (error instanceof ApiError) return error.message;
@@ -18,6 +27,9 @@ const getErrorMessage = (error: unknown) => {
 
 const OTPVerification: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const notice = (location.state as { message?: string } | null)?.message;
+  const completeAuth = useCompleteAuth();
   const [searchParams] = useSearchParams();
   const queryEmail = searchParams.get("email");
   const purpose = (searchParams.get("purpose") || "signup") as "signup" | "password_reset";
@@ -40,7 +52,7 @@ const OTPVerification: React.FC = () => {
   );
   const [emailError, setEmailError] = useState("");
   const [otpError, setOtpError] = useState("");
-  const [timeLeft, setTimeLeft] = useState(239);
+  const [timeLeft, setTimeLeft] = useState(RESEND_COOLDOWN_SECONDS);
   const [isVerifiedSuccess, setIsVerifiedSuccess] = useState(false);
   const [resendSuccess, setResendSuccess] = useState<string | null>(null);
 
@@ -61,13 +73,19 @@ const OTPVerification: React.FC = () => {
   const verifyMutation = useMutation({
     mutationFn: (payload: { email: string; otp: string }) =>
       verifySignupOtp({ ...payload, purpose }),
-    onSuccess: () => {
+    onSuccess: (response) => {
       if (purpose === "password_reset") {
         navigate(`/reset-password?email=${encodeURIComponent(email.trim())}`);
-      } else {
-        setPendingVerificationEmail(null);
-        setIsVerifiedSuccess(true);
+        return;
       }
+      // Verified signup returns tokens: sign the user straight in.
+      if (isAuthResponse(response.data)) {
+        completeAuth(response.data);
+        return;
+      }
+      // Clinic owners awaiting approval get no tokens yet.
+      setPendingVerificationEmail(null);
+      setIsVerifiedSuccess(true);
     },
     onError: (err: unknown) => {
       setOtpError(getErrorMessage(err));
@@ -76,13 +94,17 @@ const OTPVerification: React.FC = () => {
 
   const resendMutation = useMutation({
     mutationFn: () => resendOtp({ email: email.trim(), purpose }),
-    onSuccess: (data) => {
-      setTimeLeft(239);
+    onSuccess: () => {
+      setTimeLeft(RESEND_COOLDOWN_SECONDS);
       setOtp(Array.from({ length: OTP_LENGTH }, () => ""));
-      setResendSuccess(data?.message || "Verification code resent successfully.");
+      setOtpError("");
+      setResendSuccess("A new code is on its way. Check your inbox.");
       setTimeout(() => setResendSuccess(null), 4000);
     },
     onError: (err: unknown) => {
+      // Rate limited: restart the countdown with the server's wait time.
+      const retryAfter = getApiErrorField<number>(err, "retry_after");
+      if (retryAfter) setTimeLeft(retryAfter);
       setOtpError(getErrorMessage(err));
     },
   });
@@ -275,6 +297,12 @@ const OTPVerification: React.FC = () => {
           </p>
         </div>
 
+        {notice && !resendSuccess && (
+          <div className="mb-5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold text-center">
+            {notice}
+          </div>
+        )}
+
         {resendSuccess && (
           <div className="mb-5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold text-center">
             {resendSuccess}
@@ -333,11 +361,6 @@ const OTPVerification: React.FC = () => {
           </div>
           {otpError && (
             <p className="text-red-500 text-xs text-center mt-2">{otpError}</p>
-          )}
-          {verifyMutation.isError && (
-            <p className="text-red-500 text-xs text-center mt-2">
-              {getErrorMessage(verifyMutation.error)}
-            </p>
           )}
         </div>
 
