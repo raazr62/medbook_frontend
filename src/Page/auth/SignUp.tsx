@@ -211,24 +211,6 @@ const SignUp: React.FC = () => {
           </p>
         )}
 
-        {/* Quickest option first, so it is visible without scrolling. */}
-        {accountType === "PATIENT" && (
-          <>
-            <GoogleSignInButton accountType="PATIENT" text="signup_with" />
-            <p className="mt-2 text-center text-[11px] leading-snug text-gray-500">
-              By continuing with Google you agree to the <LegalLinks audience={legalAudience} />.
-            </p>
-            <div className="relative my-4">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200" />
-              </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-3 text-gray-500">or sign up with email</span>
-              </div>
-            </div>
-          </>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-3" noValidate>
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField label="Full Name" error={errors.fullName}>
@@ -318,6 +300,24 @@ const SignUp: React.FC = () => {
             )}
           </button>
         </form>
+
+        {/* Alternative to the form; kept compact so the whole page fits on screen. */}
+        {accountType === "PATIENT" && (
+          <>
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-white px-3 text-gray-500">or</span>
+              </div>
+            </div>
+            <GoogleSignInButton accountType="PATIENT" text="signup_with" />
+            <p className="mt-2 text-center text-[11px] leading-snug text-gray-500">
+              By continuing with Google you agree to the <LegalLinks audience={legalAudience} />.
+            </p>
+          </>
+        )}
       </div>
     </div>
   );
