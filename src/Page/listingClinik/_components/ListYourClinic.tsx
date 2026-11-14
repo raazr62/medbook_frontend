@@ -716,6 +716,27 @@ export default function ListYourClinic() {
 
         {/* Right Col: 3-Step Healthcare Onboarding Wizard */}
         <div className="lg:col-span-7 bg-white rounded-3xl shadow-xl border border-gray-100 p-6 sm:p-8">
+          {/* Account type switch (same as the Sign Up page), so patients who
+              landed here can go back. Only before the owner account exists. */}
+          {step === 1 && (
+            <div className="grid grid-cols-2 gap-2 rounded-2xl bg-gray-100 p-1 mb-6">
+              <Link
+                to="/signup?account_type=PATIENT"
+                className="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 hover:text-blue-600 hover:bg-white/60 transition-all"
+              >
+                <User size={17} />
+                Patient
+              </Link>
+              <span
+                aria-current="page"
+                className="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold bg-white text-emerald-700 shadow-sm"
+              >
+                <Building2 size={17} className="text-emerald-600" />
+                Clinic Owner
+              </span>
+            </div>
+          )}
+
           {/* Stepper Progress Indicator */}
           <div className="mb-8">
             <div className="flex items-center justify-between text-xs font-semibold text-gray-500 mb-2">
