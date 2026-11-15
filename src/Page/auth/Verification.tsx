@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -11,12 +11,18 @@ import {
 import { ApiClientError } from "../../lib/apiClient";
 import { useCompleteAuth } from "../../lib/authFlow";
 import { useAuthStore } from "../../store/authStore";
+import { formatCountdown, useCountdown } from "../../lib/useCountdown";
 import { CheckCircle2, Clock, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 
 const OTP_LENGTH = 6;
-// Matches the backend's resend cooldown (OTP_RESEND_COOLDOWN_SECONDS).
+// Match the backend: OTP_RESEND_COOLDOWN_SECONDS and OTP_EXPIRY_MINUTES (3).
+// The code lifetime is normally taken from the API's otp_expires_in.
 const RESEND_COOLDOWN_SECONDS = 60;
+const OTP_LIFETIME_SECONDS = 180;
+const EXPIRY_WARNING_SECONDS = 30;
+
+type VerificationState = { message?: string; otpExpiresIn?: number } | null;
 
 const getErrorMessage = (error: unknown) => {
   if (error instanceof ApiError) return error.message;
@@ -28,7 +34,9 @@ const getErrorMessage = (error: unknown) => {
 const OTPVerification: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const notice = (location.state as { message?: string } | null)?.message;
+  const navState = location.state as VerificationState;
+  const notice = navState?.message;
+  const initialLifetime = navState?.otpExpiresIn || OTP_LIFETIME_SECONDS;
   const completeAuth = useCompleteAuth();
   const [searchParams] = useSearchParams();
   const queryEmail = searchParams.get("email");
@@ -52,23 +60,17 @@ const OTPVerification: React.FC = () => {
   );
   const [emailError, setEmailError] = useState("");
   const [otpError, setOtpError] = useState("");
-  const [timeLeft, setTimeLeft] = useState(RESEND_COOLDOWN_SECONDS);
+  const resendTimer = useCountdown(RESEND_COOLDOWN_SECONDS);
+  const expiryTimer = useCountdown(initialLifetime);
+  const [codeLifetime, setCodeLifetime] = useState(initialLifetime);
   const [isVerifiedSuccess, setIsVerifiedSuccess] = useState(false);
   const [resendSuccess, setResendSuccess] = useState<string | null>(null);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  useEffect(() => {
-    if (timeLeft <= 0) {
-      return;
-    }
-
-    const timer = window.setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, [timeLeft]);
+  const isExpired = expiryTimer.secondsLeft <= 0;
+  const isExpiringSoon = !isExpired && expiryTimer.secondsLeft <= EXPIRY_WARNING_SECONDS;
+  const expiryPercent = Math.min(100, (expiryTimer.secondsLeft / codeLifetime) * 100);
 
   const verifyMutation = useMutation({
     mutationFn: (payload: { email: string; otp: string }) =>
@@ -94,8 +96,11 @@ const OTPVerification: React.FC = () => {
 
   const resendMutation = useMutation({
     mutationFn: () => resendOtp({ email: email.trim(), purpose }),
-    onSuccess: () => {
-      setTimeLeft(RESEND_COOLDOWN_SECONDS);
+    onSuccess: (response) => {
+      const lifetime = response.data?.otp_expires_in || OTP_LIFETIME_SECONDS;
+      resendTimer.restart(RESEND_COOLDOWN_SECONDS);
+      expiryTimer.restart(lifetime);
+      setCodeLifetime(lifetime);
       setOtp(Array.from({ length: OTP_LENGTH }, () => ""));
       setOtpError("");
       setResendSuccess("A new code is on its way. Check your inbox.");
@@ -104,16 +109,10 @@ const OTPVerification: React.FC = () => {
     onError: (err: unknown) => {
       // Rate limited: restart the countdown with the server's wait time.
       const retryAfter = getApiErrorField<number>(err, "retry_after");
-      if (retryAfter) setTimeLeft(retryAfter);
+      if (retryAfter) resendTimer.restart(retryAfter);
       setOtpError(getErrorMessage(err));
     },
   });
-
-  const formatTime = (seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, "0")}`;
-  };
 
   const handleChange = (index: number, value: string) => {
     if (Number.isNaN(Number(value))) return;
@@ -158,7 +157,7 @@ const OTPVerification: React.FC = () => {
   };
 
   const handleResend = () => {
-    if (timeLeft <= 0 && email.trim()) {
+    if (resendTimer.secondsLeft <= 0 && email.trim()) {
       resendMutation.mutate();
     }
   };
@@ -183,13 +182,18 @@ const OTPVerification: React.FC = () => {
       return;
     }
 
+    if (isExpired) {
+      setOtpError("This code has expired. Please request a new one.");
+      return;
+    }
+
     setEmailError("");
     setOtpError("");
     verifyMutation.mutate({ email: trimmedEmail, otp: code });
   };
 
   const isLoading = verifyMutation.isPending || resendMutation.isPending;
-  const isResendDisabled = timeLeft > 0 || resendMutation.isPending;
+  const isResendDisabled = resendTimer.secondsLeft > 0 || resendMutation.isPending;
 
   // ─── POST-VERIFICATION SUCCESS SCREEN (ROLE-AWARE) ───
   if (isVerifiedSuccess) {
@@ -362,12 +366,41 @@ const OTPVerification: React.FC = () => {
           {otpError && (
             <p className="text-red-500 text-xs text-center mt-2">{otpError}</p>
           )}
+
+          {/* Code expiry indicator */}
+          <div className="mt-4" role="timer" aria-live="polite">
+            <div className="h-1.5 w-full rounded-full bg-gray-100 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${
+                  isExpiringSoon ? "bg-amber-400" : "bg-sky-400"
+                }`}
+                style={{ width: `${expiryPercent}%` }}
+              />
+            </div>
+            <p
+              className={`mt-2 flex items-center justify-center gap-1.5 text-xs font-medium ${
+                isExpired ? "text-red-500" : isExpiringSoon ? "text-amber-600" : "text-gray-500"
+              }`}
+            >
+              <Clock size={13} />
+              {isExpired ? (
+                "Code expired. Request a new one below."
+              ) : (
+                <>
+                  Code expires in{" "}
+                  <span className="tabular-nums font-semibold">
+                    {formatCountdown(expiryTimer.secondsLeft)}
+                  </span>
+                </>
+              )}
+            </p>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={handleConfirm}
-          disabled={isLoading}
+          disabled={isLoading || isExpired}
           className="w-full py-3.5 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-2xl shadow-sm transition disabled:opacity-50 cursor-pointer text-sm"
         >
           {isLoading ? "Verifying..." : "Verify & Confirm"}
@@ -385,7 +418,7 @@ const OTPVerification: React.FC = () => {
                 : "text-sky-600 hover:underline cursor-pointer"
             }`}
           >
-            Resend Code {isResendDisabled && `(${formatTime(timeLeft)})`}
+            Resend Code {resendTimer.secondsLeft > 0 && `(${formatCountdown(resendTimer.secondsLeft)})`}
           </button>
         </div>
       </div>

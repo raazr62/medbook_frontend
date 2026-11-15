@@ -60,7 +60,10 @@ const SignIn: React.FC = () => {
         const email = getApiErrorField<string>(error, "email") || formData.email.trim();
         setPendingVerificationEmail(email);
         navigate(`/verification?email=${encodeURIComponent(email)}&purpose=signup`, {
-          state: { message: "Your email isn't verified yet. We sent you a new code." },
+          state: {
+            message: "Your email isn't verified yet. We sent you a new code.",
+            otpExpiresIn: getApiErrorField<number>(error, "otp_expires_in"),
+          },
         });
       }
     },

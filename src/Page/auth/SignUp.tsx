@@ -83,7 +83,8 @@ const SignUp: React.FC = () => {
       setPendingVerificationEmail(email);
       setPendingFullName(variables.fullName);
       navigate(
-        `/verification?email=${encodeURIComponent(email)}&account_type=${accountType}&purpose=signup`
+        `/verification?email=${encodeURIComponent(email)}&account_type=${accountType}&purpose=signup`,
+        { state: { otpExpiresIn: response.data.otp_expires_in } }
       );
     },
     onError: (error) => {

@@ -30,9 +30,11 @@ const ForgotPassword: React.FC = () => {
   const sendOtpMutation = useMutation({
     mutationFn: (email: string) =>
       sendOtp({ email, purpose: "password_reset" }),
-    onSuccess: (_, email) => {
+    onSuccess: (response, email) => {
       setPendingVerificationEmail(email);
-      navigate("/verification?purpose=password_reset");
+      navigate("/verification?purpose=password_reset", {
+        state: { otpExpiresIn: response.data?.otp_expires_in },
+      });
     },
     onError: (err: unknown) => {
       if (err instanceof ApiError) {

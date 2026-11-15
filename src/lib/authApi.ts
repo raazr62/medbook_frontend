@@ -169,7 +169,7 @@ export const verifySignupOtp = (payload: VerifyOtpPayload) =>
   });
 
 export const sendOtp = (payload: SendOtpPayload) =>
-  postFormFields<{ message: string }>("/send-otp/", {
+  postFormFields<{ message: string; otp_expires_in?: number }>("/send-otp/", {
     email: payload.email,
     purpose: payload.purpose,
   });
