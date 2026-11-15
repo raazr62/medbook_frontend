@@ -4,6 +4,17 @@ import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getProfile, updateProfile, updateAvatar, ApiError, type UserProfile } from "../../../lib/authApi";
 import { useAuthStore } from "../../../store/authStore";
+import { UserRound } from "lucide-react";
+
+/** "Amina Rahman" -> "AR", "Amina" -> "A", "" -> "" */
+const initialsOf = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
 
 const MyProfile = () => {
   const queryClient = useQueryClient();
@@ -101,6 +112,8 @@ const MyProfile = () => {
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
+  const nameInitials = initialsOf(form.fullName);
+
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -181,12 +194,14 @@ const MyProfile = () => {
         <p className="text-[0.82rem] font-medium text-gray-700 mb-2.5">Profile Photo</p>
         <div className="flex items-end">
           <div className="relative w-14 h-14">
-            <div className="w-14 h-14 rounded-full overflow-hidden bg-gray-300">
-              <img
-                src={avatarPreview || "https://i.pravatar.cc/56?img=47"}
-                alt="Profile"
-                className="w-full h-full object-cover"
-              />
+            <div className="w-14 h-14 rounded-full overflow-hidden bg-sky-100 text-sky-600 flex items-center justify-center">
+              {avatarPreview ? (
+                <img src={avatarPreview} alt="Profile" className="w-full h-full object-cover" />
+              ) : nameInitials ? (
+                <span className="text-lg font-semibold" aria-label="Profile">{nameInitials}</span>
+              ) : (
+                <UserRound className="w-7 h-7" aria-label="Profile" />
+              )}
             </div>
             <button
               type="button"
