@@ -271,9 +271,19 @@ export type AppointmentListItem = {
   created_at: string;
 };
 
+export type AppointmentSummary = {
+  total: number;
+  pending: number;
+  confirmed: number;
+  completed: number;
+  cancelled: number;
+};
+
 type AppointmentListResponse = {
   message: string;
   count: number;
+  summary?: AppointmentSummary;
+  total_appointments?: number;
   data: AppointmentListItem[];
 };
 
@@ -327,9 +337,20 @@ export const getClinicDetails = async (clinicId: string | number) => {
   }
 };
 
-export const getAppointments = async (accessToken?: string | null) => {
+/**
+ * GET /appointments/ answers { success, data: { summary, count, data: [...] } }.
+ * Unwrap the envelope here so pages get { count, data: [...] } and never
+ * see the nested shape.
+ */
+export const getAppointments = async (
+  accessToken?: string | null
+): Promise<AppointmentListResponse> => {
   try {
-    return await apiGet<AppointmentListResponse>("/appointments/", { accessToken });
+    const res = await apiGet<ApiEnvelope<AppointmentListResponse>>("/appointments/", {
+      accessToken,
+    });
+    const payload = res.data;
+    return { ...payload, data: Array.isArray(payload?.data) ? payload.data : [] };
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw new ClinicApiError(error.message, error.status);

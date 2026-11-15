@@ -91,9 +91,9 @@ const mapAppointmentToBooking = (appointment: AppointmentListItem): Booking => (
   status: formatStatus(appointment.status),
   bookingId: appointment.appointment_id,
   amount: 0,
-  treatmentType: formatTreatmentType(appointment.treatment_type.treatment_type),
-  treatmentDates: formatTreatmentDates(appointment.schedules),
-  selectedShift: formatSelectedShift(appointment.schedules),
+  treatmentType: formatTreatmentType(appointment.treatment_type?.treatment_type ?? ""),
+  treatmentDates: formatTreatmentDates(appointment.schedules ?? []),
+  selectedShift: formatSelectedShift(appointment.schedules ?? []),
   location: "Not available",
 });
 
