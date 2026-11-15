@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useLegalDocument } from "../../lib/legalApi";
 
 type Props = {
@@ -9,14 +10,15 @@ type Props = {
   onClose: () => void;
 };
 
-const formatDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+const formatDate = (iso: string, locale: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" });
 
 /**
  * Shows a legal document over the current page, so a half-filled form is not
  * lost. Rendered in a portal, so it never sits inside a <label> or <form>.
  */
 const LegalDocumentModal: React.FC<Props> = ({ slug, onClose }) => {
+  const { t, i18n } = useTranslation();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const { data: doc, isLoading, isError, refetch } = useLegalDocument(slug);
@@ -50,11 +52,11 @@ const LegalDocumentModal: React.FC<Props> = ({ slug, onClose }) => {
         <div className="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-4">
           <div className="min-w-0">
             <h2 id={titleId} className="text-lg font-semibold text-gray-900">
-              {doc?.title ?? "Loading…"}
+              {doc?.title ?? t("common.loading")}
             </h2>
             {doc && (
               <p className="mt-0.5 text-xs text-gray-500">
-                Version {doc.version} · Effective {formatDate(doc.effective_date)}
+                {t("legal.meta", { version: doc.version, date: formatDate(doc.effective_date, i18n.resolvedLanguage ?? "en") })}
               </p>
             )}
           </div>
@@ -62,7 +64,7 @@ const LegalDocumentModal: React.FC<Props> = ({ slug, onClose }) => {
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("common.close")}
             className="rounded-full p-1.5 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800"
           >
             <X size={20} />
@@ -79,9 +81,9 @@ const LegalDocumentModal: React.FC<Props> = ({ slug, onClose }) => {
           )}
           {isError && (
             <div className="text-sm text-gray-600">
-              <p>We couldn't load this document.</p>
+              <p>{t("legal.loadFailed")}</p>
               <button type="button" onClick={() => refetch()} className="mt-2 font-semibold text-blue-600 hover:underline">
-                Try again
+                {t("common.tryAgain")}
               </button>
             </div>
           )}
@@ -97,7 +99,7 @@ const LegalDocumentModal: React.FC<Props> = ({ slug, onClose }) => {
             onClick={onClose}
             className="rounded-xl bg-blue-500 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-600"
           >
-            Close
+            {t("common.close")}
           </button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React, { Fragment, useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLegalDocuments, type LegalAudience } from "../../lib/legalApi";
 import LegalDocumentModal from "./LegalDocumentModal";
 
@@ -8,21 +9,23 @@ type Props = {
   fallback?: string;
 };
 
-/** "A, B and C" */
-const separator = (index: number, count: number) =>
-  index === 0 ? "" : index === count - 1 ? " and " : ", ";
 
 /**
  * Inline links to every current legal document for an audience, e.g.
  * "Terms and Conditions and Privacy Policy". Each opens in a modal. New
  * document types added by an admin appear here automatically.
  */
-const LegalLinks: React.FC<Props> = ({ audience, fallback = "Terms and Conditions and Privacy Policy" }) => {
+const LegalLinks: React.FC<Props> = ({ audience, fallback }) => {
+  const { t } = useTranslation();
   const { data: documents } = useLegalDocuments(audience);
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const close = useCallback(() => setOpenSlug(null), []);
 
-  if (!documents?.length) return <>{fallback}</>;
+  if (!documents?.length) return <>{fallback ?? t("legal.fallback")}</>;
+
+  /** "A, B and C" */
+  const separator = (index: number, count: number) =>
+    index === 0 ? "" : index === count - 1 ? t("legal.listLastSeparator") : t("legal.listSeparator");
 
   return (
     <>

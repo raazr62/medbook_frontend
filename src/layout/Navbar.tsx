@@ -18,38 +18,42 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import { signout } from "../lib/authApi";
 import { useAuthStore } from "../store/authStore";
 import { resourceLinks } from "../Page/resources/resourceData";
+import LanguagePicker from "../components/language/LanguagePicker";
 
 const logo = "/Images/logo.svg";
 
 const navLinks = [
-  { label: "Home", to: "/" },
-  { label: "List Your Clinic", to: "/list-your-clinic" },
-  { label: "Blog", to: "/blog" },
-  { label: "See All Clinic", to: "/see-all-clinic" },
-  { label: "About Us", to: "/about-us" },
-  { label: "Contact", to: "/contact" },
-];
+  { labelKey: "nav.home", to: "/" },
+  { labelKey: "nav.listYourClinic", to: "/list-your-clinic" },
+  { labelKey: "nav.blog", to: "/blog" },
+  { labelKey: "nav.allClinics", to: "/see-all-clinic" },
+  { labelKey: "nav.aboutUs", to: "/about-us" },
+  { labelKey: "nav.contact", to: "/contact" },
+] as const;
+
+const KNOWN_ROLES = ["PATIENT", "CLINIC_OWNER", "ADMIN"] as const;
 
 const guestLinks = [
   {
-    label: "I'm a Patient",
-    description: "Book appointments",
+    labelKey: "nav.patient",
+    descriptionKey: "nav.patientHint",
     to: "/signup?account_type=PATIENT",
     icon: <User size={24} className="text-blue-600" />,
     iconClass: "bg-blue-100",
   },
   {
-    label: "I'm a Clinic Owner",
-    description: "List & onboard your clinic",
+    labelKey: "nav.clinicOwner",
+    descriptionKey: "nav.clinicOwnerHint",
     to: "/list-your-clinic",
     icon: <Building2 size={24} className="text-emerald-600" />,
     iconClass: "bg-emerald-100",
   },
-];
+] as const;
 
 const resourceIconMap = {
   "Book Dialysis Abroad": Plane,
@@ -65,6 +69,7 @@ const resourceIconMap = {
 };
 
 export default function Navbar() {
+  const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showNavbar, setShowNavbar] = useState(true);
   const [isAtTop, setIsAtTop] = useState(true);
@@ -161,7 +166,10 @@ export default function Navbar() {
     logoutMutation.mutate();
   }, [logoutMutation]);
 
-  const formattedRole = user?.role?.replace(/_/g, " ").toLowerCase();
+  const knownRole = KNOWN_ROLES.find((role) => role === user?.role?.toUpperCase());
+  const formattedRole = knownRole
+    ? t(`nav.roles.${knownRole}`)
+    : user?.role?.replace(/_/g, " ").toLowerCase();
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `relative text-sm font-medium transition-colors duration-200 ${
@@ -197,10 +205,10 @@ export default function Navbar() {
         </div>
         <div>
           <p className={isMobile ? "font-semibold" : "font-medium"}>
-            {item.label}
+            {t(item.labelKey)}
           </p>
           <p className={isMobile ? "text-sm text-gray-500" : "text-xs text-gray-500"}>
-            {item.description}
+            {t(item.descriptionKey)}
           </p>
         </div>
       </Link>
@@ -232,10 +240,10 @@ export default function Navbar() {
         </div>
         <div className="min-w-0">
           <p className={isMobile ? "font-semibold" : "font-medium"}>
-            {isClinicOwner ? "Clinic Dashboard" : "User Account"}
+            {isClinicOwner ? t("nav.clinicDashboard") : t("nav.userAccount")}
           </p>
           <p className={isMobile ? "text-sm text-gray-500" : "text-xs text-gray-500"}>
-            {isClinicOwner ? "Manage clinic & bookings" : "View account and bookings"}
+            {isClinicOwner ? t("nav.clinicDashboardHint") : t("nav.userAccountHint")}
           </p>
         </div>
       </Link>
@@ -257,10 +265,10 @@ export default function Navbar() {
         </div>
         <div>
           <p className="font-semibold text-red-600">
-            {logoutMutation.isPending ? "Logging out..." : "Logout"}
+            {logoutMutation.isPending ? t("nav.loggingOut") : t("nav.logout")}
           </p>
           <p className={isMobile ? "text-sm text-gray-500" : "text-xs text-gray-500"}>
-            Sign out of this device
+            {t("nav.logoutHint")}
           </p>
         </div>
       </button>
@@ -296,12 +304,12 @@ export default function Navbar() {
                 </Link>
 
                 <ul className="flex items-center gap-6 xl:gap-8">
-                  {navLinks.map(({ label, to }) => (
+                  {navLinks.map(({ labelKey, to }) => (
                     <li key={to}>
                       <NavLink to={to} end className={navLinkClass}>
                         {({ isActive }) => (
                           <>
-                            {label}
+                            {t(labelKey)}
                             <span
                               className={`absolute -bottom-1 left-0 h-[2.5px] bg-primary rounded-full transition-all duration-300 ${
                                 isActive ? "w-full" : "w-0"
@@ -322,7 +330,7 @@ export default function Navbar() {
                       aria-haspopup="true"
                       className="relative flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-primary transition-colors duration-200"
                     >
-                      Resources
+                      {t("nav.resources")}
                       <ChevronDown
                         size={16}
                         className={`transition-transform duration-300 ${
@@ -373,6 +381,8 @@ export default function Navbar() {
                   </li>
                 </ul>
 
+                <div className="flex items-center gap-2">
+                <LanguagePicker />
                 <div className="relative" ref={dropdownRef}>
                   <button
                     type="button"
@@ -403,7 +413,7 @@ export default function Navbar() {
                           <>
                             <div className="px-6 py-4 border-b">
                               <p className="font-semibold truncate">
-                                {user?.email || "User Account"}
+                                {user?.email || t("nav.userAccount")}
                               </p>
                               {formattedRole && (
                                 <p className="text-sm text-gray-500 capitalize">
@@ -416,9 +426,9 @@ export default function Navbar() {
                         ) : (
                           <>
                             <div className="px-6 py-4 border-b">
-                              <p className="font-semibold">Get Started</p>
+                              <p className="font-semibold">{t("nav.getStarted")}</p>
                               <p className="text-sm text-gray-500">
-                                Choose your role
+                                {t("nav.chooseRole")}
                               </p>
                             </div>
                             <div className="p-2">{renderGuestLinks()}</div>
@@ -427,6 +437,7 @@ export default function Navbar() {
                       </motion.div>
                     )}
                   </AnimatePresence>
+                </div>
                 </div>
               </div>
 
@@ -438,6 +449,8 @@ export default function Navbar() {
                   </h1>
                 </Link>
 
+                <div className="flex items-center gap-1">
+                <LanguagePicker />
                 <button
                   type="button"
                   onClick={() => {
@@ -447,7 +460,7 @@ export default function Navbar() {
                       return next;
                     });
                   }}
-                  aria-label={menuOpen ? "Close menu" : "Open menu"}
+                  aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
                   aria-expanded={menuOpen}
                   className="p-3 text-gray-700 hover:bg-gray-100 rounded-xl transition-all"
                 >
@@ -475,6 +488,7 @@ export default function Navbar() {
                     )}
                   </AnimatePresence>
                 </button>
+                </div>
               </div>
             </nav>
           </div>
@@ -490,7 +504,7 @@ export default function Navbar() {
                 className="lg:hidden bg-white border-t shadow-xl overflow-hidden"
               >
                 <div className="px-6 py-8">
-                  {navLinks.map(({ label, to }, i) => (
+                  {navLinks.map(({ labelKey, to }, i) => (
                     <motion.div
                       key={to}
                       initial={{ opacity: 0, x: -16 }}
@@ -503,7 +517,7 @@ export default function Navbar() {
                         onClick={closeMenu}
                         className={mobileNavLinkClass}
                       >
-                        {label}
+                        {t(labelKey)}
                       </NavLink>
                     </motion.div>
                   ))}
@@ -520,7 +534,7 @@ export default function Navbar() {
                       className="flex w-full items-center justify-between px-3 py-3 text-left text-lg font-semibold text-secondary"
                       aria-expanded={resourcesOpen}
                     >
-                      Resources
+                      {t("nav.resources")}
                       <ChevronDown
                         size={20}
                         className={`transition-transform duration-300 ${
@@ -571,10 +585,10 @@ export default function Navbar() {
                       <>
                         <div className="px-6 mb-4">
                           <p className="text-xs font-semibold text-gray-500 tracking-widest">
-                            ACCOUNT
+                            {t("nav.account")}
                           </p>
                           <p className="font-semibold truncate mt-2">
-                            {user?.email || "User Account"}
+                            {user?.email || t("nav.userAccount")}
                           </p>
                           {formattedRole && (
                             <p className="text-sm text-gray-500 capitalize">
@@ -587,7 +601,7 @@ export default function Navbar() {
                     ) : (
                       <>
                         <p className="px-6 text-xs font-semibold text-gray-500 mb-4 tracking-widest">
-                          GET STARTED AS
+                          {t("nav.getStartedAs")}
                         </p>
                         {renderGuestLinks(true)}
                       </>

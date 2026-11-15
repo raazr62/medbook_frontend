@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
+import { Trans, useTranslation } from "react-i18next";
 import {
   ApiError,
   getApiErrorField,
@@ -24,14 +25,15 @@ const EXPIRY_WARNING_SECONDS = 30;
 
 type VerificationState = { message?: string; otpExpiresIn?: number } | null;
 
-const getErrorMessage = (error: unknown) => {
+const getErrorMessage = (error: unknown, fallback: string) => {
   if (error instanceof ApiError) return error.message;
   if (error instanceof ApiClientError) return error.message;
   if (error instanceof Error) return error.message;
-  return "OTP verification failed. Please try again.";
+  return fallback;
 };
 
 const OTPVerification: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const navState = location.state as VerificationState;
@@ -90,7 +92,7 @@ const OTPVerification: React.FC = () => {
       setIsVerifiedSuccess(true);
     },
     onError: (err: unknown) => {
-      setOtpError(getErrorMessage(err));
+      setOtpError(getErrorMessage(err, t("auth.verification.failed")));
     },
   });
 
@@ -103,14 +105,14 @@ const OTPVerification: React.FC = () => {
       setCodeLifetime(lifetime);
       setOtp(Array.from({ length: OTP_LENGTH }, () => ""));
       setOtpError("");
-      setResendSuccess("A new code is on its way. Check your inbox.");
+      setResendSuccess(t("auth.verification.resendSent"));
       setTimeout(() => setResendSuccess(null), 4000);
     },
     onError: (err: unknown) => {
       // Rate limited: restart the countdown with the server's wait time.
       const retryAfter = getApiErrorField<number>(err, "retry_after");
       if (retryAfter) resendTimer.restart(retryAfter);
-      setOtpError(getErrorMessage(err));
+      setOtpError(getErrorMessage(err, t("auth.verification.failed")));
     },
   });
 
@@ -168,22 +170,22 @@ const OTPVerification: React.FC = () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!trimmedEmail) {
-      setEmailError("Email address is required");
+      setEmailError(t("validation.emailRequired"));
       return;
     }
 
     if (!emailRegex.test(trimmedEmail)) {
-      setEmailError("Please enter a valid email address");
+      setEmailError(t("validation.emailInvalid"));
       return;
     }
 
     if (code.length < OTP_LENGTH) {
-      setOtpError(`Please enter the complete ${OTP_LENGTH}-digit code`);
+      setOtpError(t("auth.verification.codeIncomplete", { count: OTP_LENGTH }));
       return;
     }
 
     if (isExpired) {
-      setOtpError("This code has expired. Please request a new one.");
+      setOtpError(t("auth.verification.codeExpired"));
       return;
     }
 
@@ -213,29 +215,29 @@ const OTPVerification: React.FC = () => {
             <>
               <div className="space-y-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">
-                  <Clock size={13} /> Under Compliance Review
+                  <Clock size={13} /> {t("auth.verification.clinic.badge")}
                 </span>
                 <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-                  Your Clinic Application Has Been Submitted!
+                  {t("auth.verification.clinic.title")}
                 </h1>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  Your email has been verified. Your clinic registration is currently under review for further assessment by our medical administration team.
+                  {t("auth.verification.clinic.text")}
                   <strong className="text-gray-900 block mt-2">
-                    For further updates and assessment details, please check your mail.
+                    {t("auth.verification.clinic.checkMail")}
                   </strong>
                 </p>
               </div>
 
               <div className="bg-gray-50 rounded-2xl p-4 border border-gray-200 text-left text-xs space-y-2 text-gray-700">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-500">Verified Email:</span>
+                  <span className="text-gray-500">{t("auth.verification.verifiedEmail")}</span>
                   <span className="font-semibold text-sky-600 flex items-center gap-1">
                     <Mail size={12} /> {email}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-500">Review Turnaround:</span>
-                  <span className="font-bold text-amber-700">24 – 48 Hours</span>
+                  <span className="text-gray-500">{t("auth.verification.clinic.turnaroundLabel")}</span>
+                  <span className="font-bold text-amber-700">{t("auth.verification.clinic.turnaround")}</span>
                 </div>
               </div>
             </>
@@ -244,26 +246,26 @@ const OTPVerification: React.FC = () => {
             <>
               <div className="space-y-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">
-                  <CheckCircle2 size={13} /> Verification Complete
+                  <CheckCircle2 size={13} /> {t("auth.verification.patient.badge")}
                 </span>
                 <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-                  Account Verified Successfully!
+                  {t("auth.verification.patient.title")}
                 </h1>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  Welcome to MedBook! Your patient account is now fully verified and activated. You can now browse verified dialysis centers, book treatments abroad, and manage your medical travel profile.
+                  {t("auth.verification.patient.text")}
                 </p>
               </div>
 
               <div className="bg-gray-50 rounded-2xl p-4 border border-gray-200 text-left text-xs space-y-2 text-gray-700">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-500">Verified Email:</span>
+                  <span className="text-gray-500">{t("auth.verification.verifiedEmail")}</span>
                   <span className="font-semibold text-sky-600 flex items-center gap-1">
                     <Mail size={12} /> {email}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-500">Account Type:</span>
-                  <span className="font-bold text-emerald-700">Patient Member</span>
+                  <span className="text-gray-500">{t("auth.verification.patient.accountTypeLabel")}</span>
+                  <span className="font-bold text-emerald-700">{t("auth.verification.patient.accountType")}</span>
                 </div>
               </div>
             </>
@@ -274,13 +276,13 @@ const OTPVerification: React.FC = () => {
               to="/signin"
               className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs shadow-xs transition text-center"
             >
-              Sign In to Your Account
+              {t("auth.verification.goToSignIn")}
             </Link>
             <Link
               to="/"
               className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition text-center"
             >
-              Return to Home
+              {t("auth.verification.returnHome")}
             </Link>
           </div>
         </motion.div>
@@ -294,10 +296,10 @@ const OTPVerification: React.FC = () => {
       <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-6 sm:p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-gray-900">
-            Enter the Code We Sent
+            {t("auth.verification.title")}
           </h1>
           <p className="text-gray-600 mt-3 text-sm leading-relaxed">
-            Enter the 6-digit OTP sent to your email to verify your MedBook account.
+            {t("auth.verification.subtitle")}
           </p>
         </div>
 
@@ -315,11 +317,11 @@ const OTPVerification: React.FC = () => {
 
         <div className="mb-6">
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Email Address
+            {t("common.emailAddress")}
           </label>
           <input
             type="email"
-            placeholder="youremail@example.com"
+            placeholder={t("auth.verification.emailPlaceholder")}
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
@@ -338,7 +340,7 @@ const OTPVerification: React.FC = () => {
 
         <div className="mb-6">
           <label className="block text-sm font-medium text-gray-700 mb-3 text-center">
-            Verification Code
+            {t("auth.verification.codeLabel")}
           </label>
           <div className="flex justify-center gap-2 sm:gap-3">
             {otp.map((digit, index) => (
@@ -384,14 +386,13 @@ const OTPVerification: React.FC = () => {
             >
               <Clock size={13} />
               {isExpired ? (
-                "Code expired. Request a new one below."
+                t("auth.verification.expired")
               ) : (
-                <>
-                  Code expires in{" "}
-                  <span className="tabular-nums font-semibold">
-                    {formatCountdown(expiryTimer.secondsLeft)}
-                  </span>
-                </>
+                <Trans
+                  i18nKey="auth.verification.expiresIn"
+                  values={{ time: formatCountdown(expiryTimer.secondsLeft) }}
+                  components={{ time: <span className="tabular-nums font-semibold" /> }}
+                />
               )}
             </p>
           </div>
@@ -403,11 +404,11 @@ const OTPVerification: React.FC = () => {
           disabled={isLoading || isExpired}
           className="w-full py-3.5 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-2xl shadow-sm transition disabled:opacity-50 cursor-pointer text-sm"
         >
-          {isLoading ? "Verifying..." : "Verify & Confirm"}
+          {isLoading ? t("auth.verification.verifying") : t("auth.verification.submit")}
         </button>
 
         <div className="mt-6 text-center text-sm text-gray-500">
-          Didn't receive code?{" "}
+          {t("auth.verification.noCode")}{" "}
           <button
             type="button"
             onClick={handleResend}
@@ -418,7 +419,7 @@ const OTPVerification: React.FC = () => {
                 : "text-sky-600 hover:underline cursor-pointer"
             }`}
           >
-            Resend Code {resendTimer.secondsLeft > 0 && `(${formatCountdown(resendTimer.secondsLeft)})`}
+            {t("auth.verification.resend")} {resendTimer.secondsLeft > 0 && `(${formatCountdown(resendTimer.secondsLeft)})`}
           </button>
         </div>
       </div>

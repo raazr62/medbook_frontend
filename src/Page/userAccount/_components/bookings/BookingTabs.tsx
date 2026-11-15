@@ -1,4 +1,5 @@
 import { BOOKING_TABS, type BookingTabId } from "./bookingModel";
+import { useBookingText } from "./useBookingText";
 
 type Props = {
   active: BookingTabId;
@@ -7,14 +8,16 @@ type Props = {
 };
 
 /** Vertical side menu on large screens, a scrollable row of pills on small ones. */
-const BookingTabs = ({ active, counts, onChange }: Props) => (
-  <nav aria-label="Booking categories" className="lg:w-64 shrink-0">
+const BookingTabs = ({ active, counts, onChange }: Props) => {
+  const { t, tabLabel } = useBookingText();
+  return (
+  <nav aria-label={t("account.bookings.categories")} className="lg:w-64 shrink-0">
     <ul
       role="tablist"
       aria-orientation="vertical"
       className="flex lg:flex-col gap-2 lg:gap-0 overflow-x-auto lg:overflow-visible -mx-1 px-1 pb-1 lg:pb-0 lg:mx-0 lg:px-0 lg:py-3 lg:rounded-2xl lg:bg-gray-50 lg:border lg:border-gray-100 [scrollbar-width:none]"
     >
-      {BOOKING_TABS.map(({ id, label, icon: Icon }) => {
+      {BOOKING_TABS.map(({ id, icon: Icon }) => {
         const isActive = id === active;
         return (
           <li key={id} className="shrink-0">
@@ -23,8 +26,8 @@ const BookingTabs = ({ active, counts, onChange }: Props) => (
               role="tab"
               aria-selected={isActive}
               onClick={() => onChange(id)}
-              className={`group w-full flex items-center gap-2.5 text-left text-sm transition-colors cursor-pointer
-                rounded-full lg:rounded-none px-4 py-2 lg:px-6 lg:py-3.5 border lg:border-0 lg:border-l-[3px]
+              className={`group w-full flex items-center gap-2.5 text-start text-sm transition-colors cursor-pointer
+                rounded-full lg:rounded-none px-4 py-2 lg:px-6 lg:py-3.5 border lg:border-0 lg:border-s-[3px]
                 ${
                   isActive
                     ? "bg-sky-50 border-sky-200 text-sky-700 font-semibold lg:bg-white lg:border-sky-500"
@@ -32,7 +35,7 @@ const BookingTabs = ({ active, counts, onChange }: Props) => (
                 }`}
             >
               <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-sky-500" : "text-gray-400 group-hover:text-gray-500"}`} />
-              <span className="whitespace-nowrap lg:flex-1">{label}</span>
+              <span className="whitespace-nowrap lg:flex-1">{tabLabel(id)}</span>
               {counts[id] > 0 && (
                 <span
                   className={`min-w-5 h-5 px-1.5 inline-flex items-center justify-center rounded-full text-[11px] font-semibold ${
@@ -48,6 +51,7 @@ const BookingTabs = ({ active, counts, onChange }: Props) => (
       })}
     </ul>
   </nav>
-);
+  );
+};
 
 export default BookingTabs;

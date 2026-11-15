@@ -1,3 +1,5 @@
+import { currentLanguage } from "../i18n";
+
 const getResolvedBaseUrl = (): string => {
   const raw = import.meta.env.VITE_API_BASE_URL;
   // If undefined, empty, or pointing to old dead domain, fallback to "/api"
@@ -180,8 +182,11 @@ const executeFetch = async <T>(
   retryFn?: (newToken: string) => Promise<T>
 ): Promise<T> => {
   let response: Response;
+  // Tell the backend which language the user chose (messages, emails).
+  const headers = new Headers(init.headers);
+  if (!headers.has("Accept-Language")) headers.set("Accept-Language", currentLanguage());
   try {
-    response = await fetch(url, init);
+    response = await fetch(url, { ...init, headers });
   } catch (fetchErr) {
     const errText = fetchErr instanceof Error ? fetchErr.message : String(fetchErr);
     if (

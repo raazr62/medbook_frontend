@@ -20,6 +20,9 @@ export type LanguageItem = {
   id: number;
   code: string;
   name: string;
+  native_name?: string;
+  direction?: "ltr" | "rtl";
+  is_default?: boolean;
 };
 
 export class CmsApiError extends ApiClientError {

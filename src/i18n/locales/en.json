@@ -1,0 +1,261 @@
+{
+  "common": {
+    "or": "or",
+    "close": "Close",
+    "loading": "Loading…",
+    "tryAgain": "Try again",
+    "notAvailable": "Not available",
+    "emailAddress": "Email Address",
+    "password": "Password",
+    "fullName": "Full Name",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "validation": {
+    "emailRequired": "Email address is required",
+    "emailInvalid": "Please enter a valid email address",
+    "passwordRequired": "Password is required",
+    "passwordMin": "Password must be at least {{count}} characters",
+    "confirmPasswordRequired": "Please confirm your password",
+    "passwordsDontMatch": "Passwords do not match",
+    "fullNameRequired": "Full name is required",
+    "fullNameMin": "Full name must be at least {{count}} characters",
+    "acceptLegal": "Please accept the terms and privacy policy to continue"
+  },
+  "nav": {
+    "home": "Home",
+    "listYourClinic": "List Your Clinic",
+    "blog": "Blog",
+    "allClinics": "See All Clinic",
+    "aboutUs": "About Us",
+    "contact": "Contact",
+    "resources": "Resources",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "getStarted": "Get Started",
+    "chooseRole": "Choose your role",
+    "getStartedAs": "GET STARTED AS",
+    "account": "ACCOUNT",
+    "userAccount": "User Account",
+    "patient": "I'm a Patient",
+    "patientHint": "Book appointments",
+    "clinicOwner": "I'm a Clinic Owner",
+    "clinicOwnerHint": "List & onboard your clinic",
+    "clinicDashboard": "Clinic Dashboard",
+    "clinicDashboardHint": "Manage clinic & bookings",
+    "userAccountHint": "View account and bookings",
+    "logout": "Logout",
+    "loggingOut": "Logging out...",
+    "logoutHint": "Sign out of this device",
+    "roles": {
+      "PATIENT": "Patient",
+      "CLINIC_OWNER": "Clinic owner",
+      "ADMIN": "Admin"
+    }
+  },
+  "language": {
+    "button": "Language",
+    "title": "Select Preferred Language",
+    "current": "Current language",
+    "notTranslated": "Not translated yet"
+  },
+  "auth": {
+    "google": {
+      "signingIn": "Signing you in with Google…",
+      "failed": "Google sign-in failed. Please try again."
+    },
+    "signIn": {
+      "title": "Welcome Back!",
+      "subtitle": "Sign in to continue with MedBook.",
+      "emailPlaceholder": "Enter your email address",
+      "passwordPlaceholder": "Enter your password",
+      "rememberMe": "Remember me",
+      "forgotPassword": "Forgot Password",
+      "submit": "Sign In",
+      "failed": "Login failed. Please try again.",
+      "noAccount": "Don't have an account?",
+      "signUpAsPatient": "Sign Up as Patient",
+      "areYouProvider": "Are you a healthcare provider?",
+      "listYourClinic": "List Your Clinic",
+      "notVerified": "Your email isn't verified yet. We sent you a new code."
+    },
+    "signUp": {
+      "title": "Create your account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "patient": "Patient",
+      "clinicOwner": "Clinic Owner",
+      "clinicOwnerNotice": "Clinic owners register through our clinic onboarding portal.",
+      "listYourClinic": "List your clinic →",
+      "fullNamePlaceholder": "Your full name",
+      "emailPlaceholder": "you@example.com",
+      "passwordPlaceholder": "At least 8 characters",
+      "confirmPassword": "Confirm Password",
+      "confirmPasswordPlaceholder": "Repeat password",
+      "submit": "Create Account",
+      "failed": "Signup failed. Please try again.",
+      "googleConsent": "By continuing with Google you agree to the <legal />."
+    },
+    "verification": {
+      "title": "Enter the Code We Sent",
+      "subtitle": "Enter the 6-digit code sent to your email to verify your MedBook account.",
+      "emailPlaceholder": "youremail@example.com",
+      "codeLabel": "Verification Code",
+      "expiresIn": "Code expires in <time>{{time}}</time>",
+      "expired": "Code expired. Request a new one below.",
+      "submit": "Verify & Confirm",
+      "verifying": "Verifying...",
+      "noCode": "Didn't receive code?",
+      "resend": "Resend Code",
+      "resendSent": "A new code is on its way. Check your inbox.",
+      "codeIncomplete": "Please enter the complete {{count}}-digit code",
+      "codeExpired": "This code has expired. Please request a new one.",
+      "failed": "Verification failed. Please try again.",
+      "verifiedEmail": "Verified Email:",
+      "goToSignIn": "Sign In to Your Account",
+      "returnHome": "Return to Home",
+      "clinic": {
+        "badge": "Under Compliance Review",
+        "title": "Your Clinic Application Has Been Submitted!",
+        "text": "Your email has been verified. Your clinic registration is currently under review for further assessment by our medical administration team.",
+        "checkMail": "For further updates and assessment details, please check your mail.",
+        "turnaroundLabel": "Review Turnaround:",
+        "turnaround": "24 – 48 Hours"
+      },
+      "patient": {
+        "badge": "Verification Complete",
+        "title": "Account Verified Successfully!",
+        "text": "Welcome to MedBook! Your patient account is now fully verified and activated. You can now browse verified dialysis centers, book treatments abroad, and manage your medical travel profile.",
+        "accountTypeLabel": "Account Type:",
+        "accountType": "Patient Member"
+      }
+    }
+  },
+  "legal": {
+    "agree": "I have read and agree to the <legal />.",
+    "fallback": "Terms and Conditions and Privacy Policy",
+    "listSeparator": ", ",
+    "listLastSeparator": " and ",
+    "meta": "Version {{version}} · Effective {{date}}",
+    "loadFailed": "We couldn't load this document."
+  },
+  "account": {
+    "title": "User Account",
+    "subtitle": "Manage your patient profile, treatment bookings, and preferences.",
+    "tabs": {
+      "profile": "My profile",
+      "booking": "Booking History",
+      "setting": "Setting"
+    },
+    "profile": {
+      "title": "My Profile",
+      "subtitle": "Manage your personal information and keep your profile up to date.",
+      "photo": "Profile Photo",
+      "photoAlt": "Profile",
+      "changePhoto": "Change profile photo",
+      "edit": "Edit",
+      "uploading": "Uploading...",
+      "fullNamePlaceholder": "Enter your full name",
+      "gender": "Gender",
+      "selectGender": "Select gender",
+      "genders": {
+        "Male": "Male",
+        "Female": "Female",
+        "Other": "Other"
+      },
+      "dob": "Date of Birth",
+      "nationality": "Nationality",
+      "nationalityPlaceholder": "Enter your nationality",
+      "phone": "Phone Number",
+      "phonePlaceholder": "Enter your phone number",
+      "emailPlaceholder": "Enter your email",
+      "address": "Address",
+      "addressPlaceholder": "Enter your address",
+      "save": "Save Changes",
+      "saving": "Saving...",
+      "saved": "Profile updated successfully!",
+      "photoSaved": "Avatar updated successfully!",
+      "saveFailed": "Failed to update profile. Please try again.",
+      "signInRequired": "Please sign in to update your profile."
+    },
+    "bookings": {
+      "title": "My Bookings",
+      "subtitle": "Track requests, upcoming treatments and past visits.",
+      "categories": "Booking categories",
+      "loading": "Loading bookings",
+      "loadFailed": "Unable to load your bookings.",
+      "reviewThanks": "Thank you! Your rating has been submitted successfully.",
+      "reviewFailed": "We couldn't submit your rating. Please try again later.",
+      "findClinic": "Find a clinic",
+      "clinicName": "Clinic #{{id}}",
+      "bookingId": "Booking ID: {{id}}",
+      "treatmentType": "Treatment Type",
+      "treatmentDates": "Treatment Dates",
+      "selectedShift": "Selected Shift",
+      "location": "Location",
+      "awaitingClinic": "Waiting for the clinic to confirm your request.",
+      "downloadReceipt": "Download Receipt",
+      "leaveReview": "Leave Review",
+      "bookAgain": "Book Again",
+      "continueBooking": "Continue Booking",
+      "shifts": {
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening"
+      },
+      "treatments": {
+        "HD": "Dialysis HD",
+        "HDF": "Dialysis HDF"
+      },
+      "tabs": {
+        "requests": {
+          "label": "Booking Requests",
+          "badge": "Awaiting clinic",
+          "emptyTitle": "You have no open booking requests.",
+          "emptyText": "Requests you send to a clinic wait here until the clinic confirms them."
+        },
+        "accepted": {
+          "label": "Accepted Bookings",
+          "badge": "Accepted",
+          "emptyTitle": "There are currently no active bookings.",
+          "emptyText": "Start searching for your next destination."
+        },
+        "completed": {
+          "label": "Completed Bookings",
+          "badge": "Completed",
+          "emptyTitle": "No completed treatments yet.",
+          "emptyText": "Once a treatment is finished you can download the receipt and review the clinic here."
+        },
+        "cancelled": {
+          "label": "Cancelled Bookings",
+          "badge": "Cancelled",
+          "emptyTitle": "No cancelled bookings.",
+          "emptyText": "Bookings that you or a clinic cancel will be listed here."
+        },
+        "incomplete": {
+          "label": "Incomplete Bookings",
+          "badge": "Incomplete",
+          "emptyTitle": "No unfinished bookings.",
+          "emptyText": "If you leave a booking before it is submitted, you can pick it up again here."
+        }
+      },
+      "destinations": {
+        "title": "Explore Popular Destinations",
+        "previous": "Previous destinations",
+        "next": "Next destinations",
+        "findClinics": "Find clinics"
+      },
+      "receipt": {
+        "title": "MedBook Dialysis Receipt",
+        "ref": "Ref: {{id}}",
+        "clinic": "Clinic:",
+        "treatmentType": "Treatment Type:",
+        "treatmentDates": "Treatment Dates:",
+        "shift": "Shift:",
+        "location": "Location:",
+        "total": "Total Paid / Scheduled:",
+        "thanks": "Thank you for booking with MedBook. Keep this receipt for your records."
+      }
+    }
+  }
+}

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
   POPULAR_DESTINATIONS,
+  countryName,
   destinationSearchPath,
 } from "../../../../lib/destinations";
 
@@ -11,6 +13,8 @@ const arrowButton =
 
 /** Horizontally scrolling destination cards with previous/next arrows. */
 const PopularDestinations = () => {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage || "en";
   const trackRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
@@ -18,8 +22,10 @@ const PopularDestinations = () => {
   const updateArrows = useCallback(() => {
     const track = trackRef.current;
     if (!track) return;
-    setCanPrev(track.scrollLeft > 4);
-    setCanNext(track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
+    // scrollLeft is negative in right-to-left layouts.
+    const scrolled = Math.abs(track.scrollLeft);
+    setCanPrev(scrolled > 4);
+    setCanNext(scrolled + track.clientWidth < track.scrollWidth - 4);
   }, []);
 
   useEffect(() => {
@@ -30,21 +36,23 @@ const PopularDestinations = () => {
 
   const scrollByPage = (direction: 1 | -1) => {
     const track = trackRef.current;
-    track?.scrollBy({ left: direction * track.clientWidth, behavior: "smooth" });
+    if (!track) return;
+    const rtl = getComputedStyle(track).direction === "rtl";
+    track.scrollBy({ left: (rtl ? -direction : direction) * track.clientWidth, behavior: "smooth" });
   };
 
   return (
     <section aria-labelledby="popular-destinations">
       <div className="flex items-center justify-between gap-4 mb-5">
         <h3 id="popular-destinations" className="text-lg sm:text-xl font-semibold text-gray-900">
-          Explore Popular Destinations
+          {t("account.bookings.destinations.title")}
         </h3>
         <div className="flex gap-2">
-          <button type="button" aria-label="Previous destinations" className={arrowButton} disabled={!canPrev} onClick={() => scrollByPage(-1)}>
-            <ArrowLeft className="w-4 h-4" />
+          <button type="button" aria-label={t("account.bookings.destinations.previous")} className={arrowButton} disabled={!canPrev} onClick={() => scrollByPage(-1)}>
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
           </button>
-          <button type="button" aria-label="Next destinations" className={arrowButton} disabled={!canNext} onClick={() => scrollByPage(1)}>
-            <ArrowRight className="w-4 h-4" />
+          <button type="button" aria-label={t("account.bookings.destinations.next")} className={arrowButton} disabled={!canNext} onClick={() => scrollByPage(1)}>
+            <ArrowRight className="w-4 h-4 rtl:rotate-180" />
           </button>
         </div>
       </div>
@@ -63,18 +71,19 @@ const PopularDestinations = () => {
             <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-gray-100">
               <img
                 src={destination.image}
-                alt={`${destination.city}, ${destination.country}`}
+                alt={`${destination.city}, ${countryName(destination, locale)}`}
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-gray-700 backdrop-blur">
+              <span className="absolute start-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-gray-700 backdrop-blur">
                 {destination.city}
               </span>
             </div>
             <div className="mt-3 flex items-center justify-between">
-              <p className="text-base font-semibold text-gray-900">{destination.country}</p>
+              <p className="text-base font-semibold text-gray-900">{countryName(destination, locale)}</p>
               <span className="inline-flex items-center gap-1 text-xs font-medium text-sky-600 opacity-80 group-hover:opacity-100">
-                Find clinics <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                {t("account.bookings.destinations.findClinics")}{" "}
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
               </span>
             </div>
           </Link>

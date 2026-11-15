@@ -13,8 +13,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import ReviewModal from "../ReviewModal";
+import { isRtl } from "../../../../i18n";
 import { tabById, type Booking } from "./bookingModel";
 import { printReceipt } from "./printReceipt";
+import { useBookingText } from "./useBookingText";
 
 const InfoItem = ({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) => (
   <div className="min-w-0">
@@ -37,45 +39,53 @@ const BookingCard = ({
   onReviewSubmit: (clinicId: number, rating: number) => void;
 }) => {
   const [reviewOpen, setReviewOpen] = useState(false);
-  const tab = tabById(booking.tab);
+  const { t, details } = useBookingText();
+  const text = details(booking);
   const clinicPath = `/clinic-details/id/${booking.clinicId}`;
+
+  const handleReceipt = () => {
+    const lang = document.documentElement.lang || "en";
+    printReceipt(booking, text, t, lang, isRtl(lang) ? "rtl" : "ltr");
+  };
 
   return (
     <article className="bg-white rounded-2xl border border-gray-200 px-5 py-5 sm:px-6 hover:shadow-sm transition-shadow">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-semibold text-gray-900 truncate">{booking.clinicName}</h3>
-            <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ring-1 ${tab.badgeClass}`}>
-              {tab.badge}
+            <h3 className="text-base font-semibold text-gray-900 truncate">{text.clinicName}</h3>
+            <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ring-1 ${tabById(booking.tab).badgeClass}`}>
+              {text.badge}
             </span>
           </div>
-          <p className="text-xs text-gray-400 mt-1 break-all">Booking ID: {booking.bookingId}</p>
+          <p className="text-xs text-gray-400 mt-1 break-all">
+            {t("account.bookings.bookingId", { id: booking.bookingId })}
+          </p>
         </div>
-        <span className="text-base font-semibold text-gray-900">${booking.amount.toFixed(2)}</span>
+        <span className="text-base font-semibold text-gray-900">{text.amount}</span>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5">
-        <InfoItem icon={Package} label="Treatment Type" value={booking.treatmentType} />
-        <InfoItem icon={Calendar} label="Treatment Dates" value={booking.treatmentDates} />
-        <InfoItem icon={Clock} label="Selected Shift" value={booking.selectedShift} />
-        <InfoItem icon={MapPin} label="Location" value={booking.location} />
+        <InfoItem icon={Package} label={t("account.bookings.treatmentType")} value={text.treatmentType} />
+        <InfoItem icon={Calendar} label={t("account.bookings.treatmentDates")} value={text.treatmentDates} />
+        <InfoItem icon={Clock} label={t("account.bookings.selectedShift")} value={text.selectedShift} />
+        <InfoItem icon={MapPin} label={t("account.bookings.location")} value={text.location} />
       </div>
 
       <div className="border-t border-gray-100 mt-5 pt-4 flex flex-wrap items-center gap-3">
         {booking.tab === "requests" && (
           <p className="inline-flex items-center gap-1.5 text-xs text-amber-700">
-            <Hourglass className="w-3.5 h-3.5" /> Waiting for the clinic to confirm your request.
+            <Hourglass className="w-3.5 h-3.5" /> {t("account.bookings.awaitingClinic")}
           </p>
         )}
 
         {(booking.tab === "accepted" || booking.tab === "completed") && (
           <button
             type="button"
-            onClick={() => printReceipt(booking)}
+            onClick={handleReceipt}
             className={`${secondaryButton} bg-gray-50 text-gray-700 border border-gray-200 hover:bg-gray-100`}
           >
-            <Download className="w-3.5 h-3.5" /> Download Receipt
+            <Download className="w-3.5 h-3.5" /> {t("account.bookings.downloadReceipt")}
           </button>
         )}
 
@@ -85,19 +95,19 @@ const BookingCard = ({
             onClick={() => setReviewOpen(true)}
             className={`${secondaryButton} bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100`}
           >
-            <Star className="w-3.5 h-3.5" /> Leave Review
+            <Star className="w-3.5 h-3.5" /> {t("account.bookings.leaveReview")}
           </button>
         )}
 
         {booking.tab === "cancelled" && (
           <Link to={clinicPath} className={`${secondaryButton} bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100`}>
-            <RotateCcw className="w-3.5 h-3.5" /> Book Again
+            <RotateCcw className="w-3.5 h-3.5" /> {t("account.bookings.bookAgain")}
           </Link>
         )}
 
         {booking.tab === "incomplete" && (
           <Link to={clinicPath} className={`${secondaryButton} bg-sky-500 text-white hover:bg-sky-600`}>
-            Continue Booking <ArrowRight className="w-3.5 h-3.5" />
+            {t("account.bookings.continueBooking")} <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
           </Link>
         )}
       </div>

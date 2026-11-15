@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import {
   ApiError,
   getApiErrorCode,
@@ -28,14 +29,15 @@ type LocationState = {
   message?: string;
 };
 
-const getErrorMessage = (error: unknown) => {
+const getErrorMessage = (error: unknown, fallback: string) => {
   if (error instanceof ApiError) return error.message;
   if (error instanceof ApiClientError) return error.message;
   if (error instanceof Error) return error.message;
-  return "Login failed. Please try again.";
+  return fallback;
 };
 
 const SignIn: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const completeAuth = useCompleteAuth();
@@ -61,7 +63,7 @@ const SignIn: React.FC = () => {
         setPendingVerificationEmail(email);
         navigate(`/verification?email=${encodeURIComponent(email)}&purpose=signup`, {
           state: {
-            message: "Your email isn't verified yet. We sent you a new code.",
+            message: t("auth.signIn.notVerified"),
             otpExpiresIn: getApiErrorField<number>(error, "otp_expires_in"),
           },
         });
@@ -74,13 +76,13 @@ const SignIn: React.FC = () => {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!formData.email) {
-      newErrors.email = "Email address is required";
+      newErrors.email = t("validation.emailRequired");
     } else if (!emailRegex.test(formData.email)) {
-      newErrors.email = "Please enter a valid email address";
+      newErrors.email = t("validation.emailInvalid");
     }
 
     if (!formData.password) {
-      newErrors.password = "Password is required";
+      newErrors.password = t("validation.passwordRequired");
     }
 
     setErrors(newErrors);
@@ -115,10 +117,10 @@ const SignIn: React.FC = () => {
       <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-6 sm:p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-gray-900">
-            Welcome Back!
+            {t("auth.signIn.title")}
           </h1>
           <p className="text-gray-600 mt-2 text-sm">
-            Sign in to continue with MedBook.
+            {t("auth.signIn.subtitle")}
           </p>
         </div>
 
@@ -131,14 +133,14 @@ const SignIn: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email Address
+              {t("common.emailAddress")}
             </label>
             <input
               type="email"
               name="email"
               value={formData.email}
               onChange={handleChange}
-              placeholder="Enter your email address"
+              placeholder={t("auth.signIn.emailPlaceholder")}
               className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
                 errors.email ? "border-red-500" : "border-gray-300"
               }`}
@@ -150,7 +152,7 @@ const SignIn: React.FC = () => {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
+              {t("common.password")}
             </label>
             <div className="relative">
               <input
@@ -158,7 +160,7 @@ const SignIn: React.FC = () => {
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
-                placeholder="Enter your password"
+                placeholder={t("auth.signIn.passwordPlaceholder")}
                 className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all pr-12 ${
                   errors.password ? "border-red-500" : "border-gray-300"
                 }`}
@@ -167,7 +169,7 @@ const SignIn: React.FC = () => {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
@@ -185,19 +187,19 @@ const SignIn: React.FC = () => {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 className="w-4 h-4 accent-blue-600 border-gray-300 rounded"
               />
-              Remember me
+              {t("auth.signIn.rememberMe")}
             </label>
             <Link
               to="/forgot-password"
               className="text-sm text-gray-500 hover:text-gray-700 transition-colors"
             >
-              Forgot Password
+              {t("auth.signIn.forgotPassword")}
             </Link>
           </div>
 
           {signinMutation.isError && (
             <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">
-              {getErrorMessage(signinMutation.error)}
+              {getErrorMessage(signinMutation.error, t("auth.signIn.failed"))}
             </p>
           )}
 
@@ -209,7 +211,7 @@ const SignIn: React.FC = () => {
             {isLoading ? (
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
-              "Sign In"
+              t("auth.signIn.submit")
             )}
           </button>
         </form>
@@ -219,7 +221,7 @@ const SignIn: React.FC = () => {
             <div className="w-full border-t border-gray-200"></div>
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="bg-white px-4 text-gray-500">or</span>
+            <span className="bg-white px-4 text-gray-500">{t("common.or")}</span>
           </div>
         </div>
 
@@ -227,21 +229,21 @@ const SignIn: React.FC = () => {
 
         <div className="text-center text-xs text-gray-600 mt-6 space-y-2">
           <p>
-            Don't have an account?{" "}
+            {t("auth.signIn.noAccount")}{" "}
             <Link
               to="/signup?account_type=PATIENT"
               className="text-sky-600 font-semibold hover:underline"
             >
-              Sign Up as Patient
+              {t("auth.signIn.signUpAsPatient")}
             </Link>
           </p>
           <p className="text-gray-400">
-            Are you a healthcare provider?{" "}
+            {t("auth.signIn.areYouProvider")}{" "}
             <Link
               to="/list-your-clinic"
               className="text-emerald-600 font-semibold hover:underline"
             >
-              List Your Clinic
+              {t("auth.signIn.listYourClinic")}
             </Link>
           </p>
         </div>

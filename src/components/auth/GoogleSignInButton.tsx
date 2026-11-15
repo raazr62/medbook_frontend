@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { googleAuth, type AccountType } from "../../lib/authApi";
 import { useCompleteAuth } from "../../lib/authFlow";
 import {
@@ -20,6 +21,7 @@ type Props = {
  * token, which the backend verifies before signing the user in.
  */
 const GoogleSignInButton: React.FC<Props> = ({ accountType = "PATIENT", text = "continue_with" }) => {
+  const { t, i18n } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const completeAuth = useCompleteAuth();
@@ -63,6 +65,7 @@ const GoogleSignInButton: React.FC<Props> = ({ accountType = "PATIENT", text = "
           shape: "pill",
           text,
           logo_alignment: "center",
+          locale: i18n.resolvedLanguage,
           // Google allows 200–400px; match the form width.
           width: Math.max(200, Math.min(400, Math.floor(el.getBoundingClientRect().width))),
         });
@@ -71,7 +74,7 @@ const GoogleSignInButton: React.FC<Props> = ({ accountType = "PATIENT", text = "
     return () => {
       cancelled = true;
     };
-  }, [text]);
+  }, [text, i18n.resolvedLanguage]);
 
   if (!GOOGLE_CLIENT_ID) return null;
 
@@ -83,11 +86,11 @@ const GoogleSignInButton: React.FC<Props> = ({ accountType = "PATIENT", text = "
         aria-busy={googleMutation.isPending}
       />
       {googleMutation.isPending && (
-        <p className="mt-2 text-center text-xs text-gray-500">Signing you in with Google…</p>
+        <p className="mt-2 text-center text-xs text-gray-500">{t("auth.google.signingIn")}</p>
       )}
       {(loadError || googleMutation.isError) && (
         <p className="mt-2 rounded-xl bg-red-50 px-4 py-2 text-center text-sm text-red-600">
-          {loadError || (googleMutation.error as Error)?.message || "Google sign-in failed. Please try again."}
+          {loadError || (googleMutation.error as Error)?.message || t("auth.google.failed")}
         </p>
       )}
     </div>

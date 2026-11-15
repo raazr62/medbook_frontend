@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { User, Building2 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
+import { Trans, useTranslation } from "react-i18next";
 import {
   ApiError,
   getApiErrorField,
@@ -50,14 +51,18 @@ const SERVER_FIELD_MAP: Record<string, keyof Errors> = {
   privacy_and_terms_accepted: "acceptedLegal",
 };
 
-const getErrorMessage = (error: unknown) => {
+const getErrorMessage = (error: unknown, fallback: string) => {
   if (error instanceof ApiError) return error.message;
   if (error instanceof ApiClientError) return error.message;
   if (error instanceof Error) return error.message;
-  return "Signup failed. Please try again.";
+  return fallback;
 };
 
+const MIN_NAME_LENGTH = 3;
+const MIN_PASSWORD_LENGTH = 8;
+
 const SignUp: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const setPendingVerificationEmail = useAuthStore(
@@ -89,7 +94,7 @@ const SignUp: React.FC = () => {
     },
     onError: (error) => {
       const field = SERVER_FIELD_MAP[getApiErrorField<string>(error, "field") || ""];
-      if (field) setErrors((prev) => ({ ...prev, [field]: getErrorMessage(error) }));
+      if (field) setErrors((prev) => ({ ...prev, [field]: getErrorMessage(error, t("auth.signUp.failed")) }));
     },
   });
 
@@ -102,32 +107,32 @@ const SignUp: React.FC = () => {
     const newErrors: Errors = {};
 
     if (!formData.fullName.trim()) {
-      newErrors.fullName = "Full name is required";
-    } else if (formData.fullName.trim().length < 3) {
-      newErrors.fullName = "Full name must be at least 3 characters";
+      newErrors.fullName = t("validation.fullNameRequired");
+    } else if (formData.fullName.trim().length < MIN_NAME_LENGTH) {
+      newErrors.fullName = t("validation.fullNameMin", { count: MIN_NAME_LENGTH });
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!formData.email) {
-      newErrors.email = "Email address is required";
+      newErrors.email = t("validation.emailRequired");
     } else if (!emailRegex.test(formData.email)) {
-      newErrors.email = "Please enter a valid email address";
+      newErrors.email = t("validation.emailInvalid");
     }
 
     if (!formData.password) {
-      newErrors.password = "Password is required";
-    } else if (formData.password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters";
+      newErrors.password = t("validation.passwordRequired");
+    } else if (formData.password.length < MIN_PASSWORD_LENGTH) {
+      newErrors.password = t("validation.passwordMin", { count: MIN_PASSWORD_LENGTH });
     }
 
     if (!formData.confirmPassword) {
-      newErrors.confirmPassword = "Please confirm your password";
+      newErrors.confirmPassword = t("validation.confirmPasswordRequired");
     } else if (formData.confirmPassword !== formData.password) {
-      newErrors.confirmPassword = "Passwords do not match";
+      newErrors.confirmPassword = t("validation.passwordsDontMatch");
     }
 
     if (!formData.acceptedLegal) {
-      newErrors.acceptedLegal = "Please accept the terms and privacy policy to continue";
+      newErrors.acceptedLegal = t("validation.acceptLegal");
     }
 
     setErrors(newErrors);
@@ -172,11 +177,11 @@ const SignUp: React.FC = () => {
     <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 pt-20 pb-6">
       <div className="bg-white rounded-3xl shadow-xl w-full max-w-lg p-5 sm:p-7">
         <div className="text-center mb-4">
-          <h1 className="text-2xl font-semibold text-gray-900">Create your account</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">{t("auth.signUp.title")}</h1>
           <p className="text-gray-600 mt-1 text-sm">
-            Already have an account?{" "}
+            {t("auth.signUp.haveAccount")}{" "}
             <Link to="/signin" className="text-blue-600 font-medium hover:underline">
-              Sign in
+              {t("auth.signUp.signIn")}
             </Link>
           </p>
         </div>
@@ -192,29 +197,29 @@ const SignUp: React.FC = () => {
             }`}
           >
             <User size={16} />
-            Patient
+            {t("auth.signUp.patient")}
           </button>
           <Link
             to="/list-your-clinic"
             className="flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/50 transition-all"
           >
             <Building2 size={16} className="text-emerald-600" />
-            Clinic Owner
+            {t("auth.signUp.clinicOwner")}
           </Link>
         </div>
 
         {accountType === "CLINIC_OWNER" && (
           <p className="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-800">
-            Clinic owners register through our clinic onboarding portal.{" "}
+            {t("auth.signUp.clinicOwnerNotice")}{" "}
             <Link to="/list-your-clinic" className="font-bold hover:underline">
-              List your clinic →
+              {t("auth.signUp.listYourClinic")}
             </Link>
           </p>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-3" noValidate>
           <div className="grid gap-3 sm:grid-cols-2">
-            <FormField label="Full Name" error={errors.fullName}>
+            <FormField label={t("common.fullName")} error={errors.fullName}>
               {(id) => (
                 <input
                   id={id}
@@ -223,12 +228,12 @@ const SignUp: React.FC = () => {
                   autoComplete="name"
                   value={formData.fullName}
                   onChange={handleChange}
-                  placeholder="Your full name"
+                  placeholder={t("auth.signUp.fullNamePlaceholder")}
                   className={inputClassName(!!errors.fullName)}
                 />
               )}
             </FormField>
-            <FormField label="Email Address" error={errors.email}>
+            <FormField label={t("common.emailAddress")} error={errors.email}>
               {(id) => (
                 <input
                   id={id}
@@ -237,7 +242,7 @@ const SignUp: React.FC = () => {
                   autoComplete="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="you@example.com"
+                  placeholder={t("auth.signUp.emailPlaceholder")}
                   className={inputClassName(!!errors.email)}
                 />
               )}
@@ -245,7 +250,7 @@ const SignUp: React.FC = () => {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <FormField label="Password" error={errors.password}>
+            <FormField label={t("common.password")} error={errors.password}>
               {(id) => (
                 <PasswordInput
                   id={id}
@@ -253,12 +258,12 @@ const SignUp: React.FC = () => {
                   autoComplete="new-password"
                   value={formData.password}
                   onChange={handleChange}
-                  placeholder="At least 8 characters"
+                  placeholder={t("auth.signUp.passwordPlaceholder")}
                   hasError={!!errors.password}
                 />
               )}
             </FormField>
-            <FormField label="Confirm Password" error={errors.confirmPassword}>
+            <FormField label={t("auth.signUp.confirmPassword")} error={errors.confirmPassword}>
               {(id) => (
                 <PasswordInput
                   id={id}
@@ -266,7 +271,7 @@ const SignUp: React.FC = () => {
                   autoComplete="new-password"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  placeholder="Repeat password"
+                  placeholder={t("auth.signUp.confirmPasswordPlaceholder")}
                   hasError={!!errors.confirmPassword}
                 />
               )}
@@ -285,7 +290,7 @@ const SignUp: React.FC = () => {
 
           {signupMutation.isError && !serverFieldError && (
             <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">
-              {getErrorMessage(signupMutation.error)}
+              {getErrorMessage(signupMutation.error, t("auth.signUp.failed"))}
             </p>
           )}
 
@@ -297,7 +302,7 @@ const SignUp: React.FC = () => {
             {isLoading ? (
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
-              "Create Account"
+              t("auth.signUp.submit")
             )}
           </button>
         </form>
@@ -310,12 +315,12 @@ const SignUp: React.FC = () => {
                 <div className="w-full border-t border-gray-200" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-3 text-gray-500">or</span>
+                <span className="bg-white px-3 text-gray-500">{t("common.or")}</span>
               </div>
             </div>
             <GoogleSignInButton accountType="PATIENT" text="signup_with" />
             <p className="mt-2 text-center text-[11px] leading-snug text-gray-500">
-              By continuing with Google you agree to the <LegalLinks audience={legalAudience} />.
+              <Trans i18nKey="auth.signUp.googleConsent" components={{ legal: <LegalLinks audience={legalAudience} /> }} />
             </p>
           </>
         )}

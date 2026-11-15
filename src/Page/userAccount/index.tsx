@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuthStore } from "../../store/authStore";
 import MyProfile from "./_components/MyProfile";
 import BookingHistory from "./_components/BookingHistory";
@@ -8,6 +9,7 @@ import ClinicOwnerPortal from "./ClinicOwnerPortal";
 type Tab = "profile" | "booking" | "setting";
 
 const UserAccount = () => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<Tab>("profile");
   const user = useAuthStore((state) => state.user);
 
@@ -24,7 +26,7 @@ const UserAccount = () => {
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     {
       id: "profile",
-      label: "My profile",
+      label: t("account.tabs.profile"),
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -38,7 +40,7 @@ const UserAccount = () => {
     },
     {
       id: "booking",
-      label: "Booking History",
+      label: t("account.tabs.booking"),
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -52,7 +54,7 @@ const UserAccount = () => {
     },
     {
       id: "setting",
-      label: "Setting",
+      label: t("account.tabs.setting"),
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -86,7 +88,7 @@ const UserAccount = () => {
           marginBottom: "4px",
         }}
       >
-        User Account
+        {t("account.title")}
       </h1>
       <p
         style={{
@@ -95,7 +97,7 @@ const UserAccount = () => {
           marginBottom: "24px",
         }}
       >
-        Manage your patient profile, treatment bookings, and preferences.
+        {t("account.subtitle")}
       </p>
 
       {/* Tab Navigation */}
