@@ -268,6 +268,7 @@ export type AppointmentListItem = {
     file_url: string;
   }[];
   status: string;
+  total_price?: string;
   created_at: string;
 };
 
