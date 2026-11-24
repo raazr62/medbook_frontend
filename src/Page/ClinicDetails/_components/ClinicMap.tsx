@@ -20,10 +20,12 @@ export default function ClinicMap({ latitude, longitude, name = "", address }: P
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="flex min-w-0 items-start gap-2 text-sm text-gray-600">
-          <MapPin size={16} className="mt-0.5 shrink-0 text-sky-500" />
-          <span className="min-w-0 break-words">{address}</span>
-        </p>
+        {address && (
+          <p className="flex min-w-0 items-start gap-2 text-sm text-gray-600">
+            <MapPin size={16} className="mt-0.5 shrink-0 text-sky-500" />
+            <span className="min-w-0 break-words">{address}</span>
+          </p>
+        )}
         {position && (
           <a
             href={directionsUrl(position)}

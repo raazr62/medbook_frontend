@@ -12,14 +12,6 @@ import type {
 } from "../../../lib/clinicApi";
 // ── Types ──────────────────────────────────────────────
 
-const defaultAddress =
-  "Block 21A, Orchard Boulevard, #12-144 Orchard Gateway Tower 2, New Somerset MRT Exit 9, Singapore 238895";
-
-const defaultDescription =
-  "Our clinic proudly welcomes international patients seeking trusted and high-quality medical services in Singapore. From expert consultations to advanced treatments, we offer complete support, including appointment management and personalized care plans. With our multilingual team and globally recognized specialists, we ensure a smooth and comfortable healthcare experience for patients from around the world.";
-
-const defaultAcceptedPatients = ["HIV Patients", "HBV Patients", "HCV Patients"];
-const defaultFacilities = ["Refreshments", "Free Transfer", "Free Parking"];
 const defaultPaymentMethods = ["Cash", "Bank Transfers", "Credit Cards"];
 
 const getAcceptedPatientName = (patient: ClinicAcceptedPatient) =>
@@ -382,22 +374,21 @@ function TreatmentDaysCalendar({
 
 
 
+/** The matching icon, or a neutral check mark. */
+function FacilityIcon({ label }: { label: string }) {
+  if (/refreshment|meal/i.test(label)) return <RefreshmentIcon />;
+  if (/transfer/i.test(label)) return <TransferIcon />;
+  if (/parking/i.test(label)) return <ParkingIcon />;
+  return <CheckCircleIcon />;
+}
+
 // ── Main Page ───────────────────────────────────────────
 export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem }) {
-  const address =
-    clinic?.address ||
-    [clinic?.city, clinic?.country].filter(Boolean).join(", ") ||
-    defaultAddress;
-
-  const rawAccepted =
-    clinic?.accepted_patients?.map(getAcceptedPatientName).filter(Boolean) ?? [];
-  const acceptedPatients =
-    rawAccepted.length > 0 ? rawAccepted : defaultAcceptedPatients;
-
-  const rawFacilities =
-    clinic?.facilities?.map(getFacilityName).filter(Boolean) ?? [];
-  const facilities =
-    rawFacilities.length > 0 ? rawFacilities : defaultFacilities;
+  // Only what the clinic entered: an empty section is hidden, never filled with examples.
+  const address = clinic?.address || [clinic?.city, clinic?.country].filter(Boolean).join(", ");
+  const description = clinic?.description?.trim();
+  const acceptedPatients = clinic?.accepted_patients?.map(getAcceptedPatientName).filter(Boolean) ?? [];
+  const facilities = clinic?.facilities?.map(getFacilityName).filter(Boolean) ?? [];
 
   const rawPaymentMethods =
     clinic?.payment_methods?.map(getPaymentMethodName).filter(Boolean) ?? [];
@@ -415,56 +406,62 @@ export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem })
             {/* Header */}
             <div>
               <div className="flex items-start justify-between mb-1">
-                <h1 className="text-2xl font-bold text-gray-900">{clinic?.name ?? "City Medical Center"}</h1>
+                <h1 className="text-2xl font-bold text-gray-900">{clinic?.name}</h1>
                 <button className="flex items-center gap-1.5 border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 transition-colors shrink-0 ml-4">
                   <ShareIcon />
                   Share
                 </button>
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-gray-400">
-                <LocationPinIcon />
-                <span>{address}</span>
-              </div>
+              {address && (
+                <div className="flex items-center gap-1.5 text-xs text-gray-400">
+                  <LocationPinIcon />
+                  <span>{address}</span>
+                </div>
+              )}
             </div>
 
             <hr className="border-gray-100" />
 
             {/* Expert Care */}
-            <div>
-              <h2 className="text-base font-semibold text-gray-800 mb-3">Expert Care for Diverse Conditions*</h2>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs text-gray-500 font-medium">Accepting:</span>
-                {acceptedPatients.map((tag, index) => (
-                  <div key={`${tag}-${index}`} className="flex items-center gap-1 bg-gray-50 border border-gray-100 rounded-full px-2.5 py-1">
-                    <CheckCircleIcon />
-                    <span className="text-xs text-gray-600">{tag}</span>
-                  </div>
-                ))}
+            {acceptedPatients.length > 0 && (
+              <div>
+                <h2 className="text-base font-semibold text-gray-800 mb-3">Expert Care for Diverse Conditions*</h2>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs text-gray-500 font-medium">Accepting:</span>
+                  {acceptedPatients.map((tag, index) => (
+                    <div key={`${tag}-${index}`} className="flex items-center gap-1 bg-gray-50 border border-gray-100 rounded-full px-2.5 py-1">
+                      <CheckCircleIcon />
+                      <span className="text-xs text-gray-600">{tag}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* About */}
-            <div>
-              <h2 className="text-base font-semibold text-gray-800 mb-2">About the Clinic</h2>
-              <p className="text-sm text-gray-500 leading-relaxed">
-                {clinic?.description || defaultDescription}
-              </p>
-            </div>
+            {description && (
+              <div>
+                <h2 className="text-base font-semibold text-gray-800 mb-2">About the Clinic</h2>
+                <p className="text-sm text-gray-500 leading-relaxed">{description}</p>
+              </div>
+            )}
 
             {/* What this clinic offers */}
-            <div>
-              <h2 className="text-base font-semibold text-gray-800 mb-3">What this clinic offers</h2>
-              <div className="flex items-center gap-6">
-                {facilities.map((label, index) => (
-                  <div key={`${label}-${index}`} className="flex items-center gap-1.5">
-                    {label === "Refreshments" ? <RefreshmentIcon /> : label === "Free Transfer" ? <TransferIcon /> : <ParkingIcon />}
-                    <span className="text-sm text-gray-500">{label}</span>
-                  </div>
-                ))}
+            {facilities.length > 0 && (
+              <div>
+                <h2 className="text-base font-semibold text-gray-800 mb-3">What this clinic offers</h2>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                  {facilities.map((label, index) => (
+                    <div key={`${label}-${index}`} className="flex items-center gap-1.5">
+                      <FacilityIcon label={label} />
+                      <span className="text-sm text-gray-500">{label}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
-            <hr className="border-gray-100" />
+            {(acceptedPatients.length > 0 || description || facilities.length > 0) && <hr className="border-gray-100" />}
 
             {/* Available Treatment Days */}
             <div>
