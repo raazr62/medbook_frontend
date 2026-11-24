@@ -1,21 +1,13 @@
 import { useState } from "react";
-import { Plus, Save, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ChoicePills from "../../../../components/form/ChoicePills";
-import CountrySelect from "../../../../components/form/CountrySelect";
 import FormField from "../../../../components/form/FormField";
 import { inputClassName } from "../../../../components/form/inputClassName";
-import { getApiErrorField } from "../../../../lib/authApi";
-import {
-  INFECTIONS,
-  updateClinic,
-  useClinicAction,
-  type ClinicDetailsInput,
-  type MyClinic,
-} from "../../../../lib/clinicPortalApi";
-import { errorMessage } from "../../../../lib/errorMessage";
-import { useLiveEditGuard } from "./liveEdit";
-import { Alert, Button, Card } from "./ui";
+import { INFECTIONS, type MyClinic } from "../../../../lib/clinicPortalApi";
+import ClinicFormFooter from "./ClinicFormFooter";
+import { Button, Card } from "./ui";
+import { useClinicForm, type TextKey } from "./useClinicForm";
 
 const LISTS = {
   facilities: ["multilingual", "wifi", "privateRooms", "tv", "nephrologist", "wheelchair", "meals", "parking", "transfer"],
@@ -32,67 +24,21 @@ const toForm = (clinic: MyClinic) => ({
   total_beds: clinic.total_beds ? String(clinic.total_beds) : "",
   title: clinic.profile.title ?? "",
   description: clinic.profile.description ?? "",
-  country: clinic.profile.country ?? "",
-  city: clinic.profile.city ?? "",
-  address: clinic.profile.address ?? "",
-  latitude: clinic.profile.latitude ?? "",
-  longitude: clinic.profile.longitude ?? "",
-  distance_from_city_center: clinic.profile.distance_from_city_center ?? "",
   accepted_infectious: clinic.accepted_infectious,
   facilities: clinic.profile.facilities,
   insurances: clinic.profile.insurances,
   payment_methods: clinic.profile.payment_methods,
 });
 type Form = ReturnType<typeof toForm>;
-type TextField = { [K in keyof Form]: Form[K] extends string ? K : never }[keyof Form];
 
-const REQUIRED: TextField[] = ["clinic_name", "contact_person", "phone_number", "total_beds", "country", "city", "address"];
+const REQUIRED: TextKey<Form>[] = ["clinic_name", "contact_person", "phone_number", "total_beds"];
 
 export default function ClinicProfileForm({ clinic }: { clinic: MyClinic }) {
   const { t } = useTranslation();
-  const guard = useLiveEditGuard();
-  const [form, setForm] = useState<Form>(() => toForm(clinic));
-  const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
+  const { form, errors, set, submit, changed, save, saved, discard } = useClinicForm<Form>(clinic, { toForm, required: REQUIRED });
   const [extra, setExtra] = useState<Record<ListName, string>>({ facilities: "", insurances: "", payment_methods: "" });
-  const [saved, setSaved] = useState(false);
-  const save = useClinicAction(updateClinic);
 
-  const original = toForm(clinic);
-  const changed = (Object.keys(form) as (keyof Form)[]).filter(
-    (key) => JSON.stringify(form[key]) !== JSON.stringify(original[key])
-  );
-
-  const set = <K extends keyof Form>(field: K, value: Form[K]) => {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined }));
-    setSaved(false);
-  };
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const found: typeof errors = {};
-    REQUIRED.forEach((field) => {
-      if (!form[field].trim()) found[field] = t("validation.required");
-    });
-    setErrors(found);
-    if (Object.keys(found).length || !changed.length) return;
-
-    // Only what changed is sent; empty coordinates are cleared.
-    const input = Object.fromEntries(
-      changed.map((key) => [key, (key === "latitude" || key === "longitude") && !form[key] ? null : form[key]])
-    ) as ClinicDetailsInput;
-    guard(() =>
-      save.mutate(input, {
-        onSuccess: () => setSaved(true),
-        onError: (error) => {
-          const field = getApiErrorField<string>(error, "field") as keyof Form | undefined;
-          if (field && field in form) setErrors({ [field]: errorMessage(error, "") });
-        },
-      })
-    );
-  };
-
-  const text = (field: TextField, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+  const text = (field: TextKey<Form>, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <FormField label={label} error={errors[field]}>
       {(id) => (
         <input id={id} value={form[field]} onChange={(e) => set(field, e.target.value)}
@@ -171,23 +117,6 @@ export default function ClinicProfileForm({ clinic }: { clinic: MyClinic }) {
         </div>
       </Card>
 
-      <Card title={t("clinic.profile.location")}>
-        <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label={t("clinic.form.country")} error={errors.country}>
-              {(id) => <CountrySelect id={id} value={form.country} onChange={(value) => set("country", value)} hasError={!!errors.country} />}
-            </FormField>
-            {text("city", t("clinic.form.city"))}
-          </div>
-          {text("address", t("clinic.form.address"))}
-          <div className="grid gap-4 sm:grid-cols-3">
-            {text("distance_from_city_center", t("clinic.form.distance"))}
-            {text("latitude", t("clinic.form.latitude"), { inputMode: "decimal", dir: "ltr" })}
-            {text("longitude", t("clinic.form.longitude"), { inputMode: "decimal", dir: "ltr" })}
-          </div>
-        </div>
-      </Card>
-
       <Card title={t("clinic.profile.offers")}>
         <div className="space-y-6">
           <ChoicePills
@@ -202,19 +131,7 @@ export default function ClinicProfileForm({ clinic }: { clinic: MyClinic }) {
         </div>
       </Card>
 
-      {save.isError && <Alert tone="error">{errorMessage(save.error, t("clinic.saveFailed"))}</Alert>}
-      {saved && !changed.length && <Alert tone="success">{t("clinic.saved")}</Alert>}
-
-      {changed.length > 0 && (
-        <div className="sticky bottom-3 z-10 flex flex-wrap justify-end gap-2 rounded-2xl border border-gray-100 bg-white/95 p-3 shadow-lg backdrop-blur">
-          <Button tone="soft" onClick={() => setForm(original)}>
-            <X size={15} /> {t("clinic.discard")}
-          </Button>
-          <Button type="submit" disabled={save.isPending}>
-            <Save size={15} /> {save.isPending ? t("clinic.saving") : t("clinic.save")}
-          </Button>
-        </div>
-      )}
+      <ClinicFormFooter save={save} saved={saved} discard={discard} isChanged={changed.length > 0} />
     </form>
   );
 }

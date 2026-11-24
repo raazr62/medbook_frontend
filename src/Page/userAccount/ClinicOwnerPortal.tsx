@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, CalendarCheck, Clock, FileText, Images, LayoutDashboard, Settings, Stethoscope } from "lucide-react";
+import { Building2, CalendarCheck, Clock, FileText, Images, LayoutDashboard, MapPin, Settings, Stethoscope } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getAppointments, updateAppointmentStatus, type AppointmentStatus } from "../../lib/clinicApi";
 import { useMyClinic, type MyClinic } from "../../lib/clinicPortalApi";
@@ -10,6 +10,7 @@ import { useAuthStore } from "../../store/authStore";
 import ClinicAppointments from "./_components/clinic/ClinicAppointments";
 import ClinicAvailability from "./_components/clinic/ClinicAvailability";
 import ClinicDocuments from "./_components/clinic/ClinicDocuments";
+import ClinicLocation from "./_components/clinic/ClinicLocation";
 import ClinicOverview from "./_components/clinic/ClinicOverview";
 import ClinicPhotos from "./_components/clinic/ClinicPhotos";
 import ClinicProfileForm from "./_components/clinic/ClinicProfileForm";
@@ -23,6 +24,7 @@ const TABS = [
   { id: "overview", icon: LayoutDashboard },
   { id: "appointments", icon: CalendarCheck },
   { id: "profile", icon: Building2 },
+  { id: "location", icon: MapPin },
   { id: "photos", icon: Images },
   { id: "services", icon: Stethoscope },
   { id: "availability", icon: Clock },
@@ -121,6 +123,7 @@ function Portal({ clinic }: { clinic: MyClinic }) {
               />
             ))}
           {tab === "profile" && <ClinicProfileForm clinic={clinic} />}
+          {tab === "location" && <ClinicLocation clinic={clinic} />}
           {tab === "photos" && <ClinicPhotos clinic={clinic} />}
           {tab === "services" && <ClinicServices clinic={clinic} />}
           {tab === "availability" && <ClinicAvailability />}

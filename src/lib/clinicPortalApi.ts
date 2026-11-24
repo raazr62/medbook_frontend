@@ -173,6 +173,12 @@ export const registerClinic = (input: RegistrationInput, accessToken: string | n
 export const updateClinic = (input: ClinicDetailsInput, accessToken: string | null) =>
   apiPatchJson<ClinicEnvelope>("/clinics/me/", input, { accessToken });
 
+export type Place = { label: string; latitude: string; longitude: string };
+
+/** Places matching an address, for the map pin. */
+export const searchPlaces = (q: string, accessToken: string | null) =>
+  apiGet<ApiEnvelope<{ results: Place[] }>>("/clinics/me/location/search/", { accessToken, params: { q } });
+
 export const submitClinic = (message: string, accessToken: string | null) =>
   apiPostJson<ClinicEnvelope>("/clinics/me/submit/", { message }, { accessToken });
 

@@ -523,9 +523,9 @@ export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem })
             <div>
               <h2 className="text-base font-semibold text-gray-800 mb-3">Clinic Location</h2>
               <ClinicMap
-                lat={clinic?.latitude}
-                lng={clinic?.longitude}
-                clinicName={clinic?.name}
+                latitude={clinic?.latitude}
+                longitude={clinic?.longitude}
+                name={clinic?.name}
                 address={address}
               />
             </div>

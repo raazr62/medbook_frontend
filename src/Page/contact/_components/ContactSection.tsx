@@ -372,7 +372,7 @@ export default function ContactSection() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           >
-            <ContactMap lat={25.2048} lng={55.2708} zoom={13} />
+            <ContactMap />
           </motion.div>
 
           {/* RIGHT — Form */}

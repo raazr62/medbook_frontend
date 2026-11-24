@@ -23,7 +23,7 @@ const LOOK: Record<ClinicStatus, { icon: LucideIcon; box: string; chip: string }
 
 /** Where each missing item can be fixed. */
 const TAB_FOR: Record<RequirementCode, ClinicTab> = {
-  location: "profile",
+  location: "location",
   description: "profile",
   photo: "photos",
   service: "services",

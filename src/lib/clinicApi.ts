@@ -91,8 +91,8 @@ export type ClinicListItem = ClinicBase & {
 export type ClinicDetailsItem = ClinicBase & {
   description: string;
   address: string;
-  latitude: string;
-  longitude: string;
+  latitude: string | null;
+  longitude: string | null;
   per_treatment_price: string;
   accepted_patients: ClinicAcceptedPatient[];
   payment_methods: ClinicPaymentMethod[];

@@ -333,6 +333,7 @@
         "overview": "Dashboard",
         "appointments": "Bookings",
         "profile": "Clinic profile",
+        "location": "Location",
         "photos": "Photos",
         "services": "Services & prices",
         "availability": "Availability",
@@ -360,8 +361,8 @@
       "title": "Headline (optional)",
       "description": "Description",
       "distance": "Distance from city centre",
-      "latitude": "Latitude (optional)",
-      "longitude": "Longitude (optional)",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
       "facilities": "Facilities",
       "insurances": "Accepted insurance",
       "payment_methods": "Payment methods",
@@ -399,8 +400,30 @@
       "about": "About your clinic",
       "aboutText": "What patients read on your listing.",
       "contact": "Contact and capacity",
-      "location": "Location",
       "offers": "What you offer"
+    },
+    "location": {
+      "address": "Address",
+      "addressText": "Patients see this on your listing and use it to find clinics near them.",
+      "map": "Place on the map",
+      "mapText": "Put the pin on your entrance, so patients can get directions.",
+      "searchLabel": "Search for your address",
+      "searchPlaceholder": "Street, city, country",
+      "search": "Find on map",
+      "searching": "Searching…",
+      "searchShort": "Enter at least 3 characters.",
+      "searchFailed": "The search did not work. Place the pin on the map instead.",
+      "notFound": "No place found. Try fewer words (for example street and city), or place the pin on the map.",
+      "results": "Places found",
+      "locate": "Use my position",
+      "locating": "Locating…",
+      "locateDenied": "Your browser blocked the position. Allow it in the browser settings, or place the pin on the map.",
+      "locateFailed": "Your position could not be found. Place the pin on the map instead.",
+      "mapLabel": "Map: choose where your clinic is",
+      "hintEmpty": "Search for your address, or click the map to place the pin.",
+      "hintMove": "Drag the pin or click the map to move it.",
+      "remove": "Remove pin",
+      "badCoordinate": "Enter a valid latitude (-90 to 90) and longitude (-180 to 180), or leave both empty."
     },
     "photos": {
       "title": "Photos",
@@ -553,7 +576,10 @@
       "foundIn_one": "{{count}} clinic in {{location}}",
       "foundIn_other": "{{count}} clinics in {{location}}",
       "none": "No clinics found.",
-      "showAll": "Show all clinics"
+      "showAll": "Show all clinics",
+      "directions": "Get directions",
+      "mapLabel": "Map showing {{name}}",
+      "noMap": "The clinic has not added its place on the map yet."
     }
   }
 }
