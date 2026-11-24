@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { formatMoney } from "../../../../lib/money";
 import type { Booking, BookingTabId } from "./bookingModel";
 
 const KNOWN_TREATMENTS = ["HD", "HDF"] as const;
@@ -43,8 +44,7 @@ export const useBookingText = () => {
       ? values.map((s) => (isOneOf(KNOWN_SHIFTS, s) ? t(`account.bookings.shifts.${s}`) : s)).join(", ")
       : notAvailable;
 
-  const money = (amount: number) =>
-    new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(amount);
+  const money = (amount: number) => formatMoney(amount, locale);
 
   return {
     t,

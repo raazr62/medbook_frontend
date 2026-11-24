@@ -25,6 +25,7 @@ export type ClinicTreatment = {
   name?: string;
   title?: string;
   treatment_name?: string;
+  treatment_code?: string | null;
   price?: string;
   amount?: string;
 };

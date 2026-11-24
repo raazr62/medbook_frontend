@@ -591,5 +591,72 @@
       "mapLabel": "Map showing {{name}}",
       "noMap": "The clinic has not added its place on the map yet."
     }
+  },
+  "calendar": {
+    "open": "Available",
+    "closed": "Not available",
+    "previous": "Previous month",
+    "next": "Next month",
+    "failed": "Availability could not be loaded."
+  },
+  "booking": {
+    "title": "Book Your Appointment",
+    "subtitle": "Plan Your Visit With Confidence and Clarity",
+    "chooseClinicTitle": "Choose a clinic first",
+    "chooseClinicText": "Open a clinic and select Book Now to start a booking.",
+    "noTreatmentsTitle": "This clinic cannot be booked online yet",
+    "noTreatmentsText": "It has not added prices for its dialysis treatments.",
+    "dates": "Treatment days and shifts",
+    "datesText": "Select the days you want. Then choose a shift for each day below the calendar.",
+    "chooseShift": "Choose another shift",
+    "removeDate": "Remove {{date}}",
+    "treatment": "Treatment type",
+    "patient": "Patient details",
+    "patientText": "The person the treatment is for.",
+    "phone": "Phone number with country code",
+    "birthDate": "Date of birth",
+    "language": "Preferred language",
+    "languages": {
+      "English": "English",
+      "Arabic": "Arabic",
+      "French": "French",
+      "Spanish": "Spanish"
+    },
+    "infections": "Patient status (select all that apply)",
+    "status": {
+      "hiv": "HIV positive",
+      "hbv": "HBV positive",
+      "hcv": "HCV positive"
+    },
+    "insurance": "Health insurance card (select all that apply)",
+    "cards": {
+      "ehic": "EHIC holder",
+      "ghic": "GHIC holder"
+    },
+    "carePartner": "I'm bringing my care partner",
+    "homeClinic": "Home clinic",
+    "homeClinicText": "Where the patient is usually treated. Leave it empty if there is none.",
+    "homeClinicName": "Home clinic name (optional)",
+    "consultant": "Consultant name (optional)",
+    "report": "Medical report (optional)",
+    "reportText": "A recent summary from your nephrologist or dialysis clinic about your current treatment.",
+    "chooseReport": "Choose a report or drop it here",
+    "removeReport": "Remove report",
+    "priceDetails": "Price details",
+    "choosePrice": "Choose a treatment type to see the price.",
+    "priceLine_one": "{{price}} × {{count}} treatment",
+    "priceLine_other": "{{price}} × {{count}} treatments",
+    "confirm": "Confirm Your Booking",
+    "confirming": "Confirming…",
+    "failed": "Your booking could not be sent. Please try again.",
+    "success": "Booking sent. Reference: {{reference}}",
+    "pay": "Pay now",
+    "connecting": "Opening the payment page…",
+    "payFailed": "The payment page could not be opened. You can pay later from your account.",
+    "errors": {
+      "dates": "Select at least one treatment day.",
+      "shift": "This shift is no longer available. Choose another one.",
+      "birthDate": "Enter a valid date of birth."
+    }
   }
 }
