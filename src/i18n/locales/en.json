@@ -60,7 +60,8 @@
     "roles": {
       "PATIENT": "Patient",
       "CLINIC_OWNER": "Clinic owner",
-      "ADMIN": "Admin"
+      "ADMIN": "Admin",
+      "SUPERADMIN": "Superadmin"
     }
   },
   "language": {

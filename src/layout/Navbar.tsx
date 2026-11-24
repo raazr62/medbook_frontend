@@ -36,7 +36,7 @@ const navLinks = [
   { labelKey: "nav.contact", to: "/contact" },
 ] as const;
 
-const KNOWN_ROLES = ["PATIENT", "CLINIC_OWNER", "ADMIN"] as const;
+const KNOWN_ROLES = ["PATIENT", "CLINIC_OWNER", "ADMIN", "SUPERADMIN"] as const;
 
 const guestLinks = [
   {

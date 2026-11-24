@@ -180,7 +180,7 @@ const router = createBrowserRouter([
         path: "/user-account",
         element: (
           <Suspense fallback={<LoadingFallback />}>
-            <ProtectedRoute allowedRoles={["PATIENT", "CLINIC_OWNER"]}>
+            <ProtectedRoute>
               <UserAccount />
             </ProtectedRoute>
           </Suspense>
