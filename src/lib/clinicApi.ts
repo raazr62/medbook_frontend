@@ -329,6 +329,12 @@ export const searchClinics = async ({ date, location }: ClinicSearchParams) => {
   }
 };
 
+export type NearbyKind = "visit" | "stay" | "eat";
+export type NearbyPlace = { name: string; latitude: string; longitude: string; distance_m: number };
+
+export const getNearbyPlaces = async (clinicId: number, kind: NearbyKind) =>
+  (await apiGet<ApiEnvelope<{ places: NearbyPlace[] }>>(`/clinics/${clinicId}/nearby/`, { params: { kind } })).data.places;
+
 export const getClinicDetails = async (clinicId: string | number) => {
   try {
     const res = await apiGet<ApiEnvelope<{ clinic: ClinicDetailsItem }>>(`/clinics/${clinicId}/`);

@@ -20,3 +20,11 @@ export const toCoordinate = (value: number) => value.toFixed(6);
 
 export const directionsUrl = ({ lat, lng }: Position) =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+/** A named place on Google Maps. */
+export const placeUrl = (name: string, { latitude, longitude }: { latitude: string; longitude: string }) =>
+  `https://www.google.com/maps/search/${encodeURIComponent(name)}/@${latitude},${longitude},17z`;
+
+/** Everything of one kind around a position on Google Maps. */
+export const nearbySearchUrl = (what: string, { lat, lng }: Position) =>
+  `https://www.google.com/maps/search/${encodeURIComponent(what)}/@${lat},${lng},15z`;

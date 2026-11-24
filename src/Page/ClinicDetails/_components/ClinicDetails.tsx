@@ -1,7 +1,8 @@
-import { useState, useMemo, type ReactNode } from "react";
+import { useState, useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import BookingPanel from "./BookingPanel";
 import ClinicMap from "./ClinicMap";
+import NearbyPlaces from "./NearbyPlaces";
 import type {
   ClinicAcceptedPatient,
   ClinicDetailsItem,
@@ -10,7 +11,6 @@ import type {
   ClinicAvailability,
 } from "../../../lib/clinicApi";
 // ── Types ──────────────────────────────────────────────
-type NearbyTab = "Visit" | "Stay" | "Eat";
 
 const defaultAddress =
   "Block 21A, Orchard Boulevard, #12-144 Orchard Gateway Tower 2, New Somerset MRT Exit 9, Singapore 238895";
@@ -101,31 +101,6 @@ function CardIcon() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-    </svg>
-  );
-}
-
-function VisitIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-    </svg>
-  );
-}
-
-function StayIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-    </svg>
-  );
-}
-
-function EatIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
     </svg>
   );
 }
@@ -409,13 +384,6 @@ function TreatmentDaysCalendar({
 
 // ── Main Page ───────────────────────────────────────────
 export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem }) {
-  const [nearbyTab, setNearbyTab] = useState<NearbyTab>("Visit");
-
-  const nearbyTabs: { id: NearbyTab; icon: ReactNode}[] = [
-    { id: "Visit", icon: <VisitIcon /> },
-    { id: "Stay",  icon: <StayIcon /> },
-    { id: "Eat",   icon: <EatIcon /> },
-  ];
   const address =
     clinic?.address ||
     [clinic?.city, clinic?.country].filter(Boolean).join(", ") ||
@@ -530,38 +498,7 @@ export default function ClinicDetail({ clinic }: { clinic?: ClinicDetailsItem })
               />
             </div>
 
-            <hr className="border-gray-100" />
-
-            {/* What's Nearby */}
-            <div>
-              <h2 className="text-base font-semibold text-gray-800 mb-4">What's Nearby the Clinic</h2>
-              <div className="flex items-center gap-6">
-                {nearbyTabs.map(({ id, icon }) => (
-                  <button
-                    key={id}
-                    onClick={() => setNearbyTab(id)}
-                    className="flex flex-col items-center gap-1.5 group"
-                  >
-                    <div
-                      className={`p-3 rounded-xl border transition-all ${
-                        nearbyTab === id
-                          ? "border-sky-200 bg-sky-50 text-sky-500"
-                          : "border-gray-100 bg-gray-50 text-gray-400 group-hover:border-gray-200"
-                      }`}
-                    >
-                      {icon}
-                    </div>
-                    <span
-                      className={`text-xs font-medium ${
-                        nearbyTab === id ? "text-sky-500" : "text-gray-500"
-                      }`}
-                    >
-                      {id}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <NearbyPlaces clinic={clinic} />
 
           </div>
 

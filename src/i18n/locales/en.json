@@ -567,6 +567,16 @@
       "patientText": "{{email}} is a patient account. To list a clinic, sign out and register with a different email.",
       "useAnotherAccount": "Sign out and continue"
     },
+    "nearby": {
+      "title": "What's nearby the clinic",
+      "visit": "Visit",
+      "stay": "Stay",
+      "eat": "Eat",
+      "empty": "No places found close to the clinic.",
+      "failed": "Nearby places could not be loaded.",
+      "more": "See more on Google Maps",
+      "source": "© OpenStreetMap contributors"
+    },
     "public": {
       "unavailableTitle": "This clinic is not available right now",
       "unavailableText": "It may be updating its details. Please choose another clinic.",
