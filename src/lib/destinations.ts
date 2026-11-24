@@ -1,3 +1,5 @@
+import { countryLabel } from "./countries";
+
 /**
  * Popular dialysis travel destinations.
  * Static for now; replace with an API call when the destinations endpoint exists.
@@ -24,13 +26,8 @@ export const POPULAR_DESTINATIONS: Destination[] = [
 ];
 
 /** Country name in the given language, e.g. ("ES", "fr") -> "Espagne". */
-export const countryName = (destination: Destination, locale: string) => {
-  try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(destination.countryCode) ?? destination.country;
-  } catch {
-    return destination.country;
-  }
-};
+export const countryName = (destination: Destination, locale: string) =>
+  countryLabel(destination.countryCode, destination.country, locale);
 
 /** Clinic search for a destination (same query the home page search uses). */
 export const destinationSearchPath = (destination: Destination) =>

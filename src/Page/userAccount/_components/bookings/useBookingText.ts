@@ -54,11 +54,15 @@ export const useBookingText = () => {
       title: t(`account.bookings.tabs.${id}.emptyTitle`),
       text: t(`account.bookings.tabs.${id}.emptyText`),
     }),
+    formatDate,
+    dates: treatmentDates,
+    treatment: treatmentType,
+    shiftNames: shifts,
+    money,
     /** All the display text for one booking card / receipt. */
     details: (booking: Booking) => ({
-      // Clinic name and location are not in the appointment API yet.
-      clinicName: t("account.bookings.clinicName", { id: booking.clinicId }),
-      location: notAvailable,
+      clinicName: booking.clinicName || notAvailable,
+      location: booking.location || notAvailable,
       treatmentType: treatmentType(booking.treatmentType),
       treatmentDates: treatmentDates(booking.dates),
       selectedShift: shifts(booking.shifts),

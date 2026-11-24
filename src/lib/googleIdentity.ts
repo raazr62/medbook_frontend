@@ -45,15 +45,19 @@ declare global {
 }
 
 let loader: Promise<GoogleIdApi> | null = null;
+let loadedLanguage = "";
 
-/** Load the GIS script once and resolve with `google.accounts.id`. */
-export const loadGoogleIdentity = (): Promise<GoogleIdApi> => {
-  if (window.google?.accounts?.id) return Promise.resolve(window.google.accounts.id);
-  if (loader) return loader;
+/**
+ * Load the GIS script and resolve with `google.accounts.id`. Google decides the
+ * button's language when the script loads, so a new language loads it again.
+ */
+export const loadGoogleIdentity = (language: string): Promise<GoogleIdApi> => {
+  if (loader && loadedLanguage === language) return loader;
+  loadedLanguage = language;
 
   loader = new Promise<GoogleIdApi>((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = GSI_SRC;
+    script.src = `${GSI_SRC}?hl=${encodeURIComponent(language)}`;
     script.async = true;
     script.defer = true;
     script.onload = () => {

@@ -41,7 +41,7 @@ const BookingCard = ({
   const [reviewOpen, setReviewOpen] = useState(false);
   const { t, details } = useBookingText();
   const text = details(booking);
-  const clinicPath = `/clinic-details/id/${booking.clinicId}`;
+  const clinicPath = booking.clinicId ? `/clinic-details/id/${booking.clinicId}` : "/see-all-clinic";
 
   const handleReceipt = () => {
     const lang = document.documentElement.lang || "en";
@@ -89,7 +89,7 @@ const BookingCard = ({
           </button>
         )}
 
-        {booking.tab === "completed" && (
+        {booking.tab === "completed" && booking.clinicId && (
           <button
             type="button"
             onClick={() => setReviewOpen(true)}
@@ -115,7 +115,7 @@ const BookingCard = ({
       <ReviewModal
         open={reviewOpen}
         onClose={() => setReviewOpen(false)}
-        onSubmit={(data) => onReviewSubmit(booking.clinicId, data.rating)}
+        onSubmit={(data) => booking.clinicId && onReviewSubmit(booking.clinicId, data.rating)}
       />
     </article>
   );

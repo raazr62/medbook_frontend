@@ -1,9 +1,7 @@
 import {
   apiGet,
   apiPostForm,
-  apiPostJson,
   apiPatchForm,
-  apiPutForm,
   apiDelete,
   ApiClientError,
   type ApiEnvelope,
@@ -222,52 +220,55 @@ type BookedSlotsResponse = {
   booked_slots: BookedSlot[];
 };
 
+export type AppointmentStatus = "pending" | "confirmed" | "completed" | "cancelled";
+
 export type AppointmentListItem = {
   id: number;
   user: number;
-  clinic: number;
+  clinic: number | null;
+  clinic_name: string | null;
+  clinic_location: string;
   appointment_id: string;
   schedules: AppointmentListSchedule[];
   patient_detail: AppointmentPatientDetail & {
     id: number;
     appointment: number;
-  };
+  } | null;
   health_status: {
     id: number;
     appointment: number;
     hivpositive: boolean;
-    hbvpositive?: boolean;
-    hvbpositive?: boolean;
+    hvbpositive: boolean;
     hcvpositive: boolean;
-  };
+  } | null;
   insurance: {
     id: number;
     appointment: number;
     ehic_holder: boolean;
     ghic_holder: boolean;
-  };
+  } | null;
   treatment_type: {
     id: number;
     appointment: number;
     treatment_type: "HD" | "HDF" | string;
-  };
+  } | null;
   care_partner: {
     id: number;
     appointment: number;
     bringing_partner: boolean;
-  };
+  } | null;
   home_clinic: {
     id: number;
     appointment: number;
     clinic_name: string;
     home_clinic_consultant_name: string;
-  };
+  } | null;
   medical_reports: {
     id: number;
     appointment: number;
     file_url: string;
   }[];
-  status: string;
+  status: AppointmentStatus;
   total_price?: string;
   created_at: string;
 };
@@ -300,9 +301,11 @@ type ClinicSearchResponse = {
   clinics: ClinicListItem[];
 };
 
-export const getClinics = async () => {
+export const getClinics = async (location?: string) => {
   try {
-    const res = await apiGet<ApiEnvelope<{ clinics: ClinicListItem[] }>>("/clinics/");
+    const res = await apiGet<ApiEnvelope<{ clinics: ClinicListItem[] }>>("/clinics/", {
+      params: { location },
+    });
     return res.data;
   } catch (error) {
     if (error instanceof ApiClientError) {
@@ -434,7 +437,7 @@ export const getAppointmentDetails = async (
 
 export const updateAppointmentStatus = async (
   appointmentId: string | number,
-  status: "confirmed" | "cancelled" | "pending",
+  status: AppointmentStatus,
   accessToken?: string | null
 ) => {
   const formData = new FormData();
@@ -454,61 +457,6 @@ export const updateAppointmentStatus = async (
   }
 };
 
-export const getBookingHistory = async (accessToken?: string | null) => {
-  try {
-    return await apiGet<AppointmentListResponse>("/booking-history/", { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const getClinicSubmissionStatus = async (accessToken?: string | null) => {
-  try {
-    return await apiGet<ApiEnvelope<{ status: string; is_approved?: boolean; message?: string }>>(
-      "/clinics/submission-status/",
-      { accessToken }
-    );
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const getClinicDashboard = async (
-  clinicId?: string | number,
-  accessToken?: string | null
-) => {
-  try {
-    return await apiGet<ApiEnvelope<any>>(
-      clinicId ? `/clinics/dashboard/?clinic_id=${clinicId}` : "/clinics/dashboard/",
-      { accessToken }
-    );
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const getClinicDashboardAppointments = async (accessToken?: string | null) => {
-  try {
-    return await apiGet<AppointmentListResponse>("/clinics/dashboard/appointments/", {
-      accessToken,
-    });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
 export const submitClinicRating = async (
   clinicId: string | number,
   rating: number,
@@ -520,51 +468,6 @@ export const submitClinicRating = async (
 
   try {
     return await apiPostForm<ApiEnvelope<any>>("/clinics/rating/", formData, { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const updateClinicProfile = async (
-  profileData: Record<string, any>,
-  accessToken?: string | null
-) => {
-  try {
-    return await apiPostJson<ApiEnvelope<ClinicDetailsItem>>(
-      "/clinics/profile/",
-      profileData,
-      { accessToken }
-    );
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const updateClinicMediaAndAvailability = async (
-  images?: File[],
-  availabilities?: { date: string }[],
-  accessToken?: string | null
-) => {
-  const formData = new FormData();
-  if (images && images.length > 0) {
-    images.forEach((img) => formData.append("images", img, img.name));
-  }
-  if (availabilities) {
-    formData.append("availabilities", JSON.stringify(availabilities));
-  }
-
-  try {
-    return await apiPatchForm<ApiEnvelope<ClinicDetailsItem>>(
-      "/clinics/profile/",
-      formData,
-      { accessToken }
-    );
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw new ClinicApiError(error.message, error.status);
@@ -605,249 +508,6 @@ export const checkoutAppointment = async (
 export const getClinicStats = async () => {
   try {
     return await apiGet<ApiEnvelope<any>>("/clinic/stats/");
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export type ClinicRegisterPayload = {
-  clinic_name: string;
-  contact_person: string;
-  email: string;
-  phone_number: string;
-  password?: string;
-  confirm_password?: string;
-  join_network?: boolean;
-  privacy_and_terms_accepted?: boolean;
-  public_activation?: boolean;
-  compliance_confirmed?: boolean;
-  accepted_infectious?: string;
-  total_beds?: string | number;
-  facility_license_number?: string;
-  accreditation_authority?: string;
-  medical_license_document?: File | null;
-};
-
-export type ClinicRegisterResponse = {
-  id?: number;
-  clinic_name?: string;
-  contact_person?: string;
-  email?: string;
-  phone_number?: string;
-  status?: string;
-  [key: string]: any;
-};
-
-export const registerClinic = async (
-  payload: ClinicRegisterPayload,
-  accessToken?: string | null
-) => {
-  const formData = new FormData();
-  formData.append("clinic_name", payload.clinic_name);
-  formData.append("contact_person", payload.contact_person);
-  formData.append("email", payload.email);
-  formData.append("phone_number", payload.phone_number);
-
-  if (payload.password) formData.append("password", payload.password);
-  if (payload.confirm_password) formData.append("confirm_password", payload.confirm_password);
-
-  formData.append("join_network", payload.join_network ? "True" : "False");
-  formData.append(
-    "privacy_and_terms_accepted",
-    payload.privacy_and_terms_accepted ? "True" : "False"
-  );
-  formData.append("public_activation", payload.public_activation ? "true" : "false");
-  formData.append("compliance_confirmed", payload.compliance_confirmed ? "true" : "false");
-
-  if (payload.accepted_infectious) {
-    formData.append("accepted_infectious", payload.accepted_infectious);
-  }
-  if (payload.total_beds !== undefined && payload.total_beds !== null) {
-    formData.append("total_beds", String(payload.total_beds));
-  }
-  if (payload.facility_license_number) {
-    formData.append("facility_license_number", payload.facility_license_number);
-  }
-  if (payload.accreditation_authority) {
-    formData.append("accreditation_authority", payload.accreditation_authority);
-  }
-  if (payload.medical_license_document) {
-    formData.append("medical_license_document", payload.medical_license_document);
-  }
-
-  try {
-    return await apiPostForm<ApiEnvelope<ClinicRegisterResponse>>(
-      "/clinics/register/",
-      formData,
-      { accessToken }
-    );
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const updateClinicRegistrationDocuments = async (
-  payload: {
-    facility_license_number?: string;
-    accreditation_authority?: string;
-    medical_license_document?: File | null;
-  },
-  accessToken?: string | null
-) => {
-  const formData = new FormData();
-  if (payload.facility_license_number) {
-    formData.append("facility_license_number", payload.facility_license_number);
-  }
-  if (payload.accreditation_authority) {
-    formData.append("accreditation_authority", payload.accreditation_authority);
-  }
-  if (payload.medical_license_document) {
-    formData.append("medical_license_document", payload.medical_license_document);
-  }
-
-  try {
-    return await apiPutForm<ApiEnvelope<ClinicRegisterResponse>>(
-      "/clinics/register/",
-      formData,
-      { accessToken }
-    );
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const getClinicRegistration = async (accessToken?: string | null) => {
-  try {
-    return await apiGet<ApiEnvelope<ClinicRegisterResponse>>("/clinics/register/", {
-      accessToken,
-    });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-// ─── Clinic Treatments ────────────────────────────────────────────────────────
-export const getClinicTreatments = async (accessToken?: string | null) => {
-  try {
-    return await apiGet<ApiEnvelope<any>>("/clinics/treatments/", { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-// ─── Available Slots & Capacity ───────────────────────────────────────────────
-export const getAvailableSlots = async (clinicId: string | number, accessToken?: string | null) => {
-  try {
-    return await apiGet<ApiEnvelope<any>>(`/available-slots/?clinic_id=${clinicId}`, { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const getAppointmentPerSlotLimit = async (accessToken?: string | null) => {
-  try {
-    return await apiGet<ApiEnvelope<any>>("/appointmentper-slot/", { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const createAppointmentPerSlotLimit = async (
-  payload: { clinic: string | number; date: string; shift: string; max_limit: string | number },
-  accessToken?: string | null
-) => {
-  const formData = new FormData();
-  formData.append("clinic", String(payload.clinic));
-  formData.append("date", payload.date);
-  formData.append("shift", payload.shift);
-  formData.append("max_limit", String(payload.max_limit));
-
-  try {
-    return await apiPostForm<ApiEnvelope<any>>("/appointmentper-slot/", formData, { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const editSlotCapacity = async (
-  slotId: string | number,
-  formData: FormData,
-  accessToken?: string | null
-) => {
-  try {
-    return await apiPutForm<ApiEnvelope<any>>(`/slot-capacity/${slotId}/`, formData, { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const deleteSlotCapacity = async (slotId: string | number, accessToken?: string | null) => {
-  try {
-    return await apiDelete<ApiEnvelope<any>>(`/slot-capacity/${slotId}/`, { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-// ─── Availability & Shifts ────────────────────────────────────────────────────
-export const getAvailabilityShifts = async (accessToken?: string | null) => {
-  try {
-    return await apiGet<ApiEnvelope<any>>("/availability-shifts/", { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const updateAvailabilityShifts = async (scheduleData: Record<string, any>, accessToken?: string | null) => {
-  try {
-    return await apiPostJson<ApiEnvelope<any>>("/availability-shifts/", scheduleData, { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const addBlackoutDate = async (
-  blackoutData: { clinic_id: number | string; date: string; reason: string },
-  accessToken?: string | null
-) => {
-  try {
-    return await apiPostJson<ApiEnvelope<any>>("/blackout-dates/", blackoutData, { accessToken });
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw new ClinicApiError(error.message, error.status);

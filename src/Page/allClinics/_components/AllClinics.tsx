@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { getClinics, searchClinics, type ClinicListItem } from "../../../lib/clinicApi";
 
 type Treatment = {
@@ -247,6 +248,7 @@ const getClinicDistance = (clinic: Clinic): number => {
 };
 
 function AllClinics() {
+  const { t } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<string>("All Dialysis");
   const [sortBy, setSortBy] = useState<string>("Rating");
   const [sortOpen, setSortOpen] = useState<boolean>(false);
@@ -262,7 +264,7 @@ function AllClinics() {
     queryFn: () =>
       hasSearch
         ? searchClinics({ location: searchedLocation, date: searchedDate })
-        : getClinics(),
+        : getClinics(searchedLocation),
   });
 
   const clinics = useMemo(() => data?.clinics.map(mapClinic) ?? [], [data?.clinics]);
@@ -332,9 +334,9 @@ function AllClinics() {
       {/* Header Row */}
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold text-gray-800">
-          Discover{" "}
-          <span className="font-bold">{sortedClinics.length}</span>{" "}
-          Clinics in ({searchedLocation || "Singapore"})
+          {searchedLocation
+            ? t("clinic.public.foundIn", { count: sortedClinics.length, location: searchedLocation })
+            : t("clinic.public.found", { count: sortedClinics.length })}
         </h2>
         <div ref={sortRef} className="relative">
           <button
@@ -398,7 +400,12 @@ function AllClinics() {
 
       {!isLoading && !isError && sortedClinics.length === 0 && (
         <div className="text-center text-gray-500 font-medium py-10">
-          No clinics found.
+          <p>{t("clinic.public.none")}</p>
+          {searchedLocation && (
+            <Link to="/see-all-clinic" className="mt-2 inline-block text-sm font-semibold text-sky-600 hover:underline">
+              {t("clinic.public.showAll")}
+            </Link>
+          )}
         </div>
       )}
 

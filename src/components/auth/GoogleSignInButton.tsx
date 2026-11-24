@@ -46,7 +46,7 @@ const GoogleSignInButton: React.FC<Props> = ({ accountType = "PATIENT", text = "
       return;
     }
     let cancelled = false;
-    loadGoogleIdentity()
+    loadGoogleIdentity(i18n.resolvedLanguage || "en")
       .then((gsi) => {
         const el = containerRef.current;
         if (cancelled || !el) return;

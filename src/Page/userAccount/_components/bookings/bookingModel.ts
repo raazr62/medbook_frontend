@@ -13,7 +13,9 @@ export type BookingTabId = "requests" | "accepted" | "completed" | "cancelled" |
 /** Raw booking data; text is formatted for the current language by useBookingText. */
 export type Booking = {
   id: string;
-  clinicId: number;
+  clinicId: number | null;
+  clinicName: string;
+  location: string;
   tab: BookingTabId;
   bookingId: string;
   amount: number;
@@ -59,6 +61,8 @@ export const mapAppointmentToBooking = (appointment: AppointmentListItem): Booki
   return {
     id: String(appointment.id),
     clinicId: appointment.clinic,
+    clinicName: appointment.clinic_name ?? "",
+    location: appointment.clinic_location,
     tab: tabForStatus(appointment.status),
     bookingId: appointment.appointment_id,
     amount: Number(appointment.total_price) || 0,
