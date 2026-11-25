@@ -35,6 +35,10 @@
   "nav": {
     "home": "Home",
     "listYourClinic": "List Your Clinic",
+    "finishRegistration": "Finish Registration",
+    "myBookings": "My Bookings",
+    "newRequests_one": "{{count}} new booking request",
+    "newRequests_other": "{{count}} new booking requests",
     "blog": "Blog",
     "allClinics": "See All Clinic",
     "aboutUs": "About Us",
@@ -662,7 +666,6 @@
     "title": "Book Verified Dialysis Clinics While You Travel",
     "bookFrom": "Book from",
     "learnMore": "Learn more",
-    "listClinic": "List your clinic",
     "faqLabel": "FAQ",
     "faqTitle": "Most asked questions"
   },

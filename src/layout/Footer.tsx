@@ -1,9 +1,13 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import SiteBrand from "../components/site/SiteBrand";
 import SocialLinks from "../components/site/SocialLinks";
+import { useRoleLink } from "../lib/roleLink";
 import { phoneHref, useSite } from "../lib/siteApi";
 
 export default function Footer() {
+  const { t } = useTranslation();
+  const roleLink = useRoleLink();
   const { data: site } = useSite();
   const contact = site?.contact;
 
@@ -39,7 +43,7 @@ export default function Footer() {
             <ul className="space-y-3 text-gray-400 text-[15px]">
               <li><Link to="/" className="hover:text-white transition-colors">Home</Link></li>
               <li><Link to="/see-all-clinic" className="hover:text-white transition-colors">Find Clinics</Link></li>
-              <li><Link to="/list-your-clinic" className="hover:text-white transition-colors">List Your Clinic</Link></li>
+              {roleLink && <li><Link to={roleLink.to} className="hover:text-white transition-colors">{t(`nav.${roleLink.id}`)}</Link></li>}
               <li><Link to="/about-us" className="hover:text-white transition-colors">About Us</Link></li>
               <li><Link to="/contact" className="hover:text-white transition-colors">Contact</Link></li>
             </ul>

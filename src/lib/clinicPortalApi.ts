@@ -93,6 +93,8 @@ export type MyClinic = {
   documents: ClinicDocument[];
   profile: ClinicListing;
   history: ReviewEvent[];
+  /** Booking requests waiting for an answer. */
+  pending_bookings: number;
 };
 
 export type ClinicDetailsInput = Partial<
@@ -130,7 +132,7 @@ export type RegistrationInput = {
 
 type ClinicEnvelope = ApiEnvelope<{ clinic: MyClinic | null }>;
 
-const myClinicKey = (userId?: number) => ["my-clinic", userId] as const;
+export const myClinicKey = (userId?: number) => ["my-clinic", userId] as const;
 // Document links in the response stop working after 10 minutes.
 const REFRESH_MS = 8 * 60 * 1000;
 

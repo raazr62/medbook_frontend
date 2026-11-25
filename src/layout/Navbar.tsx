@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Building2,
   ChevronDown,
@@ -22,14 +22,13 @@ import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import { signout } from "../lib/authApi";
 import SiteBrand from "../components/site/SiteBrand";
+import { useRoleLink } from "../lib/roleLink";
 import { useAuthStore } from "../store/authStore";
 import { resourceLinks } from "../Page/resources/resourceData";
 import LanguagePicker from "../components/language/LanguagePicker";
 
 
-const navLinks = [
-  { labelKey: "nav.home", to: "/" },
-  { labelKey: "nav.listYourClinic", to: "/list-your-clinic" },
+const pageLinks = [
   { labelKey: "nav.blog", to: "/blog" },
   { labelKey: "nav.allClinics", to: "/see-all-clinic" },
   { labelKey: "nav.aboutUs", to: "/about-us" },
@@ -167,13 +166,32 @@ export default function Navbar() {
     logoutMutation.mutate();
   }, [logoutMutation]);
 
+  const roleLink = useRoleLink();
+  const navLinks = [
+    { labelKey: "nav.home", to: "/", count: 0 },
+    ...(roleLink ? [{ labelKey: `nav.${roleLink.id}` as const, to: roleLink.to, count: roleLink.count }] : []),
+    ...pageLinks.map((link) => ({ ...link, count: 0 })),
+  ] as const;
+
+  /** A link to one tab is only active on that tab. */
+  const { search } = useLocation();
+  const onTab = (to: string) => !to.includes("?") || to.endsWith(search || "?");
+
+  const countBadge = (count: number) =>
+    count > 0 && (
+      <span className="ms-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-amber-100 px-1.5 text-[11px] leading-5 font-bold text-amber-800">
+        <span aria-hidden>{count > 99 ? "99+" : count}</span>
+        <span className="sr-only">{t("nav.newRequests", { count })}</span>
+      </span>
+    );
+
   const knownRole = KNOWN_ROLES.find((role) => role === user?.role?.toUpperCase());
   const formattedRole = knownRole
     ? t(`nav.roles.${knownRole}`)
     : user?.role?.replace(/_/g, " ").toLowerCase();
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `relative text-sm font-medium transition-colors duration-200 ${
+    `relative text-[13px] xl:text-sm font-medium transition-colors duration-200 ${
       isActive ? "text-primary" : "text-gray-700 hover:text-primary"
     }`;
 
@@ -292,21 +310,22 @@ export default function Navbar() {
         >
           <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
             <nav className="flex items-center justify-between h-16">
-              <div className="hidden lg:flex items-center justify-between w-full">
+              <div className="hidden lg:flex items-center justify-between gap-3 w-full">
                 <Link to="/" className="flex items-center gap-3 group">
                   <SiteBrand logoClassName="h-11 w-auto transition-transform group-hover:scale-105" nameClassName="text-2xl font-semibold tracking-tighter text-primary" />
                 </Link>
 
-                <ul className="flex items-center gap-6 xl:gap-8">
-                  {navLinks.map(({ labelKey, to }) => (
+                <ul className="flex items-center gap-3 xl:gap-8">
+                  {navLinks.map(({ labelKey, to, count }) => (
                     <li key={to}>
-                      <NavLink to={to} end className={navLinkClass}>
+                      <NavLink to={to} end className={({ isActive }) => `whitespace-nowrap ${navLinkClass({ isActive: isActive && onTab(to) })}`}>
                         {({ isActive }) => (
                           <>
                             {t(labelKey)}
+                            {countBadge(count)}
                             <span
                               className={`absolute -bottom-1 left-0 h-[2.5px] bg-primary rounded-full transition-all duration-300 ${
-                                isActive ? "w-full" : "w-0"
+                                isActive && onTab(to) ? "w-full" : "w-0"
                               }`}
                             />
                           </>
@@ -322,7 +341,7 @@ export default function Navbar() {
                       onMouseEnter={() => setResourcesOpen(true)}
                       aria-expanded={resourcesOpen}
                       aria-haspopup="true"
-                      className="relative flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-primary transition-colors duration-200"
+                      className="relative flex items-center gap-1 text-[13px] xl:text-sm font-medium text-gray-700 hover:text-primary transition-colors duration-200"
                     >
                       {t("nav.resources")}
                       <ChevronDown
@@ -383,7 +402,7 @@ export default function Navbar() {
                     onClick={() => setUserDropdownOpen((prev) => !prev)}
                     aria-expanded={userDropdownOpen}
                     aria-haspopup="true"
-                    className="flex items-center gap-3 bg-white border border-gray-200 hover:border-gray-300 px-5 py-2.5 rounded-full transition-all active:scale-95"
+                    className="flex items-center gap-3 bg-white border border-gray-200 hover:border-gray-300 px-3 xl:px-5 py-2.5 rounded-full transition-all active:scale-95"
                   >
                     <CircleUserRound size={26} className="text-gray-600" />
                     <ChevronDown
@@ -495,7 +514,7 @@ export default function Navbar() {
                 className="lg:hidden bg-white border-t shadow-xl overflow-hidden"
               >
                 <div className="px-6 py-8">
-                  {navLinks.map(({ labelKey, to }, i) => (
+                  {navLinks.map(({ labelKey, to, count }, i) => (
                     <motion.div
                       key={to}
                       initial={{ opacity: 0, x: -16 }}
@@ -506,9 +525,10 @@ export default function Navbar() {
                         to={to}
                         end
                         onClick={closeMenu}
-                        className={mobileNavLinkClass}
+                        className={({ isActive }) => mobileNavLinkClass({ isActive: isActive && onTab(to) })}
                       >
                         {t(labelKey)}
+                        {countBadge(count)}
                       </NavLink>
                     </motion.div>
                   ))}

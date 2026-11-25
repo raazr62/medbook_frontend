@@ -5,7 +5,7 @@ import { Building2, CalendarCheck, Clock, FileText, Images, LayoutDashboard, Map
 import { useTranslation } from "react-i18next";
 import ReviewList from "../../components/clinic/ReviewList";
 import { getAppointments, updateAppointmentStatus, type AppointmentStatus } from "../../lib/clinicApi";
-import { useMyClinic, type MyClinic } from "../../lib/clinicPortalApi";
+import { myClinicKey, useMyClinic, type MyClinic } from "../../lib/clinicPortalApi";
 import { errorMessage } from "../../lib/errorMessage";
 import { useAuthStore } from "../../store/authStore";
 import ClinicAppointments from "./_components/clinic/ClinicAppointments";
@@ -58,7 +58,8 @@ function Portal({ clinic }: { clinic: MyClinic }) {
   const updateBooking = useMutation({
     mutationFn: (input: { id: number; status: AppointmentStatus }) =>
       updateAppointmentStatus(input.id, input.status, accessToken),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: bookingsKey }),
+    onSettled: () =>
+      Promise.all([bookingsKey, myClinicKey(userId)].map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
   });
 
   // The owner's own bookings as a patient elsewhere don't belong here.

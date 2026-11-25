@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "../../store/authStore";
 import MyProfile from "./_components/MyProfile";
@@ -6,11 +6,14 @@ import BookingHistory from "./_components/BookingHistory";
 import Setting from "./_components/Setting";
 import ClinicOwnerPortal from "./ClinicOwnerPortal";
 
-type Tab = "profile" | "booking" | "setting";
+const TABS = ["profile", "booking", "setting"] as const;
+type Tab = (typeof TABS)[number];
 
 const UserAccount = () => {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<Tab>("profile");
+  // In the link, so the menu can open the bookings.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab: Tab = TABS.find((tab) => tab === searchParams.get("tab")) ?? "profile";
   const user = useAuthStore((state) => state.user);
 
   // If the logged-in user is a Clinic Owner, display the Clinic Owner Portal directly
@@ -114,7 +117,7 @@ const UserAccount = () => {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => setSearchParams({ tab: tab.id }, { replace: true })}
               style={{
                 display: "flex",
                 alignItems: "center",
