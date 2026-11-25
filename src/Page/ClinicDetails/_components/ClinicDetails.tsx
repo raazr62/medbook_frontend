@@ -127,7 +127,7 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
             {description && (
               <div>
                 <h2 className="text-base font-semibold text-gray-800 mb-2">About the Clinic</h2>
-                <p className="text-sm text-gray-500 leading-relaxed">{description}</p>
+                <p className="text-sm text-gray-500 leading-relaxed whitespace-pre-line">{description}</p>
               </div>
             )}
 
