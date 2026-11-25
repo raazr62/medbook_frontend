@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 const item = "inline-flex size-9 items-center justify-center rounded-xl text-sm font-semibold transition-colors";
-const link = `${item} border border-gray-200 bg-white text-gray-600 hover:border-sky-300 hover:text-sky-600`;
+const target = `${item} cursor-pointer border border-gray-200 bg-white text-gray-600 hover:border-sky-300 hover:text-sky-600`;
 
 /** 1 … 4 [5] 6 … 12; a gap is `null`. */
 const pageNumbers = (page: number, pages: number) => {
@@ -11,19 +12,28 @@ const pageNumbers = (page: number, pages: number) => {
   return shown.flatMap((n, index) => (index && n - shown[index - 1] > 1 ? [null, n] : [n]));
 };
 
-type Props = { page: number; pages: number; pathFor: (page: number) => string };
+type Props = { page: number; pages: number } & (
+  | { /** The page is part of the link. */ pathFor: (page: number) => string; onPage?: never }
+  | { onPage: (page: number) => void; pathFor?: never }
+);
 
-/** Links to the pages of a list. Left out when there is only one page. */
-export default function Pagination({ page, pages, pathFor }: Props) {
+/** The pages of a list. Left out when there is only one. */
+export default function Pagination({ page, pages, pathFor, onPage }: Props) {
   const { t } = useTranslation();
   if (pages < 2) return null;
 
-  const step = (to: number, label: string, Icon: typeof ChevronLeft) =>
-    to < 1 || to > pages ? (
-      <span aria-hidden className={`${item} border border-gray-100 text-gray-300`}><Icon size={18} className="rtl:rotate-180" /></span>
+  const to = (number: number, label: string, children: ReactNode) =>
+    pathFor ? (
+      <Link key={label} to={pathFor(number)} aria-label={label} className={target}>{children}</Link>
     ) : (
-      <Link to={pathFor(to)} aria-label={label} className={link}><Icon size={18} className="rtl:rotate-180" /></Link>
+      <button key={label} type="button" onClick={() => onPage(number)} aria-label={label} className={target}>{children}</button>
     );
+  const step = (number: number, label: string, Icon: typeof ChevronLeft) => {
+    const icon = <Icon size={18} className="rtl:rotate-180" />;
+    return number < 1 || number > pages
+      ? <span aria-hidden className={`${item} border border-gray-100 text-gray-300`}>{icon}</span>
+      : to(number, label, icon);
+  };
 
   return (
     <nav aria-label={t("pagination.label")} className="mt-10 flex flex-wrap items-center justify-center gap-1 sm:gap-2">
@@ -34,7 +44,7 @@ export default function Pagination({ page, pages, pathFor }: Props) {
         ) : number === page ? (
           <span key={number} aria-current="page" className={`${item} bg-linear-to-br from-sky-400 to-sky-500 text-white`}>{number}</span>
         ) : (
-          <Link key={number} to={pathFor(number)} aria-label={t("pagination.page", { number })} className={link}>{number}</Link>
+          to(number, t("pagination.page", { number }), number)
         ),
       )}
       {step(page + 1, t("pagination.next"), ChevronRight)}

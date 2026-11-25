@@ -177,8 +177,6 @@
       "categories": "Booking categories",
       "loading": "Loading bookings",
       "loadFailed": "Unable to load your bookings.",
-      "reviewThanks": "Thank you! Your rating has been submitted successfully.",
-      "reviewFailed": "We couldn't submit your rating. Please try again later.",
       "findClinic": "Find a clinic",
       "bookingId": "Booking ID: {{id}}",
       "treatmentType": "Treatment Type",
@@ -187,7 +185,6 @@
       "location": "Location",
       "awaitingClinic": "Waiting for the clinic to confirm your request.",
       "downloadReceipt": "Download Receipt",
-      "leaveReview": "Leave Review",
       "bookAgain": "Book Again",
       "continueBooking": "Continue Booking",
       "shifts": {
@@ -332,6 +329,7 @@
       "tabs": {
         "overview": "Dashboard",
         "appointments": "Bookings",
+        "reviews": "Reviews",
         "profile": "Clinic profile",
         "location": "Location",
         "photos": "Photos",
@@ -602,6 +600,34 @@
     "next": "Next month",
     "failed": "Availability could not be loaded."
   },
+  "reviews": {
+    "title": "Patient reviews",
+    "none": "No reviews yet",
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews",
+    "stars": "{{rating}} out of 5 stars",
+    "patient": "Patient",
+    "loadFailed": "The reviews could not be loaded.",
+    "portalText": "What patients say after a completed treatment at your clinic.",
+    "yours": "Your review:",
+    "hidden": "Hidden by our team",
+    "leave": "Leave Review",
+    "edit": "Edit Review",
+    "writeTitle": "Rate your experience",
+    "editTitle": "Edit your review",
+    "rating": "Rating",
+    "ratingRequired": "Please choose 1 to 5 stars.",
+    "comment": "Your experience (optional)",
+    "commentPlaceholder": "What was good, and what could be better?",
+    "privacy": "Shown publicly with your first name and initial. Please leave out medical details.",
+    "save": "Send",
+    "saving": "Sending…",
+    "saved": "Thank you! Your review is saved.",
+    "saveFailed": "Your review could not be saved. Please try again.",
+    "delete": "Delete",
+    "deleteConfirm": "Yes, delete it",
+    "deleted": "Your review is deleted."
+  },
   "pagination": {
     "label": "Pages",
     "previous": "Previous page",
@@ -614,7 +640,7 @@
     "allDialysis": "All Dialysis",
     "sortBy": "Sort by:",
     "sorts": {
-      "rating": "Rating",
+      "rating": "Best reviewed",
       "distance": "Distance",
       "price": "Price"
     },
@@ -637,7 +663,6 @@
     "bookFrom": "Book from",
     "learnMore": "Learn more",
     "listClinic": "List your clinic",
-    "rating": "{{rating}} out of 5 stars",
     "faqLabel": "FAQ",
     "faqTitle": "Most asked questions"
   },

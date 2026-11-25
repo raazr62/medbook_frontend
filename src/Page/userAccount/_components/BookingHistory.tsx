@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getAppointments, submitClinicRating } from "../../../lib/clinicApi";
+import { getAppointments } from "../../../lib/clinicApi";
 import { useAuthStore } from "../../../store/authStore";
 import BookingCard from "./bookings/BookingCard";
 import BookingEmptyState from "./bookings/BookingEmptyState";
@@ -50,15 +50,6 @@ const BookingHistory = () => {
     setTimeout(() => setReviewAlert(null), 4000);
   };
 
-  const handleReviewSubmit = async (clinicId: number, rating: number) => {
-    try {
-      await submitClinicRating(clinicId, rating, accessToken);
-      showAlert(t("account.bookings.reviewThanks"));
-    } catch {
-      showAlert(t("account.bookings.reviewFailed"));
-    }
-  };
-
   return (
     <section>
       <header className="mb-6">
@@ -71,7 +62,7 @@ const BookingHistory = () => {
 
         <div className="flex-1 min-w-0 flex flex-col gap-8" role="tabpanel" aria-label={tabLabel(activeTab)}>
           {reviewAlert && (
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+            <div role="status" className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
               {reviewAlert}
             </div>
           )}
@@ -85,7 +76,7 @@ const BookingHistory = () => {
           ) : visibleBookings.length > 0 ? (
             <div className="flex flex-col gap-4">
               {visibleBookings.map((booking) => (
-                <BookingCard key={booking.id} booking={booking} onReviewSubmit={handleReviewSubmit} />
+                <BookingCard key={booking.id} booking={booking} onReviewSaved={showAlert} />
               ))}
             </div>
           ) : (

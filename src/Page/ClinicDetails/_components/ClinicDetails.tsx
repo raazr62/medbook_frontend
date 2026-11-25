@@ -1,9 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import BookingPanel from "./BookingPanel";
 import ClinicMap from "./ClinicMap";
 import NearbyPlaces from "./NearbyPlaces";
 import ClinicCalendar from "../../../components/calendar/ClinicCalendar";
 import FacilityIcon from "../../../components/clinic/FacilityIcon";
+import ReviewList from "../../../components/clinic/ReviewList";
+import Score from "../../../components/clinic/Score";
 import type { ClinicDetailsItem, ClinicPaymentMethod } from "../../../lib/clinicApi";
 import { facilityNames, placeName } from "../../../lib/clinicDisplay";
 import { toSearchDate } from "../../../lib/clinicSearch";
@@ -66,6 +69,7 @@ function CardIcon() {
 
 // ── Main Page ───────────────────────────────────────────
 export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) {
+  const { t } = useTranslation();
   const slots = useOpenShifts(clinic.id);
   const [searchParams] = useSearchParams();
   const date = toSearchDate(searchParams.get("date"));
@@ -103,6 +107,9 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
                   <span>{address}</span>
                 </div>
               )}
+              <a href="#reviews" className="mt-2 inline-block rounded-lg hover:opacity-80">
+                <Score average={clinic.average_rating} count={clinic.review_count} className="items-center" />
+              </a>
             </div>
 
             <hr className="border-gray-100" />
@@ -183,6 +190,11 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
                 address={address}
               />
             </div>
+
+            <section id="reviews" className="scroll-mt-32 border-t border-gray-100 pt-8">
+              <h2 className="mb-4 text-base font-semibold text-gray-800">{t("reviews.title")}</h2>
+              <ReviewList key={clinic.id} clinicId={clinic.id} />
+            </section>
 
             <NearbyPlaces clinic={clinic} />
 

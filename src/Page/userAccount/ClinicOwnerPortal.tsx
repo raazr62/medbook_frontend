@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, CalendarCheck, Clock, FileText, Images, LayoutDashboard, MapPin, Settings, Stethoscope } from "lucide-react";
+import { Building2, CalendarCheck, Clock, FileText, Images, LayoutDashboard, MapPin, Settings, Star, Stethoscope } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import ReviewList from "../../components/clinic/ReviewList";
 import { getAppointments, updateAppointmentStatus, type AppointmentStatus } from "../../lib/clinicApi";
 import { useMyClinic, type MyClinic } from "../../lib/clinicPortalApi";
 import { errorMessage } from "../../lib/errorMessage";
@@ -17,12 +18,13 @@ import ClinicProfileForm from "./_components/clinic/ClinicProfileForm";
 import ClinicServices from "./_components/clinic/ClinicServices";
 import LiveEditGuard from "./_components/clinic/LiveEditGuard";
 import { ReviewBar, ReviewPanel } from "./_components/clinic/ReviewPanel";
-import { Alert, Button, Skeleton } from "./_components/clinic/ui";
+import { Alert, Button, Card, Skeleton } from "./_components/clinic/ui";
 import Setting from "./_components/Setting";
 
 const TABS = [
   { id: "overview", icon: LayoutDashboard },
   { id: "appointments", icon: CalendarCheck },
+  { id: "reviews", icon: Star },
   { id: "profile", icon: Building2 },
   { id: "location", icon: MapPin },
   { id: "photos", icon: Images },
@@ -122,6 +124,11 @@ function Portal({ clinic }: { clinic: MyClinic }) {
                 onUpdateStatus={(id, status) => updateBooking.mutate({ id, status })}
               />
             ))}
+          {tab === "reviews" && (
+            <Card title={t("reviews.title")} text={t("reviews.portalText")}>
+              <ReviewList clinicId="me" />
+            </Card>
+          )}
           {tab === "profile" && <ClinicProfileForm clinic={clinic} />}
           {tab === "location" && <ClinicLocation clinic={clinic} />}
           {tab === "photos" && <ClinicPhotos clinic={clinic} />}

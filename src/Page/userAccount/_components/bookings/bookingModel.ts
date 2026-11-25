@@ -7,6 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { AppointmentListItem } from "../../../../lib/clinicApi";
+import type { OwnReview } from "../../../../lib/reviewApi";
 
 export type BookingTabId = "requests" | "accepted" | "completed" | "cancelled" | "incomplete";
 
@@ -23,6 +24,8 @@ export type Booking = {
   /** ISO dates, sorted. */
   dates: string[];
   shifts: string[];
+  canReview: boolean;
+  review: OwnReview | null;
 };
 
 type BookingTab = {
@@ -69,5 +72,7 @@ export const mapAppointmentToBooking = (appointment: AppointmentListItem): Booki
     treatmentType: appointment.treatment_type?.treatment_type ?? "",
     dates: schedules.map((s) => s.treatment_date).filter(Boolean).sort(),
     shifts: Array.from(new Set(schedules.map((s) => s.shift).filter(Boolean))),
+    canReview: appointment.can_review,
+    review: appointment.my_review,
   };
 };

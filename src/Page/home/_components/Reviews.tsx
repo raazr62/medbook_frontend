@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Quote, Star } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { Quote } from "lucide-react";
+import Stars from "../../../components/clinic/Stars";
 import { initialsOf } from "../../../lib/initials";
 import type { Landing, LandingReview } from "../../../lib/landingApi";
 
@@ -14,7 +14,6 @@ const Portrait = ({ review }: { review: LandingReview }) =>
 
 /** Any number of reviews: a list to choose from, and the chosen one in full. */
 export default function Reviews({ reviews }: { reviews: NonNullable<Landing["reviews"]> }) {
-  const { t } = useTranslation();
   const { items } = reviews;
   const [chosenId, setChosenId] = useState<number | null>(null);
   // Falls back when the chosen one was hidden meanwhile; starts in the middle of the list.
@@ -84,14 +83,8 @@ export default function Reviews({ reviews }: { reviews: NonNullable<Landing["rev
                     {[active.name, active.location].filter(Boolean).join(", ")}
                   </figcaption>
                 )}
-                <p
-                  role="img"
-                  aria-label={t("home.rating", { rating: active.rating })}
-                  className={`mt-6 flex gap-1 ${items.length > 1 ? "" : "justify-center"}`}
-                >
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star key={star} size={22} className={star <= active.rating ? "fill-[#f5a623] text-[#f5a623]" : "fill-[#e0e0e0] text-[#e0e0e0]"} />
-                  ))}
+                <p className={`mt-6 flex ${items.length > 1 ? "" : "justify-center"}`}>
+                  <Stars rating={active.rating} size={22} />
                 </p>
               </motion.figure>
             </AnimatePresence>

@@ -46,7 +46,9 @@ export type ClinicCardData = {
   id: number;
   name: string;
   image?: string;
-  rating: number;
+  /** `null` without reviews. */
+  rating: number | null;
+  reviewCount: number;
   location: string;
   distance: string;
   badges: string[];
@@ -56,25 +58,23 @@ export type ClinicCardData = {
   freeShifts: Shift[];
 };
 
-export const toClinicCard = (clinic: ClinicListItem): ClinicCardData => {
-  const rating = Number(clinic.average_rating ?? clinic.ratings?.[0]?.rating ?? 0);
-  return {
-    id: clinic.id,
-    name: clinic.name,
-    image: imageUrls(clinic.images)[0],
-    rating: Number.isFinite(rating) ? rating : 0,
-    location: placeName(clinic),
-    distance: clinic.distance_from_city_center ?? "",
-    freeShifts: (clinic.available_shifts ?? []).filter((slot) => !slot.is_full).map((slot) => slot.shift),
-    badges: (clinic.insurances ?? []).map((insurance) => insurance.insurance_name),
-    amenities: facilityNames(clinic.facilities),
-    treatments: (clinic.treatments ?? []).map((treatment) => {
-      const code = treatmentCode(treatment);
-      const price = toPrice(treatment.price);
-      return {
-        name: code ? TREATMENT_LABELS[code] : (treatment.treatment_name ?? ""),
-        price: price === null ? "" : `$${price.toFixed(2)}`,
-      };
-    }),
-  };
-};
+export const toClinicCard = (clinic: ClinicListItem): ClinicCardData => ({
+  id: clinic.id,
+  name: clinic.name,
+  image: imageUrls(clinic.images)[0],
+  rating: clinic.average_rating,
+  reviewCount: clinic.review_count,
+  location: placeName(clinic),
+  distance: clinic.distance_from_city_center ?? "",
+  freeShifts: (clinic.available_shifts ?? []).filter((slot) => !slot.is_full).map((slot) => slot.shift),
+  badges: (clinic.insurances ?? []).map((insurance) => insurance.insurance_name),
+  amenities: facilityNames(clinic.facilities),
+  treatments: (clinic.treatments ?? []).map((treatment) => {
+    const code = treatmentCode(treatment);
+    const price = toPrice(treatment.price);
+    return {
+      name: code ? TREATMENT_LABELS[code] : (treatment.treatment_name ?? ""),
+      price: price === null ? "" : `$${price.toFixed(2)}`,
+    };
+  }),
+});

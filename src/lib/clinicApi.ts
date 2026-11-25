@@ -8,6 +8,7 @@ import {
 } from "./apiClient";
 import type { Infection, Shift } from "./clinicPortalApi";
 import type { ClinicSearch } from "./clinicSearch";
+import type { OwnReview } from "./reviewApi";
 
 export class ClinicApiError extends ApiClientError {
   constructor(message: string, status?: number) {
@@ -30,11 +31,6 @@ export type ClinicTreatment = {
   treatment_code?: string | null;
   price?: string;
   amount?: string;
-};
-
-export type ClinicRating = {
-  clinic: number;
-  rating: string;
 };
 
 export type ClinicFacility = {
@@ -75,12 +71,13 @@ type ClinicBase = {
   treatments: ClinicTreatment[];
   facilities: ClinicFacility[];
   insurances: ClinicInsurance[];
+  /** `null` without reviews. */
+  average_rating: number | null;
+  review_count: number;
 };
 
 export type ClinicListItem = ClinicBase & {
   distance_from_city_center: string;
-  ratings: ClinicRating[];
-  average_rating: number;
   /** Only in a search with a date. */
   available_shifts?: { shift: Shift; is_full: boolean }[];
 };
@@ -272,6 +269,9 @@ export type AppointmentListItem = {
   status: AppointmentStatus;
   total_price?: string;
   created_at: string;
+  /** I may write or change my review of this clinic. */
+  can_review: boolean;
+  my_review: OwnReview | null;
 };
 
 export type AppointmentSummary = {
@@ -292,10 +292,9 @@ type AppointmentListResponse = {
 
 export const CLINICS_PER_PAGE = 9; // as the API sends them
 
-export type ClinicPage = {
-  clinics: ClinicListItem[];
-  pagination: { page: number; pages: number; total: number; page_size: number };
-};
+export type PageInfo = { page: number; pages: number; total: number; page_size: number };
+
+export type ClinicPage = { clinics: ClinicListItem[]; pagination: PageInfo };
 
 /** One page of live clinics. With a date, only those free that day, with their `available_shifts`. */
 export const getClinics = async (search: ClinicSearch) => {
@@ -435,25 +434,6 @@ export const updateAppointmentStatus = async (
       formData,
       { accessToken }
     );
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const submitClinicRating = async (
-  clinicId: string | number,
-  rating: number,
-  accessToken?: string | null
-) => {
-  const formData = new FormData();
-  formData.append("clinic", String(clinicId));
-  formData.append("rating", String(rating));
-
-  try {
-    return await apiPostForm<ApiEnvelope<any>>("/clinics/rating/", formData, { accessToken });
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw new ClinicApiError(error.message, error.status);
