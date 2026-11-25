@@ -1,16 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, ChevronDown } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { changePassword, ApiError } from "../../../lib/authApi";
 import { useAuthStore } from "../../../store/authStore";
 
 const Setting = () => {
   const accessToken = useAuthStore((state) => state.accessToken);
-
-  const [language, setLanguage] = useState("English");
-  const [showDropdown, setShowDropdown] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -22,8 +19,6 @@ const Setting = () => {
 
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const languages = ["English", "Spanish", "French", "German", "Arabic", "Bengali"];
 
   const changePasswordMutation = useMutation({
     mutationFn: () =>
@@ -81,48 +76,6 @@ const Setting = () => {
 
   return (
     <div className="bg-gray-100 rounded-xl p-7">
-      {/* Language Preference */}
-      <div className="mb-7">
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Language Preference
-        </label>
-        <div className="relative w-64">
-          <button
-            onClick={() => setShowDropdown(!showDropdown)}
-            className="w-full flex items-center justify-between bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-700 hover:border-gray-300 transition-colors focus:outline-none"
-          >
-            {language}
-            <ChevronDown
-              className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${
-                showDropdown ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-
-          {showDropdown && (
-            <div className="absolute z-10 top-full left-0 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md overflow-hidden">
-              {languages.map((lang) => (
-                <button
-                  key={lang}
-                  onClick={() => {
-                    setLanguage(lang);
-                    setShowDropdown(false);
-                  }}
-                  className={`w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors ${
-                    language === lang ? "text-sky-500 font-medium" : "text-gray-700"
-                  }`}
-                >
-                  {lang}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Divider */}
-      <div className="border-t border-gray-200 mb-6" />
-
       {/* Change Password Header */}
       <h2 className="text-base font-semibold text-gray-800 mb-1">Change Password</h2>
       <p className="text-sm text-gray-500 mb-5">
