@@ -7,7 +7,7 @@ import {
   type ApiEnvelope,
 } from "./apiClient";
 import type { Infection, Shift } from "./clinicPortalApi";
-import type { ClinicSearchInput } from "./clinicSearch";
+import type { ClinicSearch } from "./clinicSearch";
 
 export class ClinicApiError extends ApiClientError {
   constructor(message: string, status?: number) {
@@ -290,23 +290,17 @@ type AppointmentListResponse = {
   data: AppointmentListItem[];
 };
 
-export const getClinics = async () => {
-  try {
-    const res = await apiGet<ApiEnvelope<{ clinics: ClinicListItem[] }>>("/clinics/");
-    return res.data;
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
+export const CLINICS_PER_PAGE = 9; // as the API sends them
+
+export type ClinicPage = {
+  clinics: ClinicListItem[];
+  pagination: { page: number; pages: number; total: number; page_size: number };
 };
 
-/** Live clinics by place, by free date, or both. With a date each clinic has its `available_shifts`. */
-export const searchClinics = async ({ date, location }: ClinicSearchInput) => {
+/** One page of live clinics. With a date, only those free that day, with their `available_shifts`. */
+export const getClinics = async (search: ClinicSearch) => {
   try {
-    const { clinics } = await apiGet<{ clinics: ClinicListItem[] }>("/clinic/search/", { params: { date, location } });
-    return { clinics };
+    return (await apiGet<ApiEnvelope<ClinicPage>>("/clinics/", { params: search })).data;
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw new ClinicApiError(error.message, error.status);

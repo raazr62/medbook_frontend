@@ -1,4 +1,4 @@
-import ClinicCard from "../../../components/clinic/ClinicCard";
+import ClinicCard, { CLINIC_GRID, ClinicCardSkeleton } from "../../../components/clinic/ClinicCard";
 import { toClinicCard } from "../../../lib/clinicDisplay";
 import { useFeaturedClinics } from "../../../lib/landingApi";
 
@@ -18,9 +18,9 @@ export default function FeaturedClinics({ title, subtitle }: { title: string; su
       </div>
 
       {/* Grid */}
-      <div aria-busy={isLoading} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 max-w-6xl mx-auto">
+      <div aria-busy={isLoading} className={`${CLINIC_GRID} max-w-6xl mx-auto`}>
         {isLoading
-          ? [1, 2, 3].map((item) => <div key={item} className="h-120 animate-pulse rounded-2xl bg-gray-100" />)
+          ? [1, 2, 3].map((item) => <ClinicCardSkeleton key={item} />)
           : clinics.map((clinic) => <ClinicCard key={clinic.id} clinic={clinic} />)}
       </div>
     </section>

@@ -1,98 +1,74 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Link, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import ClinicCard from "../../../components/clinic/ClinicCard";
+import ClinicCard, { CLINIC_GRID, ClinicCardSkeleton } from "../../../components/clinic/ClinicCard";
 import ClinicSearch from "../../../components/clinic/ClinicSearch";
-import { ClinicApiError, getClinics, searchClinics } from "../../../lib/clinicApi";
-import { toClinicCard, type ClinicCardData } from "../../../lib/clinicDisplay";
-import { clinicSearchPath, toSearchDate } from "../../../lib/clinicSearch";
+import Pagination from "../../../components/common/Pagination";
+import { CLINICS_PER_PAGE, ClinicApiError, getClinics } from "../../../lib/clinicApi";
+import { toClinicCard } from "../../../lib/clinicDisplay";
+import { CLINIC_SORTS, clinicSearchPath, readClinicSearch, toSearchDate, type ClinicSearchInput } from "../../../lib/clinicSearch";
 import { fromDateKey } from "../../../lib/clinicSlots";
 
 const containerVariants = {
   hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.15,
-    },
-  },
+  visible: { transition: { staggerChildren: 0.08 } },
 };
 
 const cardVariants = {
   hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } },
 };
 
-
-const filterOptions: string[] = ["All Dialysis", "Dialysis HD", "Dialysis HDF"];
-const sortOptions: string[] = ["Rating", "Distance", "Price"];
-
-const parseNumericValue = (val: unknown): number => {
-  if (val === null || val === undefined) return 0;
-  if (typeof val === "number") return isNaN(val) ? 0 : val;
-  const str = String(val).trim();
-  if (!str) return 0;
-  const match = str.match(/\d+(\.\d+)?/);
-  return match ? parseFloat(match[0]) : 0;
-};
-
-const getClinicMinPrice = (clinic: ClinicCardData): number => {
-  const prices = clinic.treatments
-    .map((t) => parseNumericValue(t.price))
-    .filter((p) => p > 0);
-  return prices.length > 0 ? Math.min(...prices) : Infinity;
-};
-
-const getClinicDistance = (clinic: ClinicCardData): number => {
-  const dist = parseNumericValue(clinic.distance);
-  return dist > 0 ? dist : Infinity;
-};
+const TREATMENT_FILTERS = ["", "HD", "HDF"] as const;
 
 function AllClinics() {
   const { t, i18n } = useTranslation();
-  const [activeFilter, setActiveFilter] = useState<string>("All Dialysis");
-  const [sortBy, setSortBy] = useState<string>("Rating");
+  const navigate = useNavigate();
   const [sortOpen, setSortOpen] = useState<boolean>(false);
   const sortRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
+  // The link holds the whole search, so it can be shared and Back works.
   const [searchParams] = useSearchParams();
-  const searchedLocation = searchParams.get("location")?.trim() ?? "";
-  const searchedDate = searchParams.get("date")?.trim() ?? "";
-  const search = { location: searchedLocation, date: searchedDate };
+  const search = readClinicSearch(searchParams);
+  const { location, date, treatment, sort } = search;
+  /** The same search with a change, from its first page. */
+  const pathWith = (change: ClinicSearchInput) => clinicSearchPath({ ...search, page: 1, ...change });
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, isPlaceholderData } = useQuery({
     queryKey: ["clinics", search],
-    queryFn: () => (searchedLocation || searchedDate ? searchClinics(search) : getClinics()),
+    queryFn: () => getClinics(search),
+    placeholderData: keepPreviousData,
     // A wrong date in the link won't get better by asking again.
     retry: (count, failure) => !(failure instanceof ClinicApiError && failure.status === 400) && count < 2,
   });
 
-  const clinics = useMemo(() => data?.clinics.map(toClinicCard) ?? [], [data?.clinics]);
+  const clinics = data?.clinics.map(toClinicCard) ?? [];
+  const pagination = data?.pagination;
 
-  const realDate = toSearchDate(searchedDate);
+  const realDate = toSearchDate(date);
   const dateText = realDate
     ? new Intl.DateTimeFormat(i18n.resolvedLanguage || "en", { dateStyle: "full" }).format(fromDateKey(realDate))
     : "";
   const none = () => {
-    if (clinics.length || !dateText) return t("clinic.public.none"); // hidden by the filter, or no date asked
-    return searchedLocation
-      ? t("search.noneInOn", { location: searchedLocation, date: dateText })
-      : t("search.noneOn", { date: dateText });
+    if (treatment || !dateText) return t("clinic.public.none");
+    return location ? t("search.noneInOn", { location, date: dateText }) : t("search.noneOn", { date: dateText });
   };
   const found = (count: number) => {
-    if (searchedLocation && dateText) return t("search.foundInOn", { count, location: searchedLocation, date: dateText });
+    if (location && dateText) return t("search.foundInOn", { count, location, date: dateText });
     if (dateText) return t("search.foundOn", { count, date: dateText });
-    if (searchedLocation) return t("clinic.public.foundIn", { count, location: searchedLocation });
+    if (location) return t("clinic.public.foundIn", { count, location });
     return t("clinic.public.found", { count });
   };
+
+  const lastPage = useRef(search.page);
+  useEffect(() => {
+    if (lastPage.current === search.page) return;
+    lastPage.current = search.page;
+    resultsRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [search.page]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -105,52 +81,32 @@ function AllClinics() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const sortedClinics = useMemo(() => {
-    const filtered = clinics.filter((clinic) => {
-      if (activeFilter === "All Dialysis") return true;
-      return clinic.treatments.some((treatment) => treatment.name === activeFilter);
-    });
-
-    return [...filtered].sort((a, b) => {
-      if (sortBy === "Rating") {
-        return b.rating - a.rating; // Highest rating first
-      }
-      if (sortBy === "Distance") {
-        return getClinicDistance(a) - getClinicDistance(b); // Closest first
-      }
-      if (sortBy === "Price") {
-        return getClinicMinPrice(a) - getClinicMinPrice(b); // Lowest price first
-      }
-      return 0;
-    });
-  }, [clinics, activeFilter, sortBy]);
-
   return (
     <div className="min-h-screen py-6">
       {/* A new search in the link refills the form. */}
       <ClinicSearch
-        key={`${searchedLocation}|${searchedDate}`}
-        location={searchedLocation}
+        key={`${location}|${date}`}
+        location={location}
         date={realDate ?? ""}
+        pathFor={pathWith}
         className="mb-8 border border-gray-100 !shadow-sm"
       />
 
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center gap-3 mb-6">
-        <span className="text-gray-700 font-medium text-sm">Filters</span>
+        <span className="text-gray-700 font-medium text-sm">{t("search.filters")}</span>
         <div className="flex flex-wrap items-center gap-2 bg-white border border-gray-200 rounded-3xl px-2 py-1.5 shadow-sm">
-          {filterOptions.map((filter) => (
+          {TREATMENT_FILTERS.map((code) => (
             <button
-              key={filter}
-              onClick={() => setActiveFilter(filter)}
-              className="px-4 py-1.5 rounded-full text-sm font-medium transition-all"
-              style={
-                activeFilter === filter
-                  ? { background: "linear-gradient(135deg, #38bdf8, #0ea5e9)", color: "white" }
-                  : { color: "#6b7280", background: "transparent" }
-              }
+              key={code}
+              type="button"
+              aria-pressed={treatment === code}
+              onClick={() => navigate(pathWith({ treatment: code }))}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all cursor-pointer ${
+                treatment === code ? "bg-linear-to-br from-sky-400 to-sky-500 text-white" : "text-gray-500"
+              }`}
             >
-              {filter}
+              {code ? t(`account.bookings.treatments.${code}`) : t("search.allDialysis")}
             </button>
           ))}
         </div>
@@ -159,18 +115,28 @@ function AllClinics() {
       <div className="h-px w-auto bg-gray-200/60 mt-5 mb-5"></div>
 
       {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h2 aria-live="polite" className="min-w-0 text-xl font-semibold break-words text-gray-800">
-          {data && found(sortedClinics.length)}
-        </h2>
+      <div ref={resultsRef} className="flex scroll-mt-28 flex-wrap items-center justify-between gap-3 mb-6">
+        <div aria-live="polite" className="min-w-0">
+          <h2 className="text-xl font-semibold break-words text-gray-800">{pagination && found(pagination.total)}</h2>
+          {pagination && pagination.pages > 1 && (
+            <p className="mt-1 text-sm text-gray-500">
+              {t("pagination.range", {
+                from: (pagination.page - 1) * pagination.page_size + 1,
+                to: Math.min(pagination.page * pagination.page_size, pagination.total),
+                total: pagination.total,
+              })}
+            </p>
+          )}
+        </div>
         <div ref={sortRef} className="relative">
           <button
             type="button"
+            aria-expanded={sortOpen}
             onClick={() => setSortOpen((v) => !v)}
             className="flex items-center gap-1.5 text-sm text-gray-600 font-medium hover:text-gray-900 transition-colors cursor-pointer"
           >
-            Sort by:{" "}
-            <span className="text-gray-800 font-semibold">{sortBy}</span>
+            {t("search.sortBy")}{" "}
+            <span className="text-gray-800 font-semibold">{t(`search.sorts.${sort}`)}</span>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${sortOpen ? "rotate-180" : ""}`}
@@ -185,22 +151,22 @@ function AllClinics() {
             </svg>
           </button>
           {sortOpen && (
-            <div className="absolute right-0 top-8 bg-white border border-gray-100 shadow-xl rounded-xl overflow-hidden z-20 w-36 py-1">
-              {sortOptions.map((opt) => (
+            <div className="absolute end-0 top-8 bg-white border border-gray-100 shadow-xl rounded-xl overflow-hidden z-20 w-36 py-1">
+              {CLINIC_SORTS.map((option) => (
                 <button
-                  key={opt}
+                  key={option}
                   type="button"
                   onClick={() => {
-                    setSortBy(opt);
                     setSortOpen(false);
+                    navigate(pathWith({ sort: option }));
                   }}
-                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors cursor-pointer ${
-                    sortBy === opt
+                  className={`w-full text-start px-4 py-2.5 text-sm transition-colors cursor-pointer ${
+                    sort === option
                       ? "bg-sky-50 text-sky-600 font-semibold"
                       : "text-gray-700 hover:bg-sky-50 hover:text-sky-500"
                   }`}
                 >
-                  {opt}
+                  {t(`search.sorts.${option}`)}
                 </button>
               ))}
             </div>
@@ -212,27 +178,27 @@ function AllClinics() {
 
       {/* Cards Grid */}
       {isLoading && (
-        <div className="text-center text-gray-500 font-medium py-10">
-          Loading clinics...
+        <div aria-busy aria-label={t("common.loading")} className={CLINIC_GRID}>
+          {Array.from({ length: CLINICS_PER_PAGE }, (_, index) => <ClinicCardSkeleton key={index} />)}
         </div>
       )}
 
       {isError && (
         <div className="text-center text-red-500 font-medium py-10">
-          {error instanceof Error ? error.message : "Unable to load clinics."}
+          {error instanceof Error ? error.message : t("search.failed")}
         </div>
       )}
 
-      {!isLoading && !isError && sortedClinics.length === 0 && (
+      {data && !clinics.length && (
         <div className="text-center text-gray-500 font-medium py-10">
           <p>{none()}</p>
           <div className="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1">
-            {searchedDate && searchedLocation && (
-              <Link to={clinicSearchPath({ location: searchedLocation })} className="text-sm font-semibold text-sky-600 hover:underline">
-                {t("search.anyDate", { location: searchedLocation })}
+            {date && location && (
+              <Link to={pathWith({ date: "" })} className="text-sm font-semibold text-sky-600 hover:underline">
+                {t("search.anyDate", { location })}
               </Link>
             )}
-            {(searchedDate || searchedLocation) && (
+            {(date || location || treatment) && (
               <Link to={clinicSearchPath({})} className="text-sm font-semibold text-sky-600 hover:underline">
                 {t("clinic.public.showAll")}
               </Link>
@@ -241,18 +207,24 @@ function AllClinics() {
         </div>
       )}
 
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-      >
-        {sortedClinics.map((clinic) => (
-          <motion.div key={clinic.id} variants={cardVariants}>
-            <ClinicCard clinic={clinic} date={realDate ?? undefined} />
-          </motion.div>
-        ))}
-      </motion.div>
+      {clinics.length > 0 && (
+        <motion.div
+          key={JSON.stringify([pagination, clinics[0].id])}
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          aria-busy={isPlaceholderData}
+          className={`${CLINIC_GRID} transition-opacity ${isPlaceholderData ? "opacity-60" : ""}`}
+        >
+          {clinics.map((clinic) => (
+            <motion.div key={clinic.id} variants={cardVariants}>
+              <ClinicCard clinic={clinic} date={realDate ?? undefined} />
+            </motion.div>
+          ))}
+        </motion.div>
+      )}
+
+      {pagination && <Pagination page={pagination.page} pages={pagination.pages} pathFor={(page) => pathWith({ page })} />}
     </div>
   );
 }

@@ -586,6 +586,9 @@
       "foundIn_one": "{{count}} clinic in {{location}}",
       "foundIn_other": "{{count}} clinics in {{location}}",
       "none": "No clinics found.",
+      "more": "+{{count}} more",
+      "perTreatment": "Per treatment",
+      "details": "Details",
       "showAll": "Show all clinics",
       "directions": "Get directions",
       "mapLabel": "Map showing {{name}}",
@@ -599,7 +602,23 @@
     "next": "Next month",
     "failed": "Availability could not be loaded."
   },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{number}}",
+    "range": "Showing {{from}}–{{to}} of {{total}}"
+  },
   "search": {
+    "filters": "Filters",
+    "allDialysis": "All Dialysis",
+    "sortBy": "Sort by:",
+    "sorts": {
+      "rating": "Rating",
+      "distance": "Distance",
+      "price": "Price"
+    },
+    "failed": "Unable to load clinics.",
     "location": "Clinic Location",
     "locationPlaceholder": "City, country or clinic",
     "date": "Available Date",

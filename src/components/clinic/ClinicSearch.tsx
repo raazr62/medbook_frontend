@@ -2,13 +2,19 @@ import { useId, useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { clinicSearchPath } from "../../lib/clinicSearch";
+import { clinicSearchPath, type ClinicSearchInput } from "../../lib/clinicSearch";
 import { dateKey } from "../../lib/clinicSlots";
 
-type Props = { location?: string; date?: string; className?: string };
+type Props = {
+  location?: string;
+  date?: string;
+  /** Where a search leads, e.g. to keep the filters of the page it is on. */
+  pathFor?: (search: ClinicSearchInput) => string;
+  className?: string;
+};
 
 /** Find clinics by place, by free date, or both. Empty fields are simply left out. */
-export default function ClinicSearch({ location: startLocation = "", date: startDate = "", className = "" }: Props) {
+export default function ClinicSearch({ location: startLocation = "", date: startDate = "", pathFor = clinicSearchPath, className = "" }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const id = useId();
@@ -17,7 +23,7 @@ export default function ClinicSearch({ location: startLocation = "", date: start
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    navigate(clinicSearchPath({ location, date }));
+    navigate(pathFor({ location, date }));
   };
 
   const field = "flex min-w-0 flex-1 flex-col px-4 py-3 sm:py-2";
