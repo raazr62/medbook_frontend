@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { Building2, Check, ShieldCheck, Sparkles, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import Steps from "../../../components/common/Steps";
 import { useMyClinic } from "../../../lib/clinicPortalApi";
 import { useAuthStore } from "../../../store/authStore";
 import ApplicationSteps from "./register/ApplicationSteps";
@@ -88,16 +89,7 @@ export default function ListYourClinic() {
                 </div>
               )}
 
-              <ol className="mb-2 flex items-center justify-between gap-2 text-xs font-semibold">
-                {STEPS.map((key, index) => (
-                  <li key={key} aria-current={step === index + 1 ? "step" : undefined} className={step > index ? "text-sky-600" : "text-gray-400"}>
-                    {index + 1}. {t(`clinic.register.steps.${key}`)}
-                  </li>
-                ))}
-              </ol>
-              <div className="mb-6 h-2 w-full overflow-hidden rounded-full bg-gray-100">
-                <div className="h-full rounded-full bg-sky-500 transition-all duration-300" style={{ width: `${(step / 3) * 100}%` }} />
-              </div>
+              <Steps labels={STEPS.map((key) => t(`clinic.register.steps.${key}`))} current={step} />
 
               {!isOwner ? (
                 <OwnerStep />

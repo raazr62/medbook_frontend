@@ -12,7 +12,7 @@ import {
 } from "../../../../lib/clinicPortalApi";
 import { errorMessage } from "../../../../lib/errorMessage";
 import { useLiveEditGuard } from "./liveEdit";
-import { Alert, Card, EmptyState } from "./ui";
+import { Alert, Card, EmptyState } from "../../../../components/common/ui";
 
 const iconButton =
   "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-white/95 text-gray-700 shadow-sm transition hover:bg-white disabled:opacity-40";

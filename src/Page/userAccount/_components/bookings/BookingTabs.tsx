@@ -1,5 +1,5 @@
-import { BOOKING_TABS, type BookingTabId } from "./bookingModel";
-import { useBookingText } from "./useBookingText";
+import { BOOKING_TABS, type BookingTabId } from "../../../../components/booking/bookingModel";
+import { useBookingText } from "../../../../components/booking/useBookingText";
 
 type Props = {
   active: BookingTabId;

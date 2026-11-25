@@ -1,16 +1,16 @@
 import { AlertCircle, ArrowRight, BedDouble, CalendarCheck, CheckCircle2, Stethoscope } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { AppointmentListItem, AppointmentSummary } from "../../../../lib/clinicApi";
+import { useBookingText } from "../../../../components/booking/useBookingText";
+import type { Booking, BookingSummary } from "../../../../lib/bookingApi";
 import type { MyClinic } from "../../../../lib/clinicPortalApi";
-import { useBookingText } from "../bookings/useBookingText";
 import type { ClinicTab } from "../../ClinicOwnerPortal";
 import { ReviewHistory } from "./ReviewPanel";
-import { Button, Card, EmptyState } from "./ui";
+import { Button, Card, EmptyState } from "../../../../components/common/ui";
 
 type Props = {
   clinic: MyClinic;
-  appointments: AppointmentListItem[];
-  summary?: AppointmentSummary;
+  appointments: Booking[];
+  summary?: BookingSummary;
   onTab: (tab: ClinicTab) => void;
 };
 
@@ -52,7 +52,7 @@ export default function ClinicOverview({ clinic, appointments, summary, onTab }:
                 <li key={item.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-gray-900">{item.patient_detail?.full_name ?? t("clinic.bookings.unknownPatient")}</p>
-                    <p className="text-xs text-gray-500">{dates((item.schedules ?? []).map((s) => s.treatment_date).sort())}</p>
+                    <p className="text-xs text-gray-500">{dates((item.schedules ?? []).map((s) => s.treatment_date))}</p>
                   </div>
                   <Button tone="soft" onClick={() => onTab("appointments")}>{t("clinic.overview.open")}</Button>
                 </li>

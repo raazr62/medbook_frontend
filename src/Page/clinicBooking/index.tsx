@@ -4,6 +4,7 @@ import ClinicNotice from "../../components/clinic/ClinicNotice";
 import ProtectedRoute from "../../components/common/ProtectedRoute";
 import { bookableTreatments } from "../../lib/clinicDisplay";
 import { toSearchDate } from "../../lib/clinicSearch";
+import { useBookings } from "../../lib/bookingApi";
 import { useOpenShifts } from "../../lib/clinicSlots";
 import { useClinicDetails } from "../../lib/useClinicDetails";
 import { useSessionCheck } from "../../lib/useSessionCheck";
@@ -17,8 +18,9 @@ const BookingPage = () => {
   const clinicId = /^\d+$/.test(param) ? param : null;
   const { clinic, isLoading, isError, isUnavailable, refetch } = useClinicDetails(clinicId);
   const session = useSessionCheck();
-  // The form starts with the searched date, so its free shifts have to be known first.
+  // The form starts with the searched date, so it has to be known first whether it is free.
   const slots = useOpenShifts(clinic?.id);
+  const bookings = useBookings();
   const date = toSearchDate(searchParams.get("date"));
 
   if (!clinicId) return <ClinicNotice title={t("booking.chooseClinicTitle")} text={t("booking.chooseClinicText")} />;
@@ -38,10 +40,10 @@ const BookingPage = () => {
     <ProtectedRoute message={t("booking.signInFirst")}>
       {session.isError ? (
         <ClinicNotice title={t("booking.sessionFailed")} onRetry={() => session.refetch()} />
-      ) : session.isSuccess && !slots.isLoading ? (
+      ) : session.isSuccess && !slots.isLoading && !bookings.isLoading ? (
         <div className="mt-38">
           {/* A new clinic starts a new form. */}
-          <BookingForm key={`${clinic.id}-${date}`} clinic={clinic} date={date} />
+          <BookingForm key={`${clinic.id}-${date}`} clinic={clinic} date={date} profile={session.data} />
         </div>
       ) : (
         loading

@@ -2,7 +2,7 @@ import { Save, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { errorMessage } from "../../../../lib/errorMessage";
 import type { useClinicForm } from "./useClinicForm";
-import { Alert, Button } from "./ui";
+import { Alert, Button } from "../../../../components/common/ui";
 
 type Props = Pick<ReturnType<typeof useClinicForm>, "save" | "saved" | "discard"> & { isChanged: boolean };
 

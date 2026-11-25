@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
-import { tabById, type BookingTabId } from "./bookingModel";
-import { useBookingText } from "./useBookingText";
+import { tabById, type BookingTabId } from "../../../../components/booking/bookingModel";
+import { useBookingText } from "../../../../components/booking/useBookingText";
 
 const BookingEmptyState = ({ tab }: { tab: BookingTabId }) => {
   const { t, tabEmpty } = useBookingText();

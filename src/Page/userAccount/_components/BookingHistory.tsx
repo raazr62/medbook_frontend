@@ -1,18 +1,11 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getAppointments } from "../../../lib/clinicApi";
-import { useAuthStore } from "../../../store/authStore";
+import { BOOKING_TABS, defaultTab, tabOf, type BookingTabId } from "../../../components/booking/bookingModel";
+import { useBookingText } from "../../../components/booking/useBookingText";
+import { useBookings } from "../../../lib/bookingApi";
 import BookingCard from "./bookings/BookingCard";
 import BookingEmptyState from "./bookings/BookingEmptyState";
 import BookingTabs from "./bookings/BookingTabs";
 import PopularDestinations from "./bookings/PopularDestinations";
-import {
-  BOOKING_TABS,
-  defaultTab,
-  mapAppointmentToBooking,
-  type BookingTabId,
-} from "./bookings/bookingModel";
-import { useBookingText } from "./bookings/useBookingText";
 
 const BookingListSkeleton = ({ label }: { label: string }) => (
   <div className="flex flex-col gap-4" aria-busy="true" aria-label={label}>
@@ -24,26 +17,21 @@ const BookingListSkeleton = ({ label }: { label: string }) => (
 
 const BookingHistory = () => {
   const { t, tabLabel } = useBookingText();
-  const accessToken = useAuthStore((state) => state.accessToken);
   const [selectedTab, setSelectedTab] = useState<BookingTabId | null>(null);
   const [reviewAlert, setReviewAlert] = useState<string | null>(null);
 
-  const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["appointments", accessToken],
-    queryFn: () => getAppointments(accessToken),
-  });
-
-  const bookings = useMemo(() => (data?.data ?? []).map(mapAppointmentToBooking), [data]);
+  const { data, isLoading, isError, error } = useBookings();
+  const bookings = useMemo(() => data?.data ?? [], [data]);
 
   const counts = useMemo(() => {
     const result = Object.fromEntries(BOOKING_TABS.map((tab) => [tab.id, 0])) as Record<BookingTabId, number>;
-    bookings.forEach((booking) => (result[booking.tab] += 1));
+    bookings.forEach((booking) => (result[tabOf(booking).id] += 1));
     return result;
   }, [bookings]);
 
   // Until the patient picks a tab, open the most relevant one.
   const activeTab = selectedTab ?? defaultTab(counts);
-  const visibleBookings = bookings.filter((booking) => booking.tab === activeTab);
+  const visibleBookings = bookings.filter((booking) => tabOf(booking).id === activeTab);
 
   const showAlert = (message: string) => {
     setReviewAlert(message);

@@ -28,6 +28,12 @@ export const monthsUntil = (key: string) => {
   return (date.getFullYear() - now.getFullYear()) * 12 + date.getMonth() - now.getMonth();
 };
 
+/** Clinics need two days' notice (apps/appoinment/limits.py); the API decides by the hour. */
+export const firstBookableDay = () => {
+  const now = new Date();
+  return dateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2));
+};
+
 export const useOpenShifts = (clinicId?: number) => {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["booked-slots", clinicId],
@@ -45,5 +51,5 @@ export const useOpenShifts = (clinicId?: number) => {
       !data || key < first || key > last ? [] : SHIFTS.filter((shift) => !unavailable.has(`${key} ${shift}`));
   }, [data]);
 
-  return { isLoading, isError, refetch, shiftsOn };
+  return { isLoading, isError, refetch, shiftsOn, times: data?.shift_times ?? {}, rules: data?.rules };
 };

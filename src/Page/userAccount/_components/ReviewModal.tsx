@@ -1,10 +1,10 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { createPortal } from "react-dom";
+import { useId, useState, type FormEvent } from "react";
 import { Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import Dialog from "../../../components/common/Dialog";
+import { Alert, Button } from "../../../components/common/ui";
 import { errorMessage } from "../../../lib/errorMessage";
 import { MAX_REVIEW_LENGTH, useSaveReview, type OwnReview } from "../../../lib/reviewApi";
-import { Alert, Button } from "./clinic/ui";
 
 type Props = {
   clinicId: number;
@@ -19,24 +19,12 @@ type Props = {
 export default function ReviewModal({ clinicId, clinicName, review, onClose, onSaved }: Props) {
   const { t } = useTranslation();
   const id = useId();
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [rating, setRating] = useState(review?.rating ?? 0);
   const [hovered, setHovered] = useState(0);
   const [comment, setComment] = useState(review?.comment ?? "");
   const [starsMissing, setStarsMissing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const save = useSaveReview(clinicId);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    dialog?.querySelector<HTMLInputElement>("input:checked")?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, []);
 
   const send = (next: { rating: number; comment: string } | null, message: string) =>
     save.mutate(next, {
@@ -52,16 +40,8 @@ export default function ReviewModal({ clinicId, clinicName, review, onClose, onS
     if (rating) send({ rating, comment: comment.trim() }, t("reviews.saved"));
   };
 
-  return createPortal(
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={`${id}-title`}
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!save.isPending) onClose();
-      }}
-      className="m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl backdrop:bg-black/50 sm:p-8"
-    >
+  return (
+    <Dialog labelledBy={`${id}-title`} onClose={onClose} isBusy={save.isPending}>
       <form onSubmit={submit} noValidate>
         <h2 id={`${id}-title`} className="text-xl font-semibold text-gray-900">
           {review ? t("reviews.editTitle") : t("reviews.writeTitle")}
@@ -129,7 +109,6 @@ export default function ReviewModal({ clinicId, clinicName, review, onClose, onS
           <Button type="submit" disabled={save.isPending}>{save.isPending ? t("reviews.saving") : t("reviews.save")}</Button>
         </div>
       </form>
-    </dialog>,
-    document.body,
+    </Dialog>
   );
 }

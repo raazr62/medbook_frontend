@@ -15,6 +15,7 @@ import ForgotPassword from "../Page/auth/ForgotPassword";
 import ResetPassword from "../Page/auth/ResetPassword";
 import ClinicDetails from "../Page/ClinicDetails";
 import BookingPage from "../Page/clinicBooking";
+import BookingDetailsPage from "../Page/booking";
 import UserAccount from "../Page/userAccount";
 import ClinicDashboard from "../Page/clinicDashboard";
 import ResourcePage from "../Page/resources";
@@ -22,8 +23,6 @@ import { resourceLinks } from "../Page/resources/resourceData";
 import LoadingFallback from "../components/common/LoadingFallback";
 import RouteErrorBoundary from "../components/common/RouteErrorBoundary";
 import ProtectedRoute from "../components/common/ProtectedRoute";
-import BillingSuccess from "../Page/billing/BillingSuccess";
-import BillingCancel from "../Page/billing/BillingCancel";
 
 /* -------------------- ROUTER -------------------- */
 const router = createBrowserRouter([
@@ -197,18 +196,12 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: "/billing/success",
+        path: "/booking/:id",
         element: (
           <Suspense fallback={<LoadingFallback />}>
-            <BillingSuccess />
-          </Suspense>
-        ),
-      },
-      {
-        path: "/billing/cancel",
-        element: (
-          <Suspense fallback={<LoadingFallback />}>
-            <BillingCancel />
+            <ProtectedRoute>
+              <BookingDetailsPage />
+            </ProtectedRoute>
           </Suspense>
         ),
       },

@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { clinicSearchPath, type ClinicSearchInput } from "../../lib/clinicSearch";
-import { dateKey } from "../../lib/clinicSlots";
+import { firstBookableDay } from "../../lib/clinicSlots";
 
 type Props = {
   location?: string;
@@ -56,7 +56,7 @@ export default function ClinicSearch({ location: startLocation = "", date: start
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          min={dateKey(new Date())}
+          min={firstBookableDay()}
           className={`${input} [color-scheme:light]`}
         />
       </div>

@@ -5,7 +5,7 @@ import { bookingPath, toSearchDate } from "../../../lib/clinicSearch";
 import { formatMoney, toPrice } from "../../../lib/money";
 
 export default function BookingPanel({ clinic }: { clinic: ClinicDetailsItem }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const price = toPrice(clinic.per_treatment_price);
 
@@ -23,6 +23,7 @@ export default function BookingPanel({ clinic }: { clinic: ClinicDetailsItem }) 
       >
         Book Now
       </Link>
+      <p className="text-center text-xs text-gray-500">{t("booking.payAtClinic")}</p>
     </div>
   );
 }

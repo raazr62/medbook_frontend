@@ -134,7 +134,7 @@ type ClinicEnvelope = ApiEnvelope<{ clinic: MyClinic | null }>;
 
 export const myClinicKey = (userId?: number) => ["my-clinic", userId] as const;
 // Document links in the response stop working after 10 minutes.
-const REFRESH_MS = 8 * 60 * 1000;
+export const DOCUMENT_REFRESH_MS = 8 * 60 * 1000;
 
 export const useMyClinic = () => {
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -143,7 +143,7 @@ export const useMyClinic = () => {
     queryKey: myClinicKey(user?.id),
     queryFn: async () => (await apiGet<ClinicEnvelope>("/clinics/me/", { accessToken })).data.clinic,
     enabled: Boolean(accessToken) && user?.role === "CLINIC_OWNER",
-    refetchInterval: REFRESH_MS,
+    refetchInterval: DOCUMENT_REFRESH_MS,
   });
 };
 
@@ -225,6 +225,8 @@ export type AvailabilitySettings = {
     capacity: number;
   }[];
   blackout_dates: { id: number; date: string; reason: string }[];
+  /** Booked before the clinic closed the day or the shift. */
+  closed_bookings: { booking: number; number: string; date: string; shift: Shift }[];
 };
 
 const availabilityKey = (userId?: number) => ["my-clinic-availability", userId] as const;

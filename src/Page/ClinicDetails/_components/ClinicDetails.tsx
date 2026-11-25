@@ -9,6 +9,7 @@ import ReviewList from "../../../components/clinic/ReviewList";
 import Score from "../../../components/clinic/Score";
 import type { ClinicDetailsItem, ClinicPaymentMethod } from "../../../lib/clinicApi";
 import { facilityNames, placeName } from "../../../lib/clinicDisplay";
+import ShiftTimes from "../../../components/calendar/ShiftTimes";
 import { toSearchDate } from "../../../lib/clinicSearch";
 import { useOpenShifts } from "../../../lib/clinicSlots";
 
@@ -163,6 +164,7 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
                 startAt={date}
                 selected={date && slots.shiftsOn(date).length ? new Set([date]) : undefined}
               />
+              <ShiftTimes times={slots.times} />
             </div>
 
             <hr className="border-gray-100" />
@@ -170,7 +172,7 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
             {/* Accepted payment method */}
             <div>
               <h2 className="text-base font-semibold text-gray-800 mb-3">Accepted payment method</h2>
-              <div className="flex items-center gap-6">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 {paymentMethods.map((label, index) => (
                   <div key={`${label}-${index}`} className="flex items-center gap-1.5">
                     {label === "Cash" ? <CashIcon /> : label === "Bank Transfers" ? <BankIcon /> : <CardIcon />}

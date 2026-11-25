@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { EyeOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LiveEditContext } from "./liveEdit";
-import { Button } from "./ui";
+import { Button } from "../../../../components/common/ui";
 
 /** Asks once before an edit that hides a live clinic until it is re-approved. */
 export default function LiveEditGuard({ isLive, children }: { isLive: boolean; children: ReactNode }) {

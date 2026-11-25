@@ -1,14 +1,12 @@
 import {
   apiGet,
   apiPostForm,
-  apiPatchForm,
   apiDelete,
   ApiClientError,
   type ApiEnvelope,
 } from "./apiClient";
 import type { Infection, Shift } from "./clinicPortalApi";
 import type { ClinicSearch } from "./clinicSearch";
-import type { OwnReview } from "./reviewApi";
 
 export class ClinicApiError extends ApiClientError {
   constructor(message: string, status?: number) {
@@ -93,201 +91,25 @@ export type ClinicDetailsItem = ClinicBase & {
   availabilities: ClinicAvailability[];
 };
 
-export type AppointmentPatientDetail = {
-  full_name: string;
-  email: string;
-  phone: string;
-  birth_date: string;
-  language: string;
-};
-
-export type AppointmentSchedule = {
-  treatment_date: string;
-  shift: "morning" | "afternoon" | "evening";
-};
-
-export type AppointmentHealthStatus = {
-  hivpositive: boolean;
-  hvbpositive?: boolean;
-  hbvpositive?: boolean;
-  hcvpositive: boolean;
-};
-
-export type AppointmentInsurance = {
-  ehic_holder: boolean;
-  ghic_holder: boolean;
-};
-
-export type AppointmentTreatmentType = {
-  treatment_type: "HD" | "HDF" | string;
-};
-
-export type AppointmentCarePartner = {
-  bringing_partner: boolean;
-};
-
-export type AppointmentHomeClinic = {
-  clinic_name: string;
-  home_clinic_consultant_name: string;
-  /** ISO 3166 code, or empty. */
-  country: string;
-};
-
-export type AppointmentPayload = {
-  clinic: string | number;
-  patient_detail: AppointmentPatientDetail;
-  schedules: AppointmentSchedule[];
-  health_status: AppointmentHealthStatus;
-  insurance: AppointmentInsurance;
-  treatment_type: AppointmentTreatmentType;
-  care_partner: AppointmentCarePartner;
-  home_clinic: AppointmentHomeClinic;
-  medical_reports?: File | null;
-};
-
-export type AppointmentResponseData = {
-  id: number;
-  user: number;
-  clinic: number;
-  appointment_id: string;
-  schedules: {
-    id: number;
-    appointment: number;
-    treatment_date: string;
-    shift: string;
-  }[];
-  patient_detail: AppointmentPatientDetail & {
-    id: number;
-    appointment: number;
-  };
-  health_status: {
-    id: number;
-    appointment: number;
-    hivpositive: boolean;
-    hvbpositive: boolean;
-    hcvpositive: boolean;
-  };
-  insurance: {
-    id: number;
-    appointment: number;
-    ehic_holder: boolean;
-    ghic_holder: boolean;
-  };
-  treatment_type: {
-    id: number;
-    appointment: number;
-    treatment_type: string;
-  };
-  care_partner: {
-    id: number;
-    appointment: number;
-    bringing_partner: boolean;
-  };
-  home_clinic: {
-    id: number;
-    appointment: number;
-    clinic_name: string;
-    home_clinic_consultant_name: string;
-    country: string;
-  };
-  medical_reports?: {
-    id: number;
-    appointment: number;
-    file_url: string;
-  }[];
-  status: string;
-  created_at: string;
-};
-
-export type AppointmentListSchedule = {
-  id: number;
-  appointment: number;
-  treatment_date: string;
-  shift: "morning" | "afternoon" | "evening" | string;
-};
-
 export type BookedSlot = {
   treatment_date: string;
-  shift: "morning" | "afternoon" | "evening" | string;
+  shift: Shift;
+};
+
+/** The numbers of the booking rules. */
+export type BookingRules = {
+  notice_hours: number;
+  respond_hours: number;
+  cancel_hours: number;
+  max_sessions: number;
+  max_reports: number;
 };
 
 type BookedSlotsResponse = {
-  clinic_id: string;
-  count: number;
   booked_slots: BookedSlot[];
-};
-
-export type AppointmentStatus = "pending" | "confirmed" | "completed" | "cancelled";
-
-export type AppointmentListItem = {
-  id: number;
-  user: number;
-  clinic: number | null;
-  clinic_name: string | null;
-  clinic_location: string;
-  appointment_id: string;
-  schedules: AppointmentListSchedule[];
-  patient_detail: AppointmentPatientDetail & {
-    id: number;
-    appointment: number;
-  } | null;
-  health_status: {
-    id: number;
-    appointment: number;
-    hivpositive: boolean;
-    hvbpositive: boolean;
-    hcvpositive: boolean;
-  } | null;
-  insurance: {
-    id: number;
-    appointment: number;
-    ehic_holder: boolean;
-    ghic_holder: boolean;
-  } | null;
-  treatment_type: {
-    id: number;
-    appointment: number;
-    treatment_type: "HD" | "HDF" | string;
-  } | null;
-  care_partner: {
-    id: number;
-    appointment: number;
-    bringing_partner: boolean;
-  } | null;
-  home_clinic: {
-    id: number;
-    appointment: number;
-    clinic_name: string;
-    home_clinic_consultant_name: string;
-    country: string;
-  } | null;
-  medical_reports: {
-    id: number;
-    appointment: number;
-    file_url: string;
-  }[];
-  status: AppointmentStatus;
-  total_price?: string;
-  created_at: string;
-  /** I may write or change my review of this clinic. */
-  can_review: boolean;
-  my_review: OwnReview | null;
-};
-
-export type AppointmentSummary = {
-  total: number;
-  pending: number;
-  confirmed: number;
-  completed: number;
-  cancelled: number;
-};
-
-type AppointmentListResponse = {
-  message: string;
-  count: number;
-  summary?: AppointmentSummary;
-  total_appointments?: number;
-  data: AppointmentListItem[];
+  /** Only of shifts whose times the clinic entered. */
+  shift_times: Partial<Record<Shift, { start: string; end: string }>>;
+  rules: BookingRules;
 };
 
 export const CLINICS_PER_PAGE = 9; // as the API sends them
@@ -326,28 +148,6 @@ export const getClinicDetails = async (clinicId: string | number) => {
   }
 };
 
-/**
- * GET /appointments/ answers { success, data: { summary, count, data: [...] } }.
- * Unwrap the envelope here so pages get { count, data: [...] } and never
- * see the nested shape.
- */
-export const getAppointments = async (
-  accessToken?: string | null
-): Promise<AppointmentListResponse> => {
-  try {
-    const res = await apiGet<ApiEnvelope<AppointmentListResponse>>("/appointments/", {
-      accessToken,
-    });
-    const payload = res.data;
-    return { ...payload, data: Array.isArray(payload?.data) ? payload.data : [] };
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
 export const getBookedSlots = async (clinicId: string | number) => {
   try {
     return await apiGet<BookedSlotsResponse>(
@@ -361,115 +161,6 @@ export const getBookedSlots = async (clinicId: string | number) => {
   }
 };
 
-
-
-// Book appointment API
-export const createAppointment = async (
-  payload: AppointmentPayload,
-  accessToken?: string | null
-) => {
-  const formData = new FormData();
-
-  formData.append("clinic", String(payload.clinic));
-  formData.append("patient_detail", JSON.stringify(payload.patient_detail));
-  formData.append("schedules", JSON.stringify(payload.schedules));
-  formData.append(
-    "health_status",
-    JSON.stringify({
-      hivpositive: Boolean(payload.health_status.hivpositive),
-      hvbpositive: Boolean(payload.health_status.hvbpositive ?? payload.health_status.hbvpositive),
-      hcvpositive: Boolean(payload.health_status.hcvpositive),
-    })
-  );
-  formData.append("insurance", JSON.stringify(payload.insurance));
-  formData.append("treatment_type", JSON.stringify(payload.treatment_type));
-  formData.append("care_partner", JSON.stringify(payload.care_partner));
-  formData.append("home_clinic", JSON.stringify(payload.home_clinic));
-
-  if (payload.medical_reports) {
-    formData.append(
-      "medical_reports",
-      payload.medical_reports,
-      payload.medical_reports.name
-    );
-  }
-
-  try {
-    return await apiPostForm<ApiEnvelope<AppointmentResponseData>>("/appointments/", formData, { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const getAppointmentDetails = async (
-  appointmentId: string | number,
-  accessToken?: string | null
-) => {
-  try {
-    return await apiGet<ApiEnvelope<AppointmentListItem>>(`/appointments/${appointmentId}/`, {
-      accessToken,
-    });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const updateAppointmentStatus = async (
-  appointmentId: string | number,
-  status: AppointmentStatus,
-  accessToken?: string | null
-) => {
-  const formData = new FormData();
-  formData.append("status", status);
-
-  try {
-    return await apiPatchForm<ApiEnvelope<AppointmentListItem>>(
-      `/appointments/${appointmentId}/`,
-      formData,
-      { accessToken }
-    );
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const checkoutAppointment = async (
-  payload: {
-    appointment_id: string | number;
-    success_url: string;
-    cancel_url: string;
-    price_id?: string;
-  },
-  accessToken?: string | null
-) => {
-  const formData = new FormData();
-  formData.append("appointment_id", String(payload.appointment_id));
-  formData.append("success_url", payload.success_url);
-  formData.append("cancel_url", payload.cancel_url);
-  if (payload.price_id) formData.append("price_id", payload.price_id);
-
-  try {
-    return await apiPostForm<ApiEnvelope<{ url?: string; session_id?: string }>>(
-      "/checkout/appointment/",
-      formData,
-      { accessToken }
-    );
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
 
 export const getClinicStats = async () => {
   try {

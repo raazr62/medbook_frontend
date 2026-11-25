@@ -6,7 +6,7 @@ import type { MyClinic } from "../../../../lib/clinicPortalApi";
 import { toCoordinate, toPosition } from "../../../../lib/position";
 import ClinicFormFooter from "./ClinicFormFooter";
 import LocationPicker from "./LocationPicker";
-import { Card } from "./ui";
+import { Card } from "../../../../components/common/ui";
 import { useClinicForm, type TextKey } from "./useClinicForm";
 
 const toForm = ({ profile }: MyClinic) => ({

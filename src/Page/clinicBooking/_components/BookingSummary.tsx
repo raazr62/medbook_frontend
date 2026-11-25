@@ -1,47 +1,21 @@
-import { Building2, CreditCard } from "lucide-react";
-import { useTranslation } from "react-i18next";
-import { useMutation } from "@tanstack/react-query";
-import { checkoutAppointment, type AppointmentResponseData, type ClinicDetailsItem } from "../../../lib/clinicApi";
+import { Building2, CalendarDays, Wallet } from "lucide-react";
+import { useBookingText } from "../../../components/booking/useBookingText";
+import type { ClinicDetailsItem } from "../../../lib/clinicApi";
 import { imageUrls, placeName } from "../../../lib/clinicDisplay";
-import { errorMessage } from "../../../lib/errorMessage";
-import { formatMoney } from "../../../lib/money";
-import { useAuthStore } from "../../../store/authStore";
+import type { ChosenDate } from "./bookingModel";
 
 type Props = {
   clinic: ClinicDetailsItem;
-  count: number;
+  sessions: ChosenDate[];
   /** Price of the chosen treatment; `null` until one is chosen. */
   price: number | null;
-  isSubmitting: boolean;
-  /** The clinic cannot treat this patient. */
-  isRefused: boolean;
-  error: string;
-  booking?: AppointmentResponseData;
 };
 
-/** The clinic, the price and the confirm button. */
-export default function BookingSummary({ clinic, count, price, isSubmitting, isRefused, error, booking }: Props) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage || "en";
-  const accessToken = useAuthStore((state) => state.accessToken);
+/** The clinic, the days and the price, next to every step. */
+export default function BookingSummary({ clinic, sessions, price }: Props) {
+  const { t, dates, money } = useBookingText();
   const [photo] = imageUrls(clinic.images);
   const address = clinic.address || placeName(clinic);
-  const reference = booking?.appointment_id || booking?.id;
-
-  const pay = useMutation({
-    mutationFn: () =>
-      checkoutAppointment(
-        {
-          appointment_id: reference!,
-          success_url: `${window.location.origin}/billing/success`,
-          cancel_url: `${window.location.origin}/billing/cancel`,
-        },
-        accessToken
-      ),
-    onSuccess: ({ data }) => {
-      if (data?.url) window.location.href = data.url;
-    },
-  });
 
   return (
     <aside className="h-fit rounded-2xl border border-gray-100 bg-white p-5 shadow-sm lg:sticky lg:top-32">
@@ -59,44 +33,24 @@ export default function BookingSummary({ clinic, count, price, isSubmitting, isR
         </div>
       </div>
 
-      <div className="mt-4 border-t border-gray-100 pt-4">
-        <p className="mb-3 text-sm font-semibold text-gray-700">{t("booking.priceDetails")}</p>
+      <div className="mt-4 space-y-3 border-t border-gray-100 pt-4 text-sm text-gray-600">
+        <p className="font-semibold text-gray-700">{t("booking.priceDetails")}</p>
+        {sessions.length > 0 && (
+          <p className="flex items-center gap-2">
+            <CalendarDays size={15} className="shrink-0 text-sky-500" /> {dates(sessions.map(({ date }) => date))}
+          </p>
+        )}
         {price === null ? (
-          <p className="mb-4 text-sm text-gray-500">{t("booking.choosePrice")}</p>
+          <p className="text-gray-500">{t("booking.choosePrice")}</p>
         ) : (
-          <div className="mb-4 flex items-center justify-between gap-3 text-sm text-gray-600">
-            <span>{t("booking.priceLine", { count, price: formatMoney(price, locale) })}</span>
-            <span className="font-semibold text-gray-800">{formatMoney(price * count, locale)}</span>
-          </div>
+          <p className="flex items-center justify-between gap-3">
+            <span>{t("booking.priceLine", { count: sessions.length, price: money(price) })}</span>
+            <span className="font-semibold text-gray-800">{money(price * sessions.length)}</span>
+          </p>
         )}
-        {booking ? (
-          <div className="space-y-3">
-            <p role="status" className="text-sm font-medium break-words text-emerald-700">
-              {t("booking.success", { reference })}
-            </p>
-            <button
-              type="button"
-              onClick={() => pay.mutate()}
-              disabled={pay.isPending}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
-            >
-              <CreditCard size={16} /> {pay.isPending ? t("booking.connecting") : t("booking.pay")}
-            </button>
-            {pay.isError && <p role="alert" className="text-xs text-red-500">{errorMessage(pay.error, t("booking.payFailed"))}</p>}
-          </div>
-        ) : (
-          <>
-            <button
-              type="submit"
-              disabled={isSubmitting || isRefused}
-              className="w-full cursor-pointer rounded-xl bg-linear-to-br from-sky-400 to-sky-500 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
-            >
-              {isSubmitting ? t("booking.confirming") : t("booking.confirm")}
-            </button>
-            {isRefused && <p className="mt-3 text-xs text-red-500">{t("booking.refused")}</p>}
-            {error && <p role="alert" className="mt-3 text-xs text-red-500">{error}</p>}
-          </>
-        )}
+        <p className="flex items-start gap-2 text-xs leading-relaxed text-gray-500">
+          <Wallet size={14} className="mt-0.5 shrink-0 text-sky-500" /> {t("booking.payAtClinic")}
+        </p>
       </div>
     </aside>
   );

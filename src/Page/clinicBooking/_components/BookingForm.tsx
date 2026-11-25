@@ -1,103 +1,76 @@
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { AlertCircle, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, ArrowRight, Send } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useMutation } from "@tanstack/react-query";
-import ClinicCalendar from "../../../components/calendar/ClinicCalendar";
-import ChoicePills from "../../../components/form/ChoicePills";
-import FilePicker from "../../../components/form/FilePicker";
-import FormField from "../../../components/form/FormField";
-import { inputClassName } from "../../../components/form/inputClassName";
-import { createAppointment, type ClinicDetailsItem } from "../../../lib/clinicApi";
+import { bookedDays } from "../../../components/booking/bookingModel";
+import Steps from "../../../components/common/Steps";
+import { Alert, Button } from "../../../components/common/ui";
+import type { UserProfile } from "../../../lib/authApi";
+import { bookingDetailsPath, useBookings, useRequestBooking } from "../../../lib/bookingApi";
+import type { ClinicDetailsItem } from "../../../lib/clinicApi";
 import { bookableTreatments } from "../../../lib/clinicDisplay";
-import { DOCUMENT_RULES, type Shift } from "../../../lib/clinicPortalApi";
-import { dateKey, fromDateKey, useOpenShifts } from "../../../lib/clinicSlots";
-import { allCountries } from "../../../lib/countries";
+import { useOpenShifts } from "../../../lib/clinicSlots";
 import { errorMessage } from "../../../lib/errorMessage";
-import { formatMoney } from "../../../lib/money";
 import { useAuthStore } from "../../../store/authStore";
 import {
   checkBooking,
   dropUnsent,
   emptyBooking,
+  errorsOn,
   findUnsent,
   keepUnsent,
-  LANGUAGES,
   refusedInfections,
-  toPayload,
+  stepOf,
+  STEPS,
+  toRequest,
   type BookingErrors,
   type BookingValues,
+  type Step,
 } from "./bookingModel";
 import BookingSummary from "./BookingSummary";
+import DatesStep from "./DatesStep";
+import PatientStep from "./PatientStep";
+import ReviewStep from "./ReviewStep";
 
-const Section = ({ title, text, children }: { title: string; text?: string; children: ReactNode }) => (
-  <section className="border-t border-gray-100 py-8">
-    <h2 className="text-base font-bold text-gray-800">{title}</h2>
-    {text && <p className="mt-1 max-w-xl text-sm leading-relaxed text-gray-500">{text}</p>}
-    <div className="mt-5 space-y-4">{children}</div>
-  </section>
-);
+type Props = {
+  clinic: ClinicDetailsItem;
+  /** Searched for; used only while it is free. */
+  date: string | null;
+  profile: UserProfile;
+};
 
-const Problem = ({ children }: { children?: ReactNode }) =>
-  children ? <p role="alert" className="text-xs text-red-500">{children}</p> : null;
-
-type Props = { clinic: ClinicDetailsItem; /** Searched for; used only while it is free. */ date: string | null };
-
-export default function BookingForm({ clinic, date: searchedDate }: Props) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage || "en";
-  const accessToken = useAuthStore((state) => state.accessToken);
+/** Days and treatment, then the patient, then review and consent. Sends a request to the clinic. */
+export default function BookingForm({ clinic, date: searchedDate, profile }: Props) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const formRef = useRef<HTMLFormElement>(null);
-  const slots = useOpenShifts(clinic.id);
+  const bookings = useBookings();
+  const openShifts = useOpenShifts(clinic.id);
+  // One treatment per day: the patient's own bookings close a day too.
+  const taken = bookedDays(bookings.data?.data.filter((booking) => booking.user === user?.id));
+  const slots = { ...openShifts, shiftsOn: (day: string) => (taken.has(day) ? [] : openShifts.shiftsOn(day)) };
+  const { rules, times } = openShifts;
+  const maxReports = rules?.max_reports ?? Infinity;
   const treatments = bookableTreatments(clinic.treatments);
-  const countries = useMemo(() => allCountries(locale), [locale]);
 
-  const [values, setValues] = useState<BookingValues>(
-    () => {
-      const [shift] = searchedDate ? slots.shiftsOn(searchedDate) : [];
-      const searched = searchedDate && shift ? { date: searchedDate, shift } : null;
-      return (
-        findUnsent(clinic.id, user?.id) ?? emptyBooking(user, treatments.length === 1 ? treatments[0].code : "", searched)
-      );
-    }
-  );
-  const refused = refusedInfections(values.infections, clinic);
-  const [errors, setErrors] = useState<BookingErrors>({});
-  const create = useMutation({
-    mutationFn: () => createAppointment(toPayload(clinic.id, values), accessToken),
-    onSuccess: dropUnsent,
-    // A place may have been taken meanwhile: show the calendar as it is now.
-    onError: () => slots.refetch(),
+  const [step, setStep] = useState<Step>(1);
+  const [values, setValues] = useState<BookingValues>(() => {
+    const [shift] = searchedDate ? slots.shiftsOn(searchedDate) : [];
+    const searched = searchedDate && shift ? { date: searchedDate, shift } : null;
+    return (
+      findUnsent(clinic.id, user?.id) ??
+      emptyBooking({ ...user, ...profile }, treatments.length === 1 ? treatments[0].code : "", searched)
+    );
   });
-  const booking = create.data?.data;
+  const [errors, setErrors] = useState<BookingErrors>({});
+  const refused = refusedInfections(values.infections, clinic);
+  const request = useRequestBooking();
 
   const set = <K extends keyof BookingValues>(field: K, value: BookingValues[K]) => {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
-    create.reset();
-  };
-
-  const pickDay = (date: string) => {
-    if (values.dates.some((chosen) => chosen.date === date))
-      return set("dates", values.dates.filter((chosen) => chosen.date !== date));
-    const [shift] = slots.shiftsOn(date);
-    if (shift) set("dates", [...values.dates, { date, shift }].sort((a, b) => a.date.localeCompare(b.date)));
-  };
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (booking || create.isPending) return; // never book twice
-    const found = checkBooking(values, ({ date, shift }) => slots.shiftsOn(date).includes(shift), refused);
-    setErrors(found);
-    if (Object.keys(found).length) {
-      requestAnimationFrame(() =>
-        formRef.current?.querySelector('[role="alert"], .text-red-500')?.scrollIntoView({ block: "center", behavior: "smooth" })
-      );
-      return;
-    }
-    keepUnsent(clinic.id, user?.id, values);
-    create.mutate();
+    request.reset();
   };
 
   const message = (field: keyof BookingValues) => {
@@ -106,23 +79,59 @@ export default function BookingForm({ clinic, date: searchedDate }: Props) {
     if (code === "required") return t("validation.required");
     if (code === "email") return t("validation.emailInvalid");
     if (code === "phone") return t("validation.phoneInvalid");
+    if (code === "consent") return t("validation.acceptCompliance");
+    if (code === "tooMany") return t("booking.errors.tooMany", { max: rules?.max_sessions });
+    if (code === "reports") return t("booking.errors.reports", { max: maxReports });
     return code === "infections" ? undefined : t(`booking.errors.${code}`);
   };
 
-  const text = (
-    field: "fullName" | "email" | "phone" | "birthDate" | "homeClinic" | "consultant",
-    label: string,
-    props: React.InputHTMLAttributes<HTMLInputElement> = {}
-  ) => (
-    <FormField label={label} error={message(field)}>
-      {(id) => (
-        <input id={id} value={values[field]} onChange={(e) => set(field, e.target.value)}
-          className={inputClassName(!!errors[field])} {...props} />
-      )}
-    </FormField>
-  );
+  // A new step starts at its top.
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (isFirstRender.current) isFirstRender.current = false;
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [step]);
 
-  const longDate = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
+  const check = () =>
+    checkBooking(values, {
+      isOpen: ({ date, shift }) => slots.shiftsOn(date).includes(shift),
+      refused,
+      maxSessions: rules?.max_sessions ?? Infinity,
+      maxReports,
+    });
+
+  const showErrors = (found: BookingErrors) => {
+    setErrors(found);
+    requestAnimationFrame(() =>
+      formRef.current?.querySelector('[role="alert"], .text-red-500')?.scrollIntoView({ block: "center", behavior: "smooth" })
+    );
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (request.isPending) return; // never book twice
+    const all = check();
+    if (step < STEPS.length) {
+      const here = errorsOn(step, all);
+      if (Object.keys(here).length) return showErrors(here);
+      setErrors({});
+      return setStep((step + 1) as Step);
+    }
+    const first = stepOf(all);
+    if (first) {
+      setStep(first);
+      return showErrors(errorsOn(first, all));
+    }
+    keepUnsent(clinic.id, user?.id, values);
+    request.mutate(toRequest(clinic.id, values), {
+      onSuccess: (booking) => {
+        dropUnsent();
+        navigate(bookingDetailsPath(booking.id), { replace: true, state: { isNew: true } });
+      },
+    });
+  };
+
+  const stepProps = { values, set, message };
 
   return (
     <form
@@ -131,170 +140,39 @@ export default function BookingForm({ clinic, date: searchedDate }: Props) {
       onSubmit={submit}
       className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10"
     >
-      {/* After booking the answers stay readable, but nothing can change. */}
-      <fieldset disabled={Boolean(booking) || create.isPending} className="min-w-0">
+      <fieldset disabled={request.isPending} className="min-w-0">
         <h1 className="text-2xl font-bold text-gray-900">{t("booking.title")}</h1>
-        <p className="mt-1 mb-8 text-sm text-gray-400">{t("booking.subtitle")}</p>
+        <p className="mt-1 mb-6 text-sm text-gray-500">{t("booking.subtitle")}</p>
+        <Steps labels={STEPS.map((name) => t(`booking.steps.${name}`))} current={step} />
 
-        <Section title={t("booking.dates")} text={t("booking.datesText")}>
-          <ClinicCalendar slots={slots} selected={new Set(values.dates.map(({ date }) => date))} onPick={pickDay} startAt={searchedDate} />
-          <Problem>{message("dates")}</Problem>
-          {values.dates.map(({ date, shift }) => {
-            const open = slots.shiftsOn(date);
-            const label = longDate.format(fromDateKey(date));
-            return (
-              <div key={date} className="max-w-md">
-                <FormField label={label} error={open.includes(shift) ? undefined : t("booking.errors.shift")}>
-                  {(id) => (
-                    <div className="flex items-center gap-2">
-                      <select
-                        id={id}
-                        value={open.includes(shift) ? shift : ""}
-                        onChange={(e) =>
-                          set("dates", values.dates.map((chosen) =>
-                            chosen.date === date ? { date, shift: e.target.value as Shift } : chosen
-                          ))
-                        }
-                        className={inputClassName(!open.includes(shift), "cursor-pointer bg-white")}
-                      >
-                        {!open.includes(shift) && <option value="" disabled>{t("booking.chooseShift")}</option>}
-                        {open.map((option) => (
-                          <option key={option} value={option}>{t(`account.bookings.shifts.${option}`)}</option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        aria-label={t("booking.removeDate", { date: label })}
-                        onClick={() => pickDay(date)}
-                        className="cursor-pointer rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                  )}
-                </FormField>
-              </div>
-            );
-          })}
-        </Section>
+        {step === 1 && <DatesStep {...stepProps} slots={slots} treatments={treatments} startAt={searchedDate} />}
+        {step === 2 && <PatientStep {...stepProps} refused={refused} maxReports={maxReports} />}
+        {step === 3 && <ReviewStep {...stepProps} clinic={clinic} rules={rules} times={times} onStep={setStep} />}
 
-        <Section title={t("booking.treatment")}>
-          <div role="radiogroup" aria-label={t("booking.treatment")} className="flex flex-wrap gap-2">
-            {treatments.map(({ code, price }) => (
-              <button
-                key={code}
-                type="button"
-                role="radio"
-                aria-checked={values.treatment === code}
-                onClick={() => set("treatment", code)}
-                className={`cursor-pointer rounded-full border px-5 py-2 text-sm font-semibold transition ${
-                  values.treatment === code
-                    ? "border-sky-500 bg-sky-500 text-white"
-                    : "border-gray-200 bg-white text-gray-600 hover:border-sky-300"
-                }`}
-              >
-                {t(`account.bookings.treatments.${code}`)} · {formatMoney(price, locale)}
-              </button>
-            ))}
-          </div>
-          <Problem>{message("treatment")}</Problem>
-        </Section>
+        {request.isError && <div className="mt-6"><Alert tone="error">{errorMessage(request.error, t("booking.failed"))}</Alert></div>}
 
-        <Section title={t("booking.patient")} text={t("booking.patientText")}>
-          {text("fullName", t("common.fullName"), { autoComplete: "name", maxLength: 200 })}
-          <div className="grid gap-4 sm:grid-cols-2">
-            {text("email", t("common.emailAddress"), { type: "email", autoComplete: "email", maxLength: 200, dir: "ltr" })}
-            {text("phone", t("booking.phone"), { type: "tel", autoComplete: "tel", maxLength: 20, dir: "ltr", placeholder: "+" })}
-            {text("birthDate", t("booking.birthDate"), { type: "date", autoComplete: "bday", min: "1900-01-01", max: dateKey(new Date()) })}
-            <FormField label={t("booking.language")}>
-              {(id) => (
-                <select id={id} value={values.language} onChange={(e) => set("language", e.target.value)} className={inputClassName(false, "cursor-pointer bg-white")}>
-                  {LANGUAGES.map((language) => (
-                    <option key={language} value={language}>{t(`booking.languages.${language}` as never)}</option>
-                  ))}
-                </select>
-              )}
-            </FormField>
-          </div>
-          <ChoicePills
-            label={t("booking.infections")}
-            options={(["hiv", "hbv", "hcv"] as const).map((value) => ({ value, label: t(`booking.status.${value}`) }))}
-            selected={values.infections}
-            onChange={(value) => set("infections", value)}
-          />
-          {refused.length > 0 && (
-            <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-              <AlertCircle size={18} className="mt-0.5 shrink-0" />
-              <div className="min-w-0 space-y-2">
-                <p>{t("booking.errors.infections", { list: new Intl.ListFormat(locale, { type: "disjunction" }).format(refused) })}</p>
-                <Link to="/see-all-clinic" className="inline-block font-semibold underline">
-                  {t("clinic.public.browse")}
-                </Link>
-              </div>
-            </div>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-5">
+          {step > 1 ? (
+            <Button tone="soft" onClick={() => setStep((step - 1) as Step)}>
+              <ArrowLeft size={15} className="rtl:rotate-180" /> {t("clinic.register.back")}
+            </Button>
+          ) : (
+            <span />
           )}
-          <ChoicePills
-            label={t("booking.insurance")}
-            options={(["ehic", "ghic"] as const).map((value) => ({ value, label: t(`booking.cards.${value}`) }))}
-            selected={values.insurance}
-            onChange={(value) => set("insurance", value)}
-          />
-          <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-gray-600">
-            <input
-              type="checkbox"
-              checked={values.carePartner}
-              onChange={(e) => set("carePartner", e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 accent-sky-500"
-            />
-            {t("booking.carePartner")}
-          </label>
-        </Section>
-
-        <Section title={t("booking.homeClinic")} text={t("booking.homeClinicText")}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {text("homeClinic", t("booking.homeClinicName"), { maxLength: 200 })}
-            {text("consultant", t("booking.consultant"), { maxLength: 200 })}
-            <FormField label={t("booking.homeCountry")}>
-              {(id) => (
-                <select
-                  id={id}
-                  value={values.homeCountry}
-                  onChange={(e) => set("homeCountry", e.target.value)}
-                  className={inputClassName(false, "cursor-pointer bg-white")}
-                >
-                  <option value="">{t("clinic.form.selectCountry")}</option>
-                  {countries.map(({ code, label }) => (
-                    <option key={code} value={code}>{label}</option>
-                  ))}
-                </select>
-              )}
-            </FormField>
-          </div>
-        </Section>
-
-        <Section title={t("booking.report")} text={t("booking.reportText")}>
-          <FilePicker
-            label={values.report?.name ?? t("booking.chooseReport")}
-            hint={t("upload.documentHint")}
-            rules={DOCUMENT_RULES}
-            onPick={([file]) => set("report", file)}
-          />
-          {values.report && (
-            <button type="button" onClick={() => set("report", null)} className="cursor-pointer text-xs font-semibold text-red-600 hover:underline">
-              {t("booking.removeReport")}
-            </button>
-          )}
-        </Section>
+          <Button type="submit" disabled={step > 1 && refused.length > 0}>
+            {step < STEPS.length ? (
+              <>{t("clinic.register.continue")} <ArrowRight size={15} className="rtl:rotate-180" /></>
+            ) : (
+              <><Send size={15} /> {request.isPending ? t("booking.confirming") : t("booking.confirm")}</>
+            )}
+          </Button>
+        </div>
       </fieldset>
 
       <BookingSummary
         clinic={clinic}
-        count={values.dates.length}
+        sessions={values.dates}
         price={treatments.find(({ code }) => code === values.treatment)?.price ?? null}
-        isSubmitting={create.isPending}
-        isRefused={refused.length > 0}
-        error={create.isError ? errorMessage(create.error, t("booking.failed")) : ""}
-        booking={booking}
       />
     </form>
   );

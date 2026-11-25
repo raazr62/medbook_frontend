@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarOff, Plus, Save, Trash2 } from "lucide-react";
+import { AlertTriangle, CalendarOff, Plus, Save, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import FormField from "../../../../components/form/FormField";
 import { inputClassName } from "../../../../components/form/inputClassName";
@@ -12,8 +12,9 @@ import {
   type AvailabilitySettings,
   type Weekday,
 } from "../../../../lib/clinicPortalApi";
+import { useBookingText } from "../../../../components/booking/useBookingText";
 import { errorMessage } from "../../../../lib/errorMessage";
-import { Alert, Button, Card, EmptyState, Skeleton } from "./ui";
+import { Alert, Button, Card, EmptyState, Skeleton } from "../../../../components/common/ui";
 
 const WEEKDAYS: Weekday[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 // 2024-01-01 was a Monday.
@@ -141,14 +142,35 @@ function BlockedDates({ dates }: { dates: AvailabilitySettings["blackout_dates"]
   );
 }
 
+/** Bookings on days or shifts that were closed afterwards: closing does not cancel them. */
+function ClosedBookings({ items, onBookings }: { items: AvailabilitySettings["closed_bookings"]; onBookings: () => void }) {
+  const { t, formatDate, shift } = useBookingText();
+  if (!items.length) return null;
+  return (
+    <div role="alert" className="rounded-3xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+      <p className="flex items-center gap-2 font-semibold"><AlertTriangle size={17} className="shrink-0" /> {t("clinic.availability.closedTitle")}</p>
+      <p className="mt-1">{t("clinic.availability.closedText")}</p>
+      <ul className="mt-2 list-disc ps-5">
+        {items.map((item) => (
+          <li key={`${item.booking}-${item.date}`}>
+            {item.number}: {formatDate(item.date)}, {shift({ shift: item.shift })}
+          </li>
+        ))}
+      </ul>
+      <Button tone="soft" className="mt-3" onClick={onBookings}>{t("clinic.availability.openBookings")}</Button>
+    </div>
+  );
+}
+
 /** Opening days, shifts and blocked dates. Saved at once, no review needed. */
-export default function ClinicAvailability() {
+export default function ClinicAvailability({ onBookings }: { onBookings: () => void }) {
   const { t } = useTranslation();
   const { data, isLoading, error } = useAvailability();
   if (isLoading) return <Skeleton />;
   if (!data) return <Alert tone="error">{errorMessage(error, t("clinic.loadFailed"))}</Alert>;
   return (
     <div className="space-y-6">
+      <ClosedBookings items={data.closed_bookings} onBookings={onBookings} />
       <Hours settings={data} />
       <BlockedDates dates={data.blackout_dates} />
     </div>

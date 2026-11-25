@@ -11,7 +11,7 @@ import {
 } from "../../../../lib/clinicPortalApi";
 import { errorMessage } from "../../../../lib/errorMessage";
 import type { ClinicTab } from "../../ClinicOwnerPortal";
-import { Alert, Button, Card } from "./ui";
+import { Alert, Button, Card } from "../../../../components/common/ui";
 
 const LOOK: Record<ClinicStatus, { icon: LucideIcon; box: string; chip: string }> = {
   pending: { icon: Clock, box: "border-amber-200 bg-amber-50/60", chip: "bg-amber-100 text-amber-800" },

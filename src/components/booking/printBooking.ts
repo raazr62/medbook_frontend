@@ -1,5 +1,4 @@
 import type { TFunction } from "i18next";
-import type { Booking } from "./bookingModel";
 import type { BookingDetails } from "./useBookingText";
 
 const escapeHtml = (value: string) =>
@@ -7,14 +6,14 @@ const escapeHtml = (value: string) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!
   );
 
-/** Open a printable receipt for a booking in a new window. */
-export const printReceipt = (booking: Booking, details: BookingDetails, t: TFunction, lang: string, dir: string) => {
+/** Open a printable summary of a booking in a new window. Not a receipt: the clinic takes the payment. */
+export const printBooking = (details: BookingDetails, t: TFunction, lang: string, dir: string) => {
   const printWindow = window.open("", "_blank");
   if (!printWindow) return;
 
   const row = (label: string, value: string) =>
     `<div class="item"><span class="label">${escapeHtml(label)}</span><span class="val">${escapeHtml(value)}</span></div>`;
-  const ref = escapeHtml(t("account.bookings.receipt.ref", { id: booking.bookingId }));
+  const ref = escapeHtml(t("account.bookings.bookingId", { id: details.number }));
 
   printWindow.document.write(`<!doctype html>
     <html lang="${escapeHtml(lang)}" dir="${escapeHtml(dir)}">
@@ -36,18 +35,18 @@ export const printReceipt = (booking: Booking, details: BookingDetails, t: TFunc
       <body>
         <div class="header">
           <div>
-            <div class="title">${escapeHtml(t("account.bookings.receipt.title"))}</div>
+            <div class="title">${escapeHtml(t("account.bookings.print.title"))}</div>
             <div style="font-size: 12px; color: #64748b; margin-top: 4px;">${ref}</div>
           </div>
           <div class="badge">${escapeHtml(details.badge)}</div>
         </div>
-        ${row(t("account.bookings.receipt.clinic"), details.clinicName)}
-        ${row(t("account.bookings.receipt.treatmentType"), details.treatmentType)}
-        ${row(t("account.bookings.receipt.treatmentDates"), details.treatmentDates)}
-        ${row(t("account.bookings.receipt.shift"), details.selectedShift)}
-        ${row(t("account.bookings.receipt.location"), details.location)}
-        <div class="total"><span>${escapeHtml(t("account.bookings.receipt.total"))}</span><span>${escapeHtml(details.amount)}</span></div>
-        <div class="footer">${escapeHtml(t("account.bookings.receipt.thanks"))}</div>
+        ${row(t("account.bookings.print.clinic"), details.clinicName)}
+        ${row(t("account.bookings.treatmentType"), details.treatmentType)}
+        ${row(t("account.bookings.treatmentDates"), details.treatmentDates)}
+        ${row(t("account.bookings.selectedShift"), details.selectedShift)}
+        ${row(t("account.bookings.location"), details.location)}
+        <div class="total"><span>${escapeHtml(t("account.bookings.print.total"))}</span><span>${escapeHtml(details.amount)}</span></div>
+        <div class="footer">${escapeHtml(t("account.bookings.print.note"))}</div>
       </body>
     </html>`);
   printWindow.document.close();

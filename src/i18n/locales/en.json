@@ -178,15 +178,13 @@
       "loading": "Loading bookings",
       "loadFailed": "Unable to load your bookings.",
       "findClinic": "Find a clinic",
-      "bookingId": "Booking ID: {{id}}",
+      "bookingId": "Booking {{id}}",
       "treatmentType": "Treatment Type",
       "treatmentDates": "Treatment Dates",
       "selectedShift": "Selected Shift",
       "location": "Location",
       "awaitingClinic": "Waiting for the clinic to confirm your request.",
-      "downloadReceipt": "Download Receipt",
       "bookAgain": "Book Again",
-      "continueBooking": "Continue Booking",
       "shifts": {
         "morning": "Morning",
         "afternoon": "Afternoon",
@@ -199,7 +197,7 @@
       "tabs": {
         "requests": {
           "label": "Requests",
-          "badge": "Awaiting clinic",
+          "badge": "Waiting for the clinic",
           "emptyTitle": "You have no open booking requests.",
           "emptyText": "Requests you send to a clinic wait here until the clinic confirms them."
         },
@@ -213,19 +211,13 @@
           "label": "Completed",
           "badge": "Completed",
           "emptyTitle": "No completed treatments yet.",
-          "emptyText": "Once a treatment is finished you can download the receipt and review the clinic here."
+          "emptyText": "Once a treatment is finished you can review the clinic here."
         },
         "cancelled": {
           "label": "Cancelled",
           "badge": "Cancelled",
           "emptyTitle": "No cancelled bookings.",
           "emptyText": "Bookings that you or a clinic cancel will be listed here."
-        },
-        "incomplete": {
-          "label": "Incomplete",
-          "badge": "Incomplete",
-          "emptyTitle": "No unfinished bookings.",
-          "emptyText": "If you leave a booking before it is submitted, you can pick it up again here."
         }
       },
       "destinations": {
@@ -234,16 +226,25 @@
         "next": "Next destinations",
         "findClinics": "Find clinics"
       },
-      "receipt": {
-        "title": "MedBook Dialysis Receipt",
-        "ref": "Ref: {{id}}",
-        "clinic": "Clinic:",
-        "treatmentType": "Treatment Type:",
-        "treatmentDates": "Treatment Dates:",
-        "shift": "Shift:",
-        "location": "Location:",
-        "total": "Total Paid / Scheduled:",
-        "thanks": "Thank you for booking with MedBook. Keep this receipt for your records."
+      "answerBy": "The clinic answers before {{date}}.",
+      "reportBy": "Please add a medical report before {{date}}.",
+      "addReport": "Add report",
+      "view": "View booking",
+      "viewOf": "View booking {{id}}",
+      "cancelKinds": {
+        "patient": "Cancelled by you",
+        "declined": "Declined by the clinic",
+        "clinic": "Cancelled by the clinic",
+        "staff": "Cancelled by our team",
+        "expired": "The clinic did not answer in time",
+        "no_report": "No medical report was added in time"
+      },
+      "print": {
+        "button": "Print booking",
+        "title": "MedBook booking",
+        "clinic": "Clinic",
+        "total": "Price, paid at the clinic",
+        "note": "This is a summary of your booking, not a receipt. You pay the clinic when you are treated."
       }
     }
   },
@@ -482,7 +483,10 @@
       "reason": "Reason (optional)",
       "block": "Block date",
       "noBlocked": "No blocked dates",
-      "unblock": "Unblock {{date}}"
+      "unblock": "Unblock {{date}}",
+      "closedTitle": "Bookings on closed days or shifts",
+      "closedText": "Closing a day or shift does not cancel its bookings. Treat these patients, or cancel with a reason.",
+      "openBookings": "Open bookings"
     },
     "overview": {
       "requests": "New booking requests",
@@ -501,7 +505,7 @@
     "bookings": {
       "title": "Bookings",
       "text": "Accept requests and follow treatments.",
-      "search": "Search by patient, email or booking ID",
+      "search": "Search by patient, email or booking number",
       "filters": {
         "all": "All",
         "pending": "Pending",
@@ -513,7 +517,8 @@
         "confirmed": "Accept",
         "completed": "Mark completed",
         "cancelled": "Cancel booking",
-        "pending": "Pending"
+        "pending": "Pending",
+        "decline": "Decline"
       },
       "noMatch": "No bookings match",
       "empty": "No bookings yet",
@@ -531,7 +536,17 @@
       "homeClinic": "Patient's usual clinic",
       "reports": "Medical reports",
       "report": "Report {{number}}",
-      "noReports": "No reports uploaded."
+      "noReports": "No reports uploaded.",
+      "needsReport": "You can accept once the patient has added a medical report.",
+      "answerBy": "Answer before {{date}}.",
+      "cancelKinds": {
+        "patient": "Cancelled by the patient",
+        "declined": "Declined by you",
+        "clinic": "Cancelled by you",
+        "staff": "Cancelled by our team",
+        "expired": "Not answered in time",
+        "no_report": "No medical report in time"
+      }
     },
     "register": {
       "badge": "MedBook partner network",
@@ -671,14 +686,14 @@
     "notFound": "This post is not available."
   },
   "booking": {
-    "title": "Book Your Appointment",
-    "subtitle": "Plan Your Visit With Confidence and Clarity",
+    "title": "Request your treatment",
+    "subtitle": "Three short steps. The clinic then confirms your booking.",
     "chooseClinicTitle": "Choose a clinic first",
     "chooseClinicText": "Open a clinic and select Book Now to start a booking.",
     "noTreatmentsTitle": "This clinic cannot be booked online yet",
     "noTreatmentsText": "It has not added prices for its dialysis treatments.",
     "dates": "Treatment days and shifts",
-    "datesText": "Select the days you want. Then choose a shift for each day below the calendar.",
+    "datesText": "Select the days you want, then a shift for each day. Book at least {{hours}} hours ahead, one treatment per day and up to {{max}} treatments. Days you already booked are not available.",
     "chooseShift": "Choose another shift",
     "removeDate": "Remove {{date}}",
     "treatment": "Treatment type",
@@ -693,8 +708,8 @@
       "French": "French",
       "Spanish": "Spanish"
     },
-    "infections": "Patient status (select all that apply)",
     "status": {
+      "none": "None of these",
       "hiv": "HIV positive",
       "hbv": "HBV positive",
       "hcv": "HCV positive"
@@ -710,29 +725,126 @@
     "homeClinicName": "Clinic name (optional)",
     "consultant": "Consultant name (optional)",
     "homeCountry": "Country (optional)",
-    "report": "Medical report (optional)",
-    "reportText": "A recent summary from your nephrologist or dialysis clinic about your current treatment.",
-    "chooseReport": "Choose a report or drop it here",
-    "removeReport": "Remove report",
+    "report": "Medical reports",
+    "reportText": "A recent summary from the nephrologist or dialysis clinic. The clinic cannot accept the request without it, but you can also add it later.",
+    "chooseReport": "Choose files or drop them here",
     "priceDetails": "Price details",
     "choosePrice": "Choose a treatment type to see the price.",
     "priceLine_one": "{{price}} × {{count}} treatment",
     "priceLine_other": "{{price}} × {{count}} treatments",
-    "confirm": "Confirm Your Booking",
-    "confirming": "Confirming…",
-    "failed": "Your booking could not be sent. Please try again.",
-    "success": "Booking sent. Reference: {{reference}}",
-    "pay": "Pay now",
-    "connecting": "Opening the payment page…",
-    "payFailed": "The payment page could not be opened. You can pay later from your account.",
+    "confirm": "Send booking request",
+    "confirming": "Sending…",
+    "failed": "Your request could not be sent. Please try again.",
     "errors": {
       "dates": "Select at least one treatment day.",
       "shift": "This shift is no longer available. Choose another one.",
       "birthDate": "Enter a valid date of birth.",
-      "infections": "This clinic does not accept patients with {{list}}. Please choose another clinic."
+      "infections": "This clinic does not accept patients with {{list}}. Please choose another clinic.",
+      "tooMany": "Select at most {{max}} treatment days.",
+      "answer": "Please answer this question.",
+      "weight": "Enter a weight from 10 to 300 kg, e.g. 72.5",
+      "reports": "Add at most {{max}} files."
     },
     "signInFirst": "Sign in or create an account to book your treatment.",
     "sessionFailed": "We could not check your sign-in.",
-    "refused": "This clinic cannot treat this patient."
+    "steps": {
+      "dates": "Dates & treatment",
+      "patient": "Patient & health",
+      "review": "Review & send"
+    },
+    "shiftTime": "{{shift}} ({{start}}–{{end}})",
+    "health": "Health",
+    "healthText": "The clinic needs this to treat the patient safely. Only this clinic and our team can see it.",
+    "infections": "Infections",
+    "infectionsLabel": "Does the patient have one of these infections?",
+    "noAnswer": "No answer",
+    "access": "Vascular access",
+    "accessLabel": "Vascular access (optional)",
+    "accessTypes": {
+      "fistula": "AV fistula",
+      "graft": "AV graft",
+      "catheter": "Catheter"
+    },
+    "mobility": "Mobility",
+    "mobilityLabel": "Mobility (optional)",
+    "mobilityTypes": {
+      "walks": "Walks without help",
+      "help": "Walks with help",
+      "wheelchair": "Uses a wheelchair",
+      "stretcher": "Needs a stretcher"
+    },
+    "dryWeight": "Dry weight in kg",
+    "dryWeightLabel": "Dry weight in kg (optional)",
+    "sessionsPerWeek": "Treatments per week",
+    "sessionsLabel": "Usual treatments per week (optional)",
+    "allergies": "Allergies",
+    "allergiesLabel": "Allergies, e.g. heparin, latex or medicines (optional)",
+    "emergencyContact": "Emergency contact",
+    "emergencyLabel": "Emergency contact: name and phone (optional)",
+    "stayAddress": "Address during the stay",
+    "stayAddressLabel": "Address during the stay (optional)",
+    "removeReport": "Remove {{name}}",
+    "noReportYet": "No medical report yet. You can send the request now and add it to your booking within {{hours}} hours.",
+    "uploading": "Uploading…",
+    "uploadFailed": "The files could not be uploaded. Please try again.",
+    "reportAdded": "Added. The clinic has been told.",
+    "edit": "Change",
+    "nextTitle": "What happens next",
+    "nextAnswer": "{{clinic}} answers within {{hours}} hours, and we email you either way.",
+    "nextPay": "You pay the clinic directly when you are treated. Nothing is charged now.",
+    "nextCancel": "You can cancel online free of charge until {{hours}} hours before the first treatment.",
+    "healthConsent": "I agree that {{clinic}} and the MedBook team receive the health information and medical reports in this booking, to prepare and carry out the treatment.",
+    "payAtClinic": "No online payment: you pay the clinic when you are treated.",
+    "sent": {
+      "title": "Your request was sent",
+      "text": "{{clinic}} now checks your request. We have emailed you a summary, and you can follow it on this page at any time."
+    },
+    "stages": {
+      "pending": "Request sent",
+      "confirmed": "Accepted",
+      "completed": "Treated"
+    },
+    "next": {
+      "reportTitle": "Please add a medical report",
+      "reportText": "The clinic cannot accept your request without it. Add it below before {{date}}, otherwise the request is cancelled.",
+      "reportTextOpen": "The clinic cannot accept your request without it. You can add it below.",
+      "waitTitle": "Waiting for the clinic",
+      "waitText": "The clinic answers before {{date}}. Otherwise the request is cancelled and the places are free again.",
+      "acceptedTitle": "Your places are reserved",
+      "acceptedText": "Bring your passport or ID, your insurance card and your latest medical documents.",
+      "completedTitle": "Your treatment is completed"
+    },
+    "sessionCount_one": "{{count}} treatment, {{treatment}}",
+    "sessionCount_other": "{{count}} treatments, {{treatment}}",
+    "clinic": "Clinic",
+    "viewClinic": "View clinic",
+    "contactLater": "You see the phone number once the clinic has accepted.",
+    "notFoundTitle": "We could not find this booking",
+    "notFoundText": "It may belong to another account.",
+    "cancel": {
+      "patient": {
+        "title": "Cancel this booking?",
+        "text": "Your places become free for other patients. This cannot be undone.",
+        "confirm": "Cancel booking"
+      },
+      "decline": {
+        "title": "Decline this request?",
+        "text": "The patient gets an email with your reason. This cannot be undone.",
+        "confirm": "Decline request"
+      },
+      "clinic": {
+        "title": "Cancel this booking?",
+        "text": "The patient relies on this treatment and gets an email with your reason. This cannot be undone.",
+        "confirm": "Cancel booking"
+      },
+      "reason": "Reason (the patient will read it)",
+      "reasonOptional": "Reason (optional, the clinic will read it)",
+      "reasonRequired": "Please tell the patient why.",
+      "keep": "Keep booking",
+      "sending": "Sending…",
+      "failed": "The booking could not be cancelled. Please try again.",
+      "until": "You can cancel online until {{date}}.",
+      "tooLate": "It is too late to cancel online. Please call the clinic if you cannot come."
+    }
   }
 }

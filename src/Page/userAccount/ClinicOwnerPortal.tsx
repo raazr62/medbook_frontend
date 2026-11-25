@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Navigate } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { Building2, CalendarCheck, Clock, FileText, Images, LayoutDashboard, MapPin, Settings, Star, Stethoscope } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ReviewList from "../../components/clinic/ReviewList";
-import { getAppointments, updateAppointmentStatus, type AppointmentStatus } from "../../lib/clinicApi";
-import { myClinicKey, useMyClinic, type MyClinic } from "../../lib/clinicPortalApi";
+import { useBookings } from "../../lib/bookingApi";
+import { useMyClinic, type MyClinic } from "../../lib/clinicPortalApi";
 import { errorMessage } from "../../lib/errorMessage";
-import { useAuthStore } from "../../store/authStore";
 import ClinicAppointments from "./_components/clinic/ClinicAppointments";
 import ClinicAvailability from "./_components/clinic/ClinicAvailability";
 import ClinicDocuments from "./_components/clinic/ClinicDocuments";
@@ -18,7 +16,7 @@ import ClinicProfileForm from "./_components/clinic/ClinicProfileForm";
 import ClinicServices from "./_components/clinic/ClinicServices";
 import LiveEditGuard from "./_components/clinic/LiveEditGuard";
 import { ReviewBar, ReviewPanel } from "./_components/clinic/ReviewPanel";
-import { Alert, Button, Card, Skeleton } from "./_components/clinic/ui";
+import { Alert, Button, Card, Skeleton } from "../../components/common/ui";
 import Setting from "./_components/Setting";
 
 const TABS = [
@@ -38,10 +36,10 @@ export type ClinicTab = (typeof TABS)[number]["id"];
 
 function Portal({ clinic }: { clinic: MyClinic }) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const accessToken = useAuthStore((state) => state.accessToken);
-  const userId = useAuthStore((state) => state.user?.id);
-  const [tab, setTab] = useState<ClinicTab>("overview");
+  // Emails link to a tab and a booking.
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<ClinicTab>(() => TABS.find(({ id }) => id === searchParams.get("tab"))?.id ?? "overview");
+  const linkedBooking = Number(searchParams.get("booking")) || null;
   const activeTabRef = useRef<HTMLButtonElement>(null);
 
   // On phones the tabs scroll sideways: keep the selected one visible.
@@ -49,18 +47,7 @@ function Portal({ clinic }: { clinic: MyClinic }) {
     activeTabRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [tab]);
 
-  const bookingsKey = ["clinic-bookings", userId];
-  const bookings = useQuery({
-    queryKey: bookingsKey,
-    queryFn: () => getAppointments(accessToken),
-    enabled: Boolean(accessToken),
-  });
-  const updateBooking = useMutation({
-    mutationFn: (input: { id: number; status: AppointmentStatus }) =>
-      updateAppointmentStatus(input.id, input.status, accessToken),
-    onSettled: () =>
-      Promise.all([bookingsKey, myClinicKey(userId)].map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
-  });
+  const bookings = useBookings();
 
   // The owner's own bookings as a patient elsewhere don't belong here.
   const appointments = (bookings.data?.data ?? []).filter((item) => item.clinic === clinic.profile.id);
@@ -117,13 +104,7 @@ function Portal({ clinic }: { clinic: MyClinic }) {
             (bookings.isLoading ? (
               <Skeleton />
             ) : (
-              <ClinicAppointments
-                appointments={appointments}
-                summary={summary}
-                isUpdating={updateBooking.isPending}
-                error={updateBooking.isError ? errorMessage(updateBooking.error, t("clinic.saveFailed")) : ""}
-                onUpdateStatus={(id, status) => updateBooking.mutate({ id, status })}
-              />
+              <ClinicAppointments appointments={appointments} summary={summary} startOpen={linkedBooking} />
             ))}
           {tab === "reviews" && (
             <Card title={t("reviews.title")} text={t("reviews.portalText")}>
@@ -134,7 +115,7 @@ function Portal({ clinic }: { clinic: MyClinic }) {
           {tab === "location" && <ClinicLocation clinic={clinic} />}
           {tab === "photos" && <ClinicPhotos clinic={clinic} />}
           {tab === "services" && <ClinicServices clinic={clinic} />}
-          {tab === "availability" && <ClinicAvailability />}
+          {tab === "availability" && <ClinicAvailability onBookings={() => setTab("appointments")} />}
           {tab === "documents" && <ClinicDocuments clinic={clinic} />}
           {tab === "setting" && <Setting />}
         </div>

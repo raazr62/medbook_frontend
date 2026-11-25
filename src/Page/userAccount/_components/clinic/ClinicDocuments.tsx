@@ -16,7 +16,7 @@ import {
 } from "../../../../lib/clinicPortalApi";
 import { errorMessage } from "../../../../lib/errorMessage";
 import { useLiveEditGuard } from "./liveEdit";
-import { Alert, Button, Card, EmptyState } from "./ui";
+import { Alert, Button, Card, EmptyState } from "../../../../components/common/ui";
 
 /** Licence details and private documents: only the owner and reviewers see them. */
 export default function ClinicDocuments({ clinic }: { clinic: MyClinic }) {

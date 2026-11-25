@@ -36,7 +36,7 @@ export const useReviews = (clinicId: number | "me", page: number) => {
 };
 
 // Everything that shows a review or a clinic's average.
-const SHOWN_IN = [["appointments"], ["clinic-reviews"], ["clinics"], ["clinic-details"]];
+const SHOWN_IN = [["bookings"], ["clinic-reviews"], ["clinics"], ["clinic-details"]];
 
 /** Saves my review of a clinic; `null` deletes it. */
 export const useSaveReview = (clinicId: number) => {

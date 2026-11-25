@@ -1,4 +1,4 @@
-import type { AppointmentPayload } from "../../../lib/clinicApi";
+import { ACCESS_TYPES, MOBILITY_TYPES, type BookingRequest } from "../../../lib/bookingApi";
 import type { Infection, Shift, TreatmentCode } from "../../../lib/clinicPortalApi";
 import { dateKey } from "../../../lib/clinicSlots";
 
@@ -12,27 +12,62 @@ export type BookingValues = {
   phone: string;
   birthDate: string;
   language: string;
-  infections: ("hiv" | "hbv" | "hcv")[];
+  emergencyContact: string;
+  stayAddress: string;
+  /** Empty until answered; "none" stands alone. */
+  infections: ("none" | "hiv" | "hbv" | "hcv")[];
   insurance: ("ehic" | "ghic")[];
   carePartner: boolean;
+  access: (typeof ACCESS_TYPES)[number] | "";
+  mobility: (typeof MOBILITY_TYPES)[number] | "";
+  dryWeight: string;
+  sessionsPerWeek: string;
+  allergies: string;
   homeClinic: string;
   /** ISO 3166 code, or empty. */
   homeCountry: string;
   consultant: string;
-  report: File | null;
+  reports: File[];
+  terms: boolean;
+  healthConsent: boolean;
 };
 
+export const STEPS = ["dates", "patient", "review"] as const;
+export type Step = 1 | 2 | 3;
+
 export type BookingErrors = Partial<
-  Record<keyof BookingValues, "required" | "email" | "phone" | "birthDate" | "dates" | "shift" | "infections">
+  Record<
+    keyof BookingValues,
+    "required" | "email" | "phone" | "birthDate" | "dates" | "shift" | "tooMany" | "answer" | "infections" | "weight" | "reports" | "consent"
+  >
 >;
 
+/** Where each answer is asked; the patient step has everything else. */
+const STEP_OF: Partial<Record<keyof BookingValues, Step>> = { dates: 1, treatment: 1, terms: 3, healthConsent: 3 };
+
+/** The first step with an error, if any. */
+export const stepOf = (errors: BookingErrors) =>
+  (Object.keys(errors) as (keyof BookingValues)[]).map((field) => STEP_OF[field] ?? 2).sort()[0] as Step | undefined;
+
+export const errorsOn = (step: Step, errors: BookingErrors): BookingErrors =>
+  Object.fromEntries(
+    (Object.entries(errors) as [keyof BookingValues, string][]).filter(([field]) => (STEP_OF[field] ?? 2) === step)
+  );
+
 const INFECTION_CODES = { hiv: "HIV", hbv: "HBV", hcv: "HCV" } as const satisfies Record<string, Infection>;
+
+/** "None of these" and an infection rule each other out: the last tap counts. */
+export const chooseInfections = (before: BookingValues["infections"], after: BookingValues["infections"]): BookingValues["infections"] =>
+  after.includes("none") && after.length > 1 ? (before.includes("none") ? after.filter((code) => code !== "none") : ["none"]) : after;
 
 /** The patient's infections this clinic does not treat. The backend refuses them too. */
 export const refusedInfections = (
   infections: BookingValues["infections"],
   clinic: { accepted_infectious?: Infection[] | null }
-) => infections.map((code) => INFECTION_CODES[code]).filter((code) => !clinic.accepted_infectious?.includes(code));
+) =>
+  infections
+    .flatMap((code) => (code === "none" ? [] : [INFECTION_CODES[code]]))
+    .filter((code) => !clinic.accepted_infectious?.includes(code));
 
 /**
  * Answers sent while the session was ending, kept in memory only (never on disk:
@@ -51,9 +86,9 @@ export const findUnsent = (clinicId: number, userId: number | undefined) =>
 
 export const LANGUAGES = ["English", "Arabic", "French", "Spanish"];
 
-type Person = { full_name?: string; email?: string };
+type Person = { full_name?: string; email?: string; phone?: string; dob?: string };
 
-/** Nothing is chosen for the patient: only the date they searched for and what their account says. */
+/** Nothing is chosen for the patient: only the date they searched for and what their profile says. */
 export const emptyBooking = (
   person: Person | null,
   onlyTreatment: TreatmentCode | "",
@@ -63,26 +98,33 @@ export const emptyBooking = (
   treatment: onlyTreatment,
   fullName: person?.full_name ?? "",
   email: person?.email ?? "",
-  phone: "",
-  birthDate: "",
+  phone: person?.phone ?? "",
+  birthDate: person?.dob ?? "",
   language: "English",
+  emergencyContact: "",
+  stayAddress: "",
   infections: [],
   insurance: [],
   carePartner: false,
+  access: "",
+  mobility: "",
+  dryWeight: "",
+  sessionsPerWeek: "",
+  allergies: "",
   homeClinic: "",
   homeCountry: "",
   consultant: "",
-  report: null,
+  reports: [],
+  terms: false,
+  healthConsent: false,
 });
 
-export const checkBooking = (
-  values: BookingValues,
-  isOpen: (chosen: ChosenDate) => boolean,
-  refused: Infection[]
-): BookingErrors => {
+type Limits = { isOpen: (chosen: ChosenDate) => boolean; refused: Infection[]; maxSessions: number; maxReports: number };
+
+export const checkBooking = (values: BookingValues, { isOpen, refused, maxSessions, maxReports }: Limits): BookingErrors => {
   const errors: BookingErrors = {};
-  if (refused.length) errors.infections = "infections";
   if (!values.dates.length) errors.dates = "dates";
+  else if (values.dates.length > maxSessions) errors.dates = "tooMany";
   else if (!values.dates.every(isOpen)) errors.dates = "shift";
   if (!values.treatment) errors.treatment = "required";
   (["fullName", "email", "phone", "birthDate"] as const).forEach((field) => {
@@ -92,11 +134,19 @@ export const checkBooking = (
   if (!errors.phone && !/^\+?[0-9 ()-]{6,20}$/.test(values.phone.trim())) errors.phone = "phone";
   if (!errors.birthDate && !(values.birthDate >= "1900-01-01" && values.birthDate < dateKey(new Date())))
     errors.birthDate = "birthDate";
+  if (!values.infections.length) errors.infections = "answer";
+  else if (refused.length) errors.infections = "infections";
+  const weight = values.dryWeight.trim();
+  if (weight && !(/^\d{2,3}([.,]\d)?$/.test(weight) && Number(weight.replace(",", ".")) >= 10 && Number(weight.replace(",", ".")) <= 300))
+    errors.dryWeight = "weight";
+  if (values.reports.length > maxReports) errors.reports = "reports";
+  if (!values.terms) errors.terms = "consent";
+  if (!values.healthConsent) errors.healthConsent = "consent";
   return errors;
 };
 
 /** Exactly what the patient entered; empty fields stay empty. */
-export const toPayload = (clinicId: number, values: BookingValues): AppointmentPayload => ({
+export const toRequest = (clinicId: number, values: BookingValues): BookingRequest => ({
   clinic: clinicId,
   patient_detail: {
     full_name: values.fullName.trim(),
@@ -104,6 +154,8 @@ export const toPayload = (clinicId: number, values: BookingValues): AppointmentP
     phone: values.phone.trim(),
     birth_date: values.birthDate,
     language: values.language,
+    emergency_contact: values.emergencyContact.trim(),
+    stay_address: values.stayAddress.trim(),
   },
   schedules: values.dates.map(({ date, shift }) => ({ treatment_date: date, shift })),
   health_status: {
@@ -113,11 +165,20 @@ export const toPayload = (clinicId: number, values: BookingValues): AppointmentP
   },
   insurance: { ehic_holder: values.insurance.includes("ehic"), ghic_holder: values.insurance.includes("ghic") },
   treatment_type: { treatment_type: values.treatment },
+  dialysis: {
+    vascular_access: values.access,
+    dry_weight: values.dryWeight.trim().replace(",", ".") || null,
+    sessions_per_week: Number(values.sessionsPerWeek) || null,
+    mobility: values.mobility,
+    allergies: values.allergies.trim(),
+  },
   care_partner: { bringing_partner: values.carePartner },
   home_clinic: {
     clinic_name: values.homeClinic.trim(),
     home_clinic_consultant_name: values.consultant.trim(),
     country: values.homeCountry,
   },
-  medical_reports: values.report,
+  medical_reports: values.reports,
+  terms_accepted: values.terms,
+  health_data_consent: values.healthConsent,
 });

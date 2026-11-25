@@ -13,7 +13,7 @@ import {
 } from "../../../../lib/clinicPortalApi";
 import { errorMessage } from "../../../../lib/errorMessage";
 import { useLiveEditGuard } from "./liveEdit";
-import { Alert, Button, Card, EmptyState } from "./ui";
+import { Alert, Button, Card, EmptyState } from "../../../../components/common/ui";
 
 const EMPTY: ServiceInput = {
   treatment_name: "", treatment_code: "", price: "", duration: "", description: "", is_active: true,

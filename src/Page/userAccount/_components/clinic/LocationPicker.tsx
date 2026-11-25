@@ -8,7 +8,7 @@ import { errorMessage } from "../../../../lib/errorMessage";
 import { toPosition } from "../../../../lib/position";
 import { useAuthStore } from "../../../../store/authStore";
 import { useMutation } from "@tanstack/react-query";
-import { Alert, Button } from "./ui";
+import { Alert, Button } from "../../../../components/common/ui";
 
 type Props = {
   position: Position | null;

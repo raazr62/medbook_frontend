@@ -355,25 +355,6 @@ export const apiPutJson = async <T>(
   );
 };
 
-export const apiPatchForm = async <T>(
-  path: string,
-  formData: FormData,
-  options?: RequestOptions
-): Promise<T> => {
-  return executeFetch<T>(
-    normalizeUrl(path),
-    {
-      method: "PATCH",
-      headers: options?.accessToken
-        ? { Authorization: `Bearer ${options.accessToken}` }
-        : undefined,
-      body: formData,
-    },
-    options,
-    (newToken) => apiPatchForm<T>(path, formData, { ...options, accessToken: newToken, _isRetry: true })
-  );
-};
-
 export const apiPatchJson = async <T>(
   path: string,
   data: unknown,

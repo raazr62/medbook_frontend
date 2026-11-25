@@ -1,4 +1,4 @@
-/** Small building blocks shared by the clinic portal. */
+/** Small building blocks of the clinic portal and the booking pages. */
 import type { ReactNode } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 

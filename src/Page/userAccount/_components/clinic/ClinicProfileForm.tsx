@@ -6,7 +6,7 @@ import FormField from "../../../../components/form/FormField";
 import { inputClassName } from "../../../../components/form/inputClassName";
 import { INFECTIONS, type MyClinic } from "../../../../lib/clinicPortalApi";
 import ClinicFormFooter from "./ClinicFormFooter";
-import { Button, Card } from "./ui";
+import { Button, Card } from "../../../../components/common/ui";
 import { useClinicForm, type TextKey } from "./useClinicForm";
 
 const LISTS = {
