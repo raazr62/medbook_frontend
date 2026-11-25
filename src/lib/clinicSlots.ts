@@ -21,6 +21,13 @@ export const monthFromNow = (offset: number) => {
   return new Date(now.getFullYear(), now.getMonth() + offset, 1);
 };
 
+/** Months from now to the month of a date; negative for the past. */
+export const monthsUntil = (key: string) => {
+  const now = new Date();
+  const date = fromDateKey(key);
+  return (date.getFullYear() - now.getFullYear()) * 12 + date.getMonth() - now.getMonth();
+};
+
 export const useOpenShifts = (clinicId?: number) => {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["booked-slots", clinicId],

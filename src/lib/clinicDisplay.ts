@@ -1,6 +1,6 @@
 /** What a clinic entered, ready to show. Nothing is ever filled in for it. */
 import type { ClinicFacility, ClinicImage, ClinicListItem, ClinicTreatment } from "./clinicApi";
-import type { TreatmentCode } from "./clinicPortalApi";
+import type { Shift, TreatmentCode } from "./clinicPortalApi";
 import { toPrice } from "./money";
 
 const TREATMENT_LABELS: Record<TreatmentCode, string> = { HD: "Dialysis HD", HDF: "Dialysis HDF" };
@@ -52,6 +52,8 @@ export type ClinicCardData = {
   badges: string[];
   amenities: string[];
   treatments: { name: string; price: string }[];
+  /** Free on the searched date; empty without one. */
+  freeShifts: Shift[];
 };
 
 export const toClinicCard = (clinic: ClinicListItem): ClinicCardData => {
@@ -63,6 +65,7 @@ export const toClinicCard = (clinic: ClinicListItem): ClinicCardData => {
     rating: Number.isFinite(rating) ? rating : 0,
     location: placeName(clinic),
     distance: clinic.distance_from_city_center ?? "",
+    freeShifts: (clinic.available_shifts ?? []).filter((slot) => !slot.is_full).map((slot) => slot.shift),
     badges: (clinic.insurances ?? []).map((insurance) => insurance.insurance_name),
     amenities: facilityNames(clinic.facilities),
     treatments: (clinic.treatments ?? []).map((treatment) => {

@@ -1,19 +1,23 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { MAX_MONTHS_AHEAD, monthFromNow, type useOpenShifts } from "../../lib/clinicSlots";
+import { MAX_MONTHS_AHEAD, monthFromNow, monthsUntil, type useOpenShifts } from "../../lib/clinicSlots";
 import MonthCalendar from "./MonthCalendar";
 
 type Props = {
   slots: ReturnType<typeof useOpenShifts>;
   selected?: Set<string>;
   onPick?: (key: string) => void;
+  /** A date to open on, e.g. the one searched for. */
+  startAt?: string | null;
 };
 
 /** Two months of a clinic's real availability, from this month on. */
-export default function ClinicCalendar({ slots, selected, onPick }: Props) {
+export default function ClinicCalendar({ slots, selected, onPick, startAt }: Props) {
   const { t } = useTranslation();
-  const [offset, setOffset] = useState(0);
+  const [offset, setOffset] = useState(() =>
+    startAt ? Math.min(Math.max(monthsUntil(startAt), 0), MAX_MONTHS_AHEAD - 1) : 0
+  );
 
   if (slots.isLoading)
     return <div aria-busy="true" aria-label={t("common.loading")} className="h-72 animate-pulse rounded-2xl bg-gray-100" />;

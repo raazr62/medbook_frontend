@@ -599,6 +599,20 @@
     "next": "Next month",
     "failed": "Availability could not be loaded."
   },
+  "search": {
+    "location": "Clinic Location",
+    "locationPlaceholder": "City, country or clinic",
+    "date": "Available Date",
+    "submit": "Search",
+    "foundOn_one": "{{count}} clinic free on {{date}}",
+    "foundOn_other": "{{count}} clinics free on {{date}}",
+    "foundInOn_one": "{{count}} clinic in {{location}} free on {{date}}",
+    "foundInOn_other": "{{count}} clinics in {{location}} free on {{date}}",
+    "freeShifts": "Free: {{shifts}}",
+    "noneOn": "No clinics are free on {{date}}.",
+    "noneInOn": "No clinics in {{location}} are free on {{date}}.",
+    "anyDate": "Search {{location}} on any date"
+  },
   "booking": {
     "title": "Book Your Appointment",
     "subtitle": "Plan Your Visit With Confidence and Clarity",

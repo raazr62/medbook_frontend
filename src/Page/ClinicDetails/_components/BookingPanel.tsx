@@ -1,10 +1,12 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { ClinicDetailsItem } from "../../../lib/clinicApi";
+import { bookingPath, toSearchDate } from "../../../lib/clinicSearch";
 import { formatMoney, toPrice } from "../../../lib/money";
 
 export default function BookingPanel({ clinic }: { clinic: ClinicDetailsItem }) {
   const { i18n } = useTranslation();
+  const [searchParams] = useSearchParams();
   const price = toPrice(clinic.per_treatment_price);
 
   return (
@@ -16,7 +18,7 @@ export default function BookingPanel({ clinic }: { clinic: ClinicDetailsItem }) 
         </div>
       )}
       <Link
-        to={`/booking-form?clinic=${clinic.id}`}
+        to={bookingPath(clinic.id, toSearchDate(searchParams.get("date")))}
         className="w-full py-3 rounded-xl text-white text-sm font-semibold transition-opacity hover:opacity-90 text-center bg-linear-to-br from-sky-400 to-sky-500"
       >
         Book Now

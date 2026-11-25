@@ -6,7 +6,8 @@ import {
   ApiClientError,
   type ApiEnvelope,
 } from "./apiClient";
-import type { Infection } from "./clinicPortalApi";
+import type { Infection, Shift } from "./clinicPortalApi";
+import type { ClinicSearchInput } from "./clinicSearch";
 
 export class ClinicApiError extends ApiClientError {
   constructor(message: string, status?: number) {
@@ -80,6 +81,8 @@ export type ClinicListItem = ClinicBase & {
   distance_from_city_center: string;
   ratings: ClinicRating[];
   average_rating: number;
+  /** Only in a search with a date. */
+  available_shifts?: { shift: Shift; is_full: boolean }[];
 };
 
 export type ClinicDetailsItem = ClinicBase & {
@@ -287,23 +290,9 @@ type AppointmentListResponse = {
   data: AppointmentListItem[];
 };
 
-export type ClinicSearchParams = {
-  date: string;
-  location: string;
-};
-
-type ClinicSearchResponse = {
-  location: string;
-  date: string;
-  count: number;
-  clinics: ClinicListItem[];
-};
-
-export const getClinics = async (location?: string) => {
+export const getClinics = async () => {
   try {
-    const res = await apiGet<ApiEnvelope<{ clinics: ClinicListItem[] }>>("/clinics/", {
-      params: { location },
-    });
+    const res = await apiGet<ApiEnvelope<{ clinics: ClinicListItem[] }>>("/clinics/");
     return res.data;
   } catch (error) {
     if (error instanceof ApiClientError) {
@@ -313,12 +302,11 @@ export const getClinics = async (location?: string) => {
   }
 };
 
-export const searchClinics = async ({ date, location }: ClinicSearchParams) => {
+/** Live clinics by place, by free date, or both. With a date each clinic has its `available_shifts`. */
+export const searchClinics = async ({ date, location }: ClinicSearchInput) => {
   try {
-    const res = await apiGet<ClinicSearchResponse>("/clinic/search/", {
-      params: { date, location },
-    });
-    return { clinics: res.clinics ?? [] };
+    const { clinics } = await apiGet<{ clinics: ClinicListItem[] }>("/clinic/search/", { params: { date, location } });
+    return { clinics };
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw new ClinicApiError(error.message, error.status);

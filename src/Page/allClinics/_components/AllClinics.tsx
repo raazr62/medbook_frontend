@@ -4,8 +4,11 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import ClinicCard from "../../../components/clinic/ClinicCard";
-import { getClinics, searchClinics } from "../../../lib/clinicApi";
+import ClinicSearch from "../../../components/clinic/ClinicSearch";
+import { ClinicApiError, getClinics, searchClinics } from "../../../lib/clinicApi";
 import { toClinicCard, type ClinicCardData } from "../../../lib/clinicDisplay";
+import { clinicSearchPath, toSearchDate } from "../../../lib/clinicSearch";
+import { fromDateKey } from "../../../lib/clinicSlots";
 
 const containerVariants = {
   hidden: {},
@@ -54,7 +57,7 @@ const getClinicDistance = (clinic: ClinicCardData): number => {
 };
 
 function AllClinics() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<string>("All Dialysis");
   const [sortBy, setSortBy] = useState<string>("Rating");
   const [sortOpen, setSortOpen] = useState<boolean>(false);
@@ -63,17 +66,33 @@ function AllClinics() {
   const [searchParams] = useSearchParams();
   const searchedLocation = searchParams.get("location")?.trim() ?? "";
   const searchedDate = searchParams.get("date")?.trim() ?? "";
-  const hasSearch = Boolean(searchedLocation && searchedDate);
+  const search = { location: searchedLocation, date: searchedDate };
 
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["clinics", { location: searchedLocation, date: searchedDate }],
-    queryFn: () =>
-      hasSearch
-        ? searchClinics({ location: searchedLocation, date: searchedDate })
-        : getClinics(searchedLocation),
+    queryKey: ["clinics", search],
+    queryFn: () => (searchedLocation || searchedDate ? searchClinics(search) : getClinics()),
+    // A wrong date in the link won't get better by asking again.
+    retry: (count, failure) => !(failure instanceof ClinicApiError && failure.status === 400) && count < 2,
   });
 
   const clinics = useMemo(() => data?.clinics.map(toClinicCard) ?? [], [data?.clinics]);
+
+  const realDate = toSearchDate(searchedDate);
+  const dateText = realDate
+    ? new Intl.DateTimeFormat(i18n.resolvedLanguage || "en", { dateStyle: "full" }).format(fromDateKey(realDate))
+    : "";
+  const none = () => {
+    if (clinics.length || !dateText) return t("clinic.public.none"); // hidden by the filter, or no date asked
+    return searchedLocation
+      ? t("search.noneInOn", { location: searchedLocation, date: dateText })
+      : t("search.noneOn", { date: dateText });
+  };
+  const found = (count: number) => {
+    if (searchedLocation && dateText) return t("search.foundInOn", { count, location: searchedLocation, date: dateText });
+    if (dateText) return t("search.foundOn", { count, date: dateText });
+    if (searchedLocation) return t("clinic.public.foundIn", { count, location: searchedLocation });
+    return t("clinic.public.found", { count });
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -108,10 +127,18 @@ function AllClinics() {
 
   return (
     <div className="min-h-screen py-6">
+      {/* A new search in the link refills the form. */}
+      <ClinicSearch
+        key={`${searchedLocation}|${searchedDate}`}
+        location={searchedLocation}
+        date={realDate ?? ""}
+        className="mb-8 border border-gray-100 !shadow-sm"
+      />
+
       {/* Filter Bar */}
-      <div className="flex items-center gap-3 mb-6">
+      <div className="flex flex-wrap items-center gap-3 mb-6">
         <span className="text-gray-700 font-medium text-sm">Filters</span>
-        <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-full px-2 py-1.5 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2 bg-white border border-gray-200 rounded-3xl px-2 py-1.5 shadow-sm">
           {filterOptions.map((filter) => (
             <button
               key={filter}
@@ -132,11 +159,9 @@ function AllClinics() {
       <div className="h-px w-auto bg-gray-200/60 mt-5 mb-5"></div>
 
       {/* Header Row */}
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold text-gray-800">
-          {searchedLocation
-            ? t("clinic.public.foundIn", { count: sortedClinics.length, location: searchedLocation })
-            : t("clinic.public.found", { count: sortedClinics.length })}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <h2 aria-live="polite" className="min-w-0 text-xl font-semibold break-words text-gray-800">
+          {data && found(sortedClinics.length)}
         </h2>
         <div ref={sortRef} className="relative">
           <button
@@ -200,12 +225,19 @@ function AllClinics() {
 
       {!isLoading && !isError && sortedClinics.length === 0 && (
         <div className="text-center text-gray-500 font-medium py-10">
-          <p>{t("clinic.public.none")}</p>
-          {searchedLocation && (
-            <Link to="/see-all-clinic" className="mt-2 inline-block text-sm font-semibold text-sky-600 hover:underline">
-              {t("clinic.public.showAll")}
-            </Link>
-          )}
+          <p>{none()}</p>
+          <div className="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1">
+            {searchedDate && searchedLocation && (
+              <Link to={clinicSearchPath({ location: searchedLocation })} className="text-sm font-semibold text-sky-600 hover:underline">
+                {t("search.anyDate", { location: searchedLocation })}
+              </Link>
+            )}
+            {(searchedDate || searchedLocation) && (
+              <Link to={clinicSearchPath({})} className="text-sm font-semibold text-sky-600 hover:underline">
+                {t("clinic.public.showAll")}
+              </Link>
+            )}
+          </div>
         </div>
       )}
 
@@ -217,7 +249,7 @@ function AllClinics() {
       >
         {sortedClinics.map((clinic) => (
           <motion.div key={clinic.id} variants={cardVariants}>
-            <ClinicCard clinic={clinic} />
+            <ClinicCard clinic={clinic} date={realDate ?? undefined} />
           </motion.div>
         ))}
       </motion.div>

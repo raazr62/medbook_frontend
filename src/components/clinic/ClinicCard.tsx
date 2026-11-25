@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Building2, CircleCheck, MapPin } from "lucide-react";
+import { Building2, CalendarCheck, CircleCheck, MapPin } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { ClinicCardData } from "../../lib/clinicDisplay";
+import { clinicDetailsPath } from "../../lib/clinicSearch";
 import FacilityIcon from "./FacilityIcon";
 
 function StarRating({ rating }: { rating: number }) {
@@ -17,9 +19,11 @@ function StarRating({ rating }: { rating: number }) {
 }
 
 /** A clinic on the home page and on See All Clinics. Empty details are left out. */
-export default function ClinicCard({ clinic }: { clinic: ClinicCardData }) {
+export default function ClinicCard({ clinic, date }: { clinic: ClinicCardData; /** Searched for. */ date?: string }) {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const path = `/clinic-details/${clinic.id}`;
+  const path = clinicDetailsPath(clinic.id, date);
+  const shifts = clinic.freeShifts.map((shift) => t(`account.bookings.shifts.${shift}`));
 
   return (
     <div
@@ -50,6 +54,13 @@ export default function ClinicCard({ clinic }: { clinic: ClinicCardData }) {
           <p className="flex items-start gap-1.5 text-sm text-gray-500">
             <MapPin size={15} className="mt-0.5 shrink-0 text-gray-400" />
             <span className="min-w-0 break-words">{[clinic.location, clinic.distance].filter(Boolean).join(" | ")}</span>
+          </p>
+        )}
+
+        {shifts.length > 0 && (
+          <p className="flex items-start gap-1.5 text-sm font-medium text-emerald-700">
+            <CalendarCheck size={15} className="mt-0.5 shrink-0" />
+            {t("search.freeShifts", { shifts: new Intl.ListFormat(i18n.resolvedLanguage || "en").format(shifts) })}
           </p>
         )}
 

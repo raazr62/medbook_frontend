@@ -53,9 +53,13 @@ export const LANGUAGES = ["English", "Arabic", "French", "Spanish"];
 
 type Person = { full_name?: string; email?: string };
 
-/** Nothing is chosen for the patient: only what their account already says. */
-export const emptyBooking = (person: Person | null, onlyTreatment: TreatmentCode | ""): BookingValues => ({
-  dates: [],
+/** Nothing is chosen for the patient: only the date they searched for and what their account says. */
+export const emptyBooking = (
+  person: Person | null,
+  onlyTreatment: TreatmentCode | "",
+  searched: ChosenDate | null
+): BookingValues => ({
+  dates: searched ? [searched] : [],
   treatment: onlyTreatment,
   fullName: person?.full_name ?? "",
   email: person?.email ?? "",

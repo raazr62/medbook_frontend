@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import ClinicNotice from "../../components/clinic/ClinicNotice";
 import ProtectedRoute from "../../components/common/ProtectedRoute";
 import { bookableTreatments } from "../../lib/clinicDisplay";
+import { toSearchDate } from "../../lib/clinicSearch";
+import { useOpenShifts } from "../../lib/clinicSlots";
 import { useClinicDetails } from "../../lib/useClinicDetails";
 import { useSessionCheck } from "../../lib/useSessionCheck";
 import BookingForm from "./_components/BookingForm";
@@ -15,6 +17,9 @@ const BookingPage = () => {
   const clinicId = /^\d+$/.test(param) ? param : null;
   const { clinic, isLoading, isError, isUnavailable, refetch } = useClinicDetails(clinicId);
   const session = useSessionCheck();
+  // The form starts with the searched date, so its free shifts have to be known first.
+  const slots = useOpenShifts(clinic?.id);
+  const date = toSearchDate(searchParams.get("date"));
 
   if (!clinicId) return <ClinicNotice title={t("booking.chooseClinicTitle")} text={t("booking.chooseClinicText")} />;
   const loading = (
@@ -33,10 +38,10 @@ const BookingPage = () => {
     <ProtectedRoute message={t("booking.signInFirst")}>
       {session.isError ? (
         <ClinicNotice title={t("booking.sessionFailed")} onRetry={() => session.refetch()} />
-      ) : session.isSuccess ? (
+      ) : session.isSuccess && !slots.isLoading ? (
         <div className="mt-38">
           {/* A new clinic starts a new form. */}
-          <BookingForm key={clinic.id} clinic={clinic} />
+          <BookingForm key={`${clinic.id}-${date}`} clinic={clinic} date={date} />
         </div>
       ) : (
         loading

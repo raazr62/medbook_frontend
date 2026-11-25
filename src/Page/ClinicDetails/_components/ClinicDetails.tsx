@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import BookingPanel from "./BookingPanel";
 import ClinicMap from "./ClinicMap";
 import NearbyPlaces from "./NearbyPlaces";
@@ -5,6 +6,7 @@ import ClinicCalendar from "../../../components/calendar/ClinicCalendar";
 import FacilityIcon from "../../../components/clinic/FacilityIcon";
 import type { ClinicDetailsItem, ClinicPaymentMethod } from "../../../lib/clinicApi";
 import { facilityNames, placeName } from "../../../lib/clinicDisplay";
+import { toSearchDate } from "../../../lib/clinicSearch";
 import { useOpenShifts } from "../../../lib/clinicSlots";
 
 const defaultPaymentMethods = ["Cash", "Bank Transfers", "Credit Cards"];
@@ -65,6 +67,8 @@ function CardIcon() {
 // ── Main Page ───────────────────────────────────────────
 export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) {
   const slots = useOpenShifts(clinic.id);
+  const [searchParams] = useSearchParams();
+  const date = toSearchDate(searchParams.get("date"));
   // Only what the clinic entered: an empty section is hidden, never filled with examples.
   const address = clinic.address || placeName(clinic);
   const description = clinic.description?.trim();
@@ -147,7 +151,11 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
             {/* Available Treatment Days */}
             <div>
               <h2 className="text-xl font-medium text-gray-800 mb-4">Available Treatment Days</h2>
-              <ClinicCalendar slots={slots} />
+              <ClinicCalendar
+                slots={slots}
+                startAt={date}
+                selected={date && slots.shiftsOn(date).length ? new Set([date]) : undefined}
+              />
             </div>
 
             <hr className="border-gray-100" />

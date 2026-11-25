@@ -1,6 +1,4 @@
-import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
-import { Search } from "lucide-react";
+import ClinicSearch from "../../../components/clinic/ClinicSearch";
 
 const hero_image = "/Images/hero-doctor-image.png";
 
@@ -14,21 +12,6 @@ const avatars = [
 ];
 
 export default function HeroSection() {
-  const [location, setLocation] = useState("");
-  const [date, setDate] = useState("");
-  const navigate = useNavigate();
-
-  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    const params = new URLSearchParams({
-      location: location.trim(),
-      date,
-    });
-
-    navigate(`/see-all-clinic?${params.toString()}`);
-  };
-
   return (
     <section className="relative w-full overflow-hidden rounded-2xl gradient">
       <div className="w-full mt-16 md:mt-24">
@@ -97,51 +80,8 @@ export default function HeroSection() {
                 </p>
               </div>
 
-              {/* MOBILE SEARCH BAR — stacked */}
-              <form
-                onSubmit={handleSearch}
-                className="flex flex-col bg-white rounded-2xl shadow-lg overflow-hidden w-full"
-              >
-                {/* Location */}
-                <div className="flex flex-col px-4 py-3 border-b border-gray-100">
-                  <label className="text-xs font-semibold text-gray-700 mb-1">
-                    Clinic Location
-                  </label>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Search Location"
-                    className="text-sm text-gray-500 bg-transparent outline-none placeholder-gray-300 w-full"
-                    required
-                  />
-                </div>
-
-                {/* Available Date */}
-                <div className="flex flex-col px-4 py-3 border-b border-gray-100">
-                  <label className="text-xs font-semibold text-gray-700 mb-1">
-                    Available Date
-                  </label>
-                  <input
-                    type="date"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="text-sm text-gray-500 bg-transparent outline-none w-full"
-                    style={{ colorScheme: "light" }}
-                    min={new Date().toISOString().split("T")[0]}
-                    required
-                  />
-                </div>
-
-                {/* Button */}
-                <button
-                  type="submit"
-                  className="flex items-center justify-center gap-2 text-white text-sm font-semibold px-6 py-4 bg-primary transition-all hover:opacity-90 active:scale-95 w-full"
-                >
-                  <Search size={17} />
-                  Search Clinics
-                </button>
-              </form>
+              {/* MOBILE SEARCH BAR */}
+              <ClinicSearch className="lg:mt-2" />
 
               {/* Social Proof */}
               <div className="bg-white rounded-2xl shadow-md px-5 py-4 flex flex-col gap-2 mx-auto">
@@ -201,50 +141,7 @@ export default function HeroSection() {
               </div>
 
               {/* Search Bar */}
-              <form
-  onSubmit={handleSearch}
-  className="flex items-center bg-white rounded-2xl shadow-lg px-2 py-2 gap-1 mt-2 w-full"
->
-  {/* Location */}
-  <div className="flex flex-col px-4 py-2 flex-1 min-w-0 border-r border-gray-200">
-    <label className="text-xs font-semibold text-gray-700 mb-1">
-      Clinic Location
-    </label>
-    <input
-      type="text"
-      value={location}
-      onChange={(e) => setLocation(e.target.value)}
-      placeholder="Search Location"
-      className="text-sm text-gray-500 bg-transparent outline-none placeholder-gray-300 w-full"
-      required
-    />
-  </div>
-
-  {/* Available Date */}
-  <div className="flex flex-col px-4 py-2 flex-1 min-w-0">
-    <label className="text-xs font-semibold text-gray-700 mb-1">
-      Available Date
-    </label>
-    <input
-      type="date"
-      value={date}
-      onChange={(e) => setDate(e.target.value)}
-      className="text-sm text-gray-500 bg-transparent outline-none w-full"
-      style={{ colorScheme: "light" }}
-      min={new Date().toISOString().split("T")[0]}
-      required
-    />
-  </div>
-
-  {/* Button */}
-  <button
-    type="submit"
-    className="flex items-center gap-2 text-white text-sm font-semibold px-7 py-5 rounded-xl ml-2 transition-all hover:opacity-90 active:scale-95 shrink-0 bg-primary"
-  >
-    <Search size={18} />
-    Search
-  </button>
-</form>
+              <ClinicSearch className="lg:mt-2" />
 
               {/* Social Proof */}
               <div className="bg-white rounded-2xl shadow-md px-5 py-4 flex flex-col gap-2 max-w-[280px] mt-10">

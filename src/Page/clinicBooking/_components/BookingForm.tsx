@@ -41,7 +41,9 @@ const Section = ({ title, text, children }: { title: string; text?: string; chil
 const Problem = ({ children }: { children?: ReactNode }) =>
   children ? <p role="alert" className="text-xs text-red-500">{children}</p> : null;
 
-export default function BookingForm({ clinic }: { clinic: ClinicDetailsItem }) {
+type Props = { clinic: ClinicDetailsItem; /** Searched for; used only while it is free. */ date: string | null };
+
+export default function BookingForm({ clinic, date: searchedDate }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage || "en";
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -52,7 +54,13 @@ export default function BookingForm({ clinic }: { clinic: ClinicDetailsItem }) {
   const countries = useMemo(() => allCountries(locale), [locale]);
 
   const [values, setValues] = useState<BookingValues>(
-    () => findUnsent(clinic.id, user?.id) ?? emptyBooking(user, treatments.length === 1 ? treatments[0].code : "")
+    () => {
+      const [shift] = searchedDate ? slots.shiftsOn(searchedDate) : [];
+      const searched = searchedDate && shift ? { date: searchedDate, shift } : null;
+      return (
+        findUnsent(clinic.id, user?.id) ?? emptyBooking(user, treatments.length === 1 ? treatments[0].code : "", searched)
+      );
+    }
   );
   const refused = refusedInfections(values.infections, clinic);
   const [errors, setErrors] = useState<BookingErrors>({});
@@ -129,7 +137,7 @@ export default function BookingForm({ clinic }: { clinic: ClinicDetailsItem }) {
         <p className="mt-1 mb-8 text-sm text-gray-400">{t("booking.subtitle")}</p>
 
         <Section title={t("booking.dates")} text={t("booking.datesText")}>
-          <ClinicCalendar slots={slots} selected={new Set(values.dates.map(({ date }) => date))} onPick={pickDay} />
+          <ClinicCalendar slots={slots} selected={new Set(values.dates.map(({ date }) => date))} onPick={pickDay} startAt={searchedDate} />
           <Problem>{message("dates")}</Problem>
           {values.dates.map(({ date, shift }) => {
             const open = slots.shiftsOn(date);
