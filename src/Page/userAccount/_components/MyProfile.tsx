@@ -3,19 +3,10 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { initialsOf } from "../../../lib/initials";
 import { getProfile, updateProfile, updateAvatar, ApiError, type UserProfile } from "../../../lib/authApi";
 import { useAuthStore } from "../../../store/authStore";
 import { UserRound } from "lucide-react";
-
-/** "Amina Rahman" -> "AR", "Amina" -> "A", "" -> "" */
-const initialsOf = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join("");
 
 const GENDERS = ["Male", "Female", "Other"] as const;
 
@@ -354,4 +345,4 @@ const MyProfile = () => {
   );
 };
 
-export default MyProfile;
+export default MyProfile;

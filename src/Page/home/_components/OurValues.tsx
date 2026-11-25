@@ -5,62 +5,33 @@ import {
   Zap,
   Heart,
 } from "lucide-react";
+import type { Landing } from "../../../lib/landingApi";
 
-export default function OurValues() {
-  const cards = [
-    {
-      icon: Users,
-      title: "Trusted",
-      description:
-        "We provide clear information, verified clinic profiles, and honest patient reviews—ensuring you always make informed decisions with complete confidence.",
-    },
-    {
-      icon: ShieldCheck,
-      title: "Patient Safety",
-      description:
-        "We prioritize your well-being by partnering exclusively with certified clinics that meet strict global medical standards and deliver safe, reliable care.",
-    },
-    {
-      icon: Globe,
-      title: "Global Access",
-      description:
-        "We provide clear information, verified clinic profiles, and honest patient reviews—ensuring you always make informed decisions with complete confidence.",
-    },
-    {
-      icon: Zap,
-      title: "Fast & Easy",
-      description:
-        "We provide clear information, verified clinic profiles, and honest patient reviews—ensuring you always make informed decisions with complete confidence.",
-    },
-    {
-      icon: Heart,
-      title: "Empathetic Care",
-      description:
-        "We provide clear information, verified clinic profiles, and honest patient reviews—ensuring you always make informed decisions with complete confidence.",
-    },
-  ];
+// Fixed: cards take the icons in turn.
+const ICONS = [Users, ShieldCheck, Globe, Zap, Heart];
 
+export default function OurValues({ values }: { values: NonNullable<Landing["values"]> }) {
   return (
     <section className="w-full bg-white px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
       
       {/* HEADER */}
       <div className="text-center mb-12 lg:mb-16">
         <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3 text-primary">
-          Our Values
+          {values.title}
         </h2>
         <p className="text-gray-400 text-sm sm:text-base">
-          Our commitment to responsible, honest, and patient-centered care.
+          {values.subtitle}
         </p>
       </div>
 
       {/* GRID */}
       <div className="max-w-7xl mx-auto flex flex-wrap justify-center gap-6 sm:gap-4 lg:gap-10">
-        {cards.map((card, index) => {
-          const Icon = card.icon;
+        {values.items.map((card, index) => {
+          const Icon = ICONS[index % ICONS.length];
 
           return (
             <div
-              key={card.title}
+              key={card.id}
               className={`
                 group relative flex flex-col items-center text-center bg-white rounded-3xl px-6 py-8 sm:px-7 sm:py-10 border border-gray-100 shadow-sm 
                 transition-all duration-300 hover:shadow-xl

@@ -613,6 +613,20 @@
     "noneInOn": "No clinics in {{location}} are free on {{date}}.",
     "anyDate": "Search {{location}} on any date"
   },
+  "home": {
+    "title": "Book Verified Dialysis Clinics While You Travel",
+    "bookFrom": "Book from",
+    "learnMore": "Learn more",
+    "listClinic": "List your clinic",
+    "rating": "{{rating}} out of 5 stars",
+    "faqLabel": "FAQ",
+    "faqTitle": "Most asked questions"
+  },
+  "blog": {
+    "none": "No posts yet. Please come back soon.",
+    "failed": "The posts could not be loaded.",
+    "notFound": "This post is not available."
+  },
   "booking": {
     "title": "Book Your Appointment",
     "subtitle": "Plan Your Visit With Confidence and Clarity",

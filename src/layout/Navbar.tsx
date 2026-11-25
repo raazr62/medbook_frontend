@@ -21,11 +21,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import { signout } from "../lib/authApi";
+import SiteBrand from "../components/site/SiteBrand";
 import { useAuthStore } from "../store/authStore";
 import { resourceLinks } from "../Page/resources/resourceData";
 import LanguagePicker from "../components/language/LanguagePicker";
 
-const logo = "/Images/logo.svg";
 
 const navLinks = [
   { labelKey: "nav.home", to: "/" },
@@ -294,14 +294,7 @@ export default function Navbar() {
             <nav className="flex items-center justify-between h-16">
               <div className="hidden lg:flex items-center justify-between w-full">
                 <Link to="/" className="flex items-center gap-3 group">
-                  <img
-                    src={logo}
-                    alt="MedBook"
-                    className="h-11 w-auto transition-transform group-hover:scale-105"
-                  />
-                  <h1 className="text-2xl font-semibold tracking-tighter text-primary">
-                    MedBook
-                  </h1>
+                  <SiteBrand logoClassName="h-11 w-auto transition-transform group-hover:scale-105" nameClassName="text-2xl font-semibold tracking-tighter text-primary" />
                 </Link>
 
                 <ul className="flex items-center gap-6 xl:gap-8">
@@ -444,10 +437,7 @@ export default function Navbar() {
 
               <div className="lg:hidden flex items-center justify-between w-full">
                 <Link to="/" className="flex items-center gap-3">
-                  <img src={logo} alt="MedBook" className="h-10 w-auto" />
-                  <h1 className="text-xl font-semibold tracking-tighter text-primary">
-                    MedBook
-                  </h1>
+                  <SiteBrand logoClassName="h-10 w-auto" nameClassName="text-xl font-semibold tracking-tighter text-primary" />
                 </Link>
 
                 <div className="flex items-center gap-1">

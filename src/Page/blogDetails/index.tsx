@@ -2,7 +2,7 @@ import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import BlogDetail from "./_components/BlogDetails";
 import BlogSidebar from "./_components/BlogSidebar";
-import { getBlogDetails } from "../../lib/blogApi";
+import { BlogApiError, getBlogDetails } from "../../lib/blogApi";
 
 
 const BlogDetails = () => {
@@ -13,6 +13,7 @@ const BlogDetails = () => {
       queryKey: ["blog-details", blogId],
       queryFn: () => getBlogDetails(blogId ?? ""),
       enabled: Boolean(blogId),
+      retry: (count, failure) => !(failure instanceof BlogApiError && failure.status === 404) && count < 2,
     });
 
   return (

@@ -1,15 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
 import ClinicCard from "../../../components/clinic/ClinicCard";
-import { getClinics } from "../../../lib/clinicApi";
 import { toClinicCard } from "../../../lib/clinicDisplay";
+import { useFeaturedClinics } from "../../../lib/landingApi";
 
-/** The first live clinics. Without any, the section is left out. */
-export default function FeaturedClinics() {
-  const { data, isLoading } = useQuery({
-    queryKey: ["clinics"],
-    queryFn: () => getClinics(),
-  });
-  const clinics = data?.clinics?.slice(0, 3).map(toClinicCard) ?? [];
+/** Clinics chosen by an admin. Without any live clinic, the section is left out. */
+export default function FeaturedClinics({ title, subtitle }: { title: string; subtitle: string }) {
+  const { data, isLoading } = useFeaturedClinics();
+  const clinics = data?.map(toClinicCard) ?? [];
 
   if (!isLoading && !clinics.length) return null;
 
@@ -17,12 +13,8 @@ export default function FeaturedClinics() {
     <section className="w-full bg-white py-10 sm:py-14 lg:py-16 px-4 sm:px-6">
       {/* Header */}
       <div className="text-center mb-10 sm:mb-12">
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3 text-primary">
-          Featured Clinics
-        </h2>
-        <p className="text-gray-400 text-sm sm:text-base">
-          Trusted and certified dialysis centers available for booking
-        </p>
+        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-3 text-primary">{title}</h2>
+        <p className="text-gray-400 text-sm sm:text-base">{subtitle}</p>
       </div>
 
       {/* Grid */}

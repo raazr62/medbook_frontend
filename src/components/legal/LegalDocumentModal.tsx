@@ -89,7 +89,7 @@ const LegalDocumentModal: React.FC<Props> = ({ slug, onClose }) => {
           )}
           {doc && (
             // Content is admin-written rich text, sanitised by the backend on save.
-            <div className="legal-content" dangerouslySetInnerHTML={{ __html: doc.content }} />
+            <div className="rich-text" dangerouslySetInnerHTML={{ __html: doc.content }} />
           )}
         </div>
 

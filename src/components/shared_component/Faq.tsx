@@ -1,55 +1,19 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { getFaqs, type FaqItem } from "../../lib/cmsApi";
-
-const defaultFaqs: FaqItem[] = [
-  {
-    id: 1,
-    question: "What if I need urgent assistance?",
-    answer:
-      "If you need urgent assistance, please call our 24/7 emergency hotline immediately. Our team is always ready to help you get the care you need as quickly as possible.",
-  },
-  {
-    id: 2,
-    question: "How does the booking process work?",
-    answer:
-      "Simply search for your destination, choose a clinic, select a date and time, and complete your booking online. You will receive an instant confirmation email.",
-  },
-  {
-    id: 3,
-    question: "Are the clinics verified?",
-    answer:
-      "Yes. All clinics listed on our platform go through a verification process to ensure they meet safety, quality, and certification standards.",
-  },
-  {
-    id: 4,
-    question: "Can I book a dialysis session while traveling abroad?",
-    answer:
-      "Absolutely. Our platform helps you find and reserve dialysis treatments in multiple countries—perfect for business trips, vacations, or family travel.",
-  },
-  {
-    id: 5,
-    question: "Which payment methods do you support?",
-    answer:
-      "We support secure online payments via Stripe, PayPal, and major credit/debit cards.",
-  },
-  {
-    id: 6,
-    question: "Can I cancel or modify my appointment?",
-    answer:
-      "Cancellation and modification policies depend on the clinic. Please check the clinic's rules before booking.",
-  },
-];
+import { useTranslation } from "react-i18next";
+import { getFaqs } from "../../lib/cmsApi";
+import { useLanding } from "../../lib/landingApi";
 
 export default function FAQSection() {
-  const { data: apiFaqs } = useQuery({
+  const { t } = useTranslation();
+  const { data: page } = useLanding();
+  const { data: faqs = [] } = useQuery({
     queryKey: ["faqs"],
     queryFn: getFaqs,
     staleTime: 1000 * 60 * 10,
   });
 
-  const faqs = apiFaqs && apiFaqs.length > 0 ? apiFaqs : defaultFaqs;
   const [openIds, setOpenIds] = useState<number[]>([2, 3, 4, 5, 6]);
 
   const toggle = (id: number) => {
@@ -57,6 +21,8 @@ export default function FAQSection() {
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
     );
   };
+
+  if (!faqs.length) return null;
 
   return (
     <section className="w-full bg-white py-20 px-6">
@@ -72,7 +38,7 @@ export default function FAQSection() {
               letterSpacing: "0.05em",
             }}
           >
-            FAQ
+            {page?.faq?.label || t("home.faqLabel")}
           </div>
 
           <h2
@@ -82,8 +48,7 @@ export default function FAQSection() {
               lineHeight: 1.25,
             }}
           >
-            Most Asked
-            Questions
+            {page?.faq?.title || t("home.faqTitle")}
           </h2>
         </div>
 

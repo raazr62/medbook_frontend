@@ -1,84 +1,12 @@
 import { Link } from "react-router-dom";
-
-const logo = "/Images/logo.svg";
-
-const FacebookIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-  </svg>
-);
-
-const LinkedInIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-    <rect x="2" y="9" width="4" height="12" />
-    <circle cx="4" cy="4" r="2" />
-  </svg>
-);
-
-const InstagramIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-  </svg>
-);
-
-const XIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 6 6 18M6 6l12 12" />
-  </svg>
-);
-
-const SocialIcons = () => (
-  <div className="flex items-center gap-3">
-    <Link 
-      to="https://facebook.com" 
-      target="_blank" 
-      rel="noopener noreferrer"
-      className="group"
-    >
-      <div className="w-9 h-9 rounded-full flex items-center justify-center border border-[#334155] hover:border-[#22d3ee] bg-[#1e2937] hover:bg-[#22d3ee]/10 transition-all duration-300 hover:scale-110">
-        <FacebookIcon />
-      </div>
-    </Link>
-
-    <Link 
-      to="https://linkedin.com" 
-      target="_blank" 
-      rel="noopener noreferrer"
-      className="group"
-    >
-      <div className="w-9 h-9 rounded-full flex items-center justify-center border border-[#334155] hover:border-[#22d3ee] bg-[#1e2937] hover:bg-[#22d3ee]/10 transition-all duration-300 hover:scale-110">
-        <LinkedInIcon />
-      </div>
-    </Link>
-
-    <Link 
-      to="https://instagram.com" 
-      target="_blank" 
-      rel="noopener noreferrer"
-      className="group"
-    >
-      <div className="w-9 h-9 rounded-full flex items-center justify-center border border-[#334155] hover:border-[#22d3ee] bg-[#1e2937] hover:bg-[#22d3ee]/10 transition-all duration-300 hover:scale-110">
-        <InstagramIcon />
-      </div>
-    </Link>
-
-    <Link 
-      to="https://twitter.com" 
-      target="_blank" 
-      rel="noopener noreferrer"
-      className="group"
-    >
-      <div className="w-9 h-9 rounded-full flex items-center justify-center border border-[#334155] hover:border-[#22d3ee] bg-[#1e2937] hover:bg-[#22d3ee]/10 transition-all duration-300 hover:scale-110">
-        <XIcon />
-      </div>
-    </Link>
-  </div>
-);
+import SiteBrand from "../components/site/SiteBrand";
+import SocialLinks from "../components/site/SocialLinks";
+import { phoneHref, useSite } from "../lib/siteApi";
 
 export default function Footer() {
+  const { data: site } = useSite();
+  const contact = site?.contact;
+
   return (
     <footer className="bg-[#0f172a] text-white mt-30 pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
@@ -88,26 +16,20 @@ export default function Footer() {
           <div className="lg:col-span-5">
             <div className="flex items-center gap-3 mb-4">
               <Link to="/" className="flex items-center gap-2 group">
-              <div className="flex items-center justify-center">
-                <img
-                  src={logo}
-                  alt="MedBook Logo"
-                  className="h-12 w-auto transition-transform group-hover:scale-110 duration-300"
-                />
-              </div>
-              <h1 className="text-2xl font-semibold tracking-tighter text-primary">
-                MedBook
-              </h1>
+              <SiteBrand
+                logoClassName="h-12 w-auto transition-transform group-hover:scale-110 duration-300"
+                nameClassName="text-2xl font-semibold tracking-tighter text-primary"
+              />
             </Link>
             </div>
             
             <p className="text-gray-400 text-[15px] leading-relaxed max-w-md">
-              Your trusted platform for booking medical appointments with ease and confidence.
+              {site?.description}
             </p>
 
             {/* Social Icons with Animation */}
             <div className="mt-8">
-              <SocialIcons />
+              <SocialLinks look="dark" />
             </div>
           </div>
 
@@ -138,12 +60,9 @@ export default function Footer() {
           <div className="lg:col-span-3">
             <h3 className="text-white font-semibold mb-5 text-lg">Contact Information</h3>
             <div className="space-y-4 text-gray-400 text-[15px]">
-              <p>+65 6789 0123</p>
-              <p>support@medbook.health</p>
-              <p>
-                Novena Medical Hub, 123 Medical Blvd<br />
-                Singapore 308610
-              </p>
+              {contact?.phone && <p dir="ltr" className="text-start"><a href={phoneHref(contact.phone)} className="hover:text-white transition-colors">{contact.phone}</a></p>}
+              {contact?.email && <p className="break-all"><a href={`mailto:${contact.email}`} className="hover:text-white transition-colors">{contact.email}</a></p>}
+              {contact?.address && <p className="whitespace-pre-line">{contact.address}</p>}
             </div>
           </div>
         </div>
@@ -151,7 +70,7 @@ export default function Footer() {
         {/* Bottom Divider */}
         <div className="border-t border-gray-800 mt-16 pt-8">
           <div className="text-center gap-4 text-sm text-gray-500">
-            <p>© 2026 MedBook Health Network. All rights reserved.</p>
+            <p>{site?.copyright}</p>
           </div>
         </div>
       </div>

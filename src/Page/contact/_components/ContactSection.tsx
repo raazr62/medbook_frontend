@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMutation } from "@tanstack/react-query";
+import SocialLinks from "../../../components/site/SocialLinks";
+import { phoneHref, useSite } from "../../../lib/siteApi";
 import ContactMap from "./ContactMap";
 import {
   ContactApiError,
@@ -29,60 +31,6 @@ const queryTypeValues: Record<string, string> = {
   Partnership: "partnership",
   Other: "other",
 };
-
-// ─── Social Icons ─────────────────────────────────────────────────────────────
-const socials = [
-  {
-    label: "Facebook",
-    color: "#1877F2",
-    icon: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-      </svg>
-    ),
-  },
-  {
-    label: "YouTube",
-    color: "#FF0000",
-    icon: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.97C18.88 4 12 4 12 4s-6.88 0-8.59.45A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.97C5.12 20 12 20 12 20s6.88 0 8.59-.45a2.78 2.78 0 0 0 1.95-1.97A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" />
-        <polygon fill="white" points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" />
-      </svg>
-    ),
-  },
-  {
-    label: "LinkedIn",
-    color: "#0A66C2",
-    icon: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-        <rect x="2" y="9" width="4" height="12" />
-        <circle cx="4" cy="4" r="2" />
-      </svg>
-    ),
-  },
-  {
-    label: "Twitter",
-    color: "#1DA1F2",
-    icon: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z" />
-      </svg>
-    ),
-  },
-  {
-    label: "Instagram",
-    color: "#E1306C",
-    icon: (
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-      </svg>
-    ),
-  },
-];
 
 // ─── Select Dropdown ──────────────────────────────────────────────────────────
 function SelectDropdown({
@@ -190,6 +138,8 @@ function Checkbox({
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function ContactSection() {
+  const { data: site } = useSite();
+  const contact = site?.contact;
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -314,30 +264,27 @@ export default function ContactSection() {
           transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         >
           {/* Address */}
-          <div>
-            <h3 className="text-base font-bold text-gray-800 mb-3">Address</h3>
-            <p className="text-sm text-gray-500 leading-relaxed">
-              Level 5, 221 Business Tower, Sheikh<br />
-              Zayed Road, Dubai ,UAE
-            </p>
-          </div>
+          {contact?.address && (
+            <div>
+              <h3 className="text-base font-bold text-gray-800 mb-3">Address</h3>
+              <p className="text-sm text-gray-500 leading-relaxed whitespace-pre-line">{contact.address}</p>
+            </div>
+          )}
 
           {/* Contact */}
-          <div>
-            <h3 className="text-base font-bold text-gray-800 mb-3">Contact</h3>
-            <p className="text-sm text-gray-500 mb-1">
-              Email:{" "}
-              <a href="mailto:info@demo.com" className="hover:text-[#38bdf8] transition-colors">
-                info@demo.com
-              </a>
-            </p>
-            <p className="text-sm text-gray-500">
-              Phone:{" "}
-              <a href="tel:+0001234567890" className="hover:text-[#38bdf8] transition-colors">
-                +000 123 456 7890
-              </a>
-            </p>
-          </div>
+          {contact && (
+            <div>
+              <h3 className="text-base font-bold text-gray-800 mb-3">Contact</h3>
+              <p className="text-sm text-gray-500 mb-1 break-words">
+                Email:{" "}
+                <a href={`mailto:${contact.email}`} className="hover:text-[#38bdf8] transition-colors">{contact.email}</a>
+              </p>
+              <p className="text-sm text-gray-500">
+                Phone:{" "}
+                <a href={phoneHref(contact.phone)} dir="ltr" className="hover:text-[#38bdf8] transition-colors">{contact.phone}</a>
+              </p>
+            </div>
+          )}
 
           {/* Connect with us */}
           <div>
@@ -345,19 +292,7 @@ export default function ContactSection() {
             <p className="text-sm text-gray-500 mb-4">
               Looking to Reach More Patients? Partner With Us Today!
             </p>
-            <div className="flex items-center gap-2">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href="#"
-                  aria-label={s.label}
-                  className="w-8 h-8 rounded-full flex items-center justify-center transition-transform hover:scale-110 active:scale-95"
-                  style={{ backgroundColor: s.color, color: "white" }}
-                >
-                  {s.icon}
-                </a>
-              ))}
-            </div>
+            <SocialLinks look="color" />
           </div>
         </motion.div>
 

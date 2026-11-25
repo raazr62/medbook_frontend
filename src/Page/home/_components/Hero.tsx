@@ -1,225 +1,98 @@
+import { Phone } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import ClinicSearch from "../../../components/clinic/ClinicSearch";
+import type { LandingHero } from "../../../lib/landingApi";
+import { phoneHref } from "../../../lib/siteApi";
 
-const hero_image = "/Images/hero-doctor-image.png";
+const PhoneCard = ({ hero, className }: { hero: LandingHero; className: string }) => (
+  <a
+    href={phoneHref(hero.phone)}
+    className={`absolute flex min-w-44 items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-lg ${className}`}
+  >
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#22D3BB] text-white lg:h-10 lg:w-10">
+      <Phone size={18} aria-hidden />
+    </span>
+    <span>
+      {hero.phone_label && <span className="block text-[0.7rem] font-medium text-gray-400">{hero.phone_label}</span>}
+      <span dir="ltr" className="block text-sm font-bold whitespace-nowrap text-secondary">{hero.phone}</span>
+    </span>
+  </a>
+);
 
-const avatars = [
-  "https://randomuser.me/api/portraits/women/1.jpg",
-  "https://randomuser.me/api/portraits/men/2.jpg",
-  "https://randomuser.me/api/portraits/women/3.jpg",
-  "https://randomuser.me/api/portraits/men/4.jpg",
-  "https://randomuser.me/api/portraits/women/5.jpg",
-  "https://randomuser.me/api/portraits/men/6.jpg",
-];
-
-export default function HeroSection() {
+const ClinicCount = ({ hero }: { hero: LandingHero }) => {
+  const { t } = useTranslation();
   return (
-    <section className="relative w-full overflow-hidden rounded-2xl gradient">
-      <div className="w-full mt-16 md:mt-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* ─── MOBILE LAYOUT: image on top, then content below ─── */}
-          <div className="flex flex-col lg:hidden">
-            {/* MOBILE IMAGE */}
-            <div
-              className="relative w-full flex justify-center items-end pt-6 pb-0"
-              style={{ minHeight: 280 }}
-            >
-              <img
-                src={hero_image}
-                alt="Doctor"
-                className="object-contain object-top w-full max-w-xs sm:max-w-sm drop-shadow-xl"
-                style={{ maxHeight: 300 }}
-              />
+    <div className="mx-auto flex max-w-[280px] flex-col gap-2 rounded-2xl bg-white px-5 py-4 shadow-md lg:mx-0 lg:mt-10">
+      {hero.photos.length > 0 && (
+        <div className="flex items-center">
+          {hero.photos.map((src, index) => (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              style={{ zIndex: hero.photos.length - index }}
+              className={`relative h-9 w-9 rounded-full border-2 border-white object-cover ${index ? "-ms-2.5" : ""}`}
+            />
+          ))}
+          <span className="-ms-2.5 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-linear-to-br from-sky-400 to-cyan-500 text-xs font-bold text-white">
+            +
+          </span>
+        </div>
+      )}
+      <p className="text-[0.8rem] leading-snug font-medium text-gray-500">
+        {t("home.bookFrom")} <span className="font-bold text-gray-700">{hero.clinic_count}</span> {hero.clinic_count_text}
+      </p>
+    </div>
+  );
+};
 
-              {/* Floating card — mobile */}
-              <div
-                className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white rounded-2xl shadow-lg flex items-center gap-3 px-4 py-3"
-                style={{ minWidth: 170 }}
-              >
-                <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 bg-[#22D3BB]">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-4 h-4 text-white"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.95.684l1.25 3.75a1 1 0 01-.23 1.02l-1.5 1.5a11.042 11.042 0 005.516 5.516l1.5-1.5a1 1 0 011.02-.23l3.75 1.25a1 1 0 01.684.95V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                    />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-[0.68rem] text-gray-400 font-medium">
-                    24 hour service
-                  </p>
-                  <p className="text-sm font-bold text-secondary">
-                    (000) 111 1020
-                  </p>
-                </div>
-              </div>
+export default function HeroSection({ hero, isLoading }: { hero?: LandingHero; isLoading: boolean }) {
+  const { t } = useTranslation();
+
+  return (
+    <section className="gradient relative w-full overflow-hidden rounded-2xl">
+      <div className="mt-16 w-full md:mt-24">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Phones and tablets: the photo comes first */}
+          {(isLoading || hero?.image) && (
+            <div className="relative flex min-h-70 w-full items-end justify-center pt-6 lg:hidden">
+              {hero?.image && (
+                <img src={hero.image} alt="" className="max-h-75 w-full max-w-xs object-contain object-top drop-shadow-xl sm:max-w-sm" />
+              )}
+              {hero?.phone && <PhoneCard hero={hero} className="bottom-4 left-1/2 -translate-x-1/2" />}
             </div>
+          )}
 
-            {/* MOBILE CONTENT */}
-            <div className="flex flex-col gap-5 py-8">
-              {/* Headline */}
-              <div>
+          <div className="flex flex-col gap-5 py-8 lg:min-h-[600px] lg:max-w-3xl lg:gap-6 lg:py-14">
+            {isLoading ? (
+              <div aria-busy="true" aria-label={t("common.loading")} className="space-y-3">
+                <div className="h-24 animate-pulse rounded-2xl bg-white/50" />
+                <div className="h-5 w-2/3 animate-pulse rounded-full bg-white/50 max-lg:mx-auto" />
+              </div>
+            ) : (
+              <div className="text-center lg:text-start">
                 <h1
-                  className="text-[1.8rem] sm:text-[2.2rem] font-bold leading-tight text-gray-800 text-center"
+                  className="text-[1.8rem] leading-tight font-bold whitespace-pre-line text-gray-800 sm:text-[2.2rem] lg:text-[2.6rem]"
                   style={{ fontFamily: "'Georgia', serif" }}
                 >
-                  Book Verified Dialysis Clinics
-                  <br />
-                  While You Travel
+                  {hero?.title || t("home.title")}
                 </h1>
-                <p className="mt-3 text-gray-500 text-sm font-normal text-center">
-                  Real-time availability, secure booking, and trusted clinics at
-                  your fingertips
-                </p>
+                {hero?.subtitle && <p className="mt-3 text-sm text-gray-500 lg:text-[0.97rem]">{hero.subtitle}</p>}
               </div>
+            )}
 
-              {/* MOBILE SEARCH BAR */}
-              <ClinicSearch className="lg:mt-2" />
-
-              {/* Social Proof */}
-              <div className="bg-white rounded-2xl shadow-md px-5 py-4 flex flex-col gap-2 mx-auto">
-                <div className="flex items-center">
-                  {avatars.map((src, i) => (
-                    <img
-                      key={i}
-                      src={src}
-                      alt={`User ${i + 1}`}
-                      className="w-8 h-8 rounded-full border-2 border-white object-cover"
-                      style={{
-                        marginLeft: i === 0 ? 0 : "-10px",
-                        zIndex: avatars.length - i,
-                      }}
-                    />
-                  ))}
-                  <div
-                    className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-xs font-bold text-white"
-                    style={{
-                      marginLeft: "-10px",
-                      background: "linear-gradient(135deg, #38bdf8, #06b6d4)",
-                      zIndex: 0,
-                    }}
-                  >
-                    +
-                  </div>
-                </div>
-                <p className="text-[0.78rem] text-gray-500 font-medium leading-snug">
-                  Book from{" "}
-                  <span className="font-bold text-gray-700">
-                    200+ Verified & Certified
-                  </span>
-                  <br />
-                  Clinics Worldwide
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* ─── DESKTOP LAYOUT: original side-by-side ─── */}
-          <div className="hidden lg:block">
-            <div className="flex flex-col gap-6 py-14 max-w-3xl">
-              {/* Headline */}
-              <div>
-                <h1
-                  className="text-[2.6rem] font-bold leading-tight text-gray-800"
-                  style={{ fontFamily: "'Georgia', serif" }}
-                >
-                  Book Verified Dialysis Clinics
-                  <br />
-                  While You Travel
-                </h1>
-                <p className="mt-3 text-gray-500 text-[0.97rem] font-normal">
-                  Real-time availability, secure booking, and trusted clinics at
-                  your fingertips
-                </p>
-              </div>
-
-              {/* Search Bar */}
-              <ClinicSearch className="lg:mt-2" />
-
-              {/* Social Proof */}
-              <div className="bg-white rounded-2xl shadow-md px-5 py-4 flex flex-col gap-2 max-w-[280px] mt-10">
-                <div className="flex items-center">
-                  {avatars.map((src, i) => (
-                    <img
-                      key={i}
-                      src={src}
-                      alt={`User ${i + 1}`}
-                      className="w-9 h-9 rounded-full border-2 border-white object-cover"
-                      style={{
-                        marginLeft: i === 0 ? 0 : "-10px",
-                        zIndex: avatars.length - i,
-                      }}
-                    />
-                  ))}
-                  <div
-                    className="w-9 h-9 rounded-full border-2 border-white flex items-center justify-center text-xs font-bold text-white"
-                    style={{
-                      marginLeft: "-10px",
-                      background: "linear-gradient(135deg, #38bdf8, #06b6d4)",
-                      zIndex: 0,
-                    }}
-                  >
-                    +
-                  </div>
-                </div>
-                <p className="text-[0.8rem] text-gray-500 font-medium leading-snug">
-                  Book from{" "}
-                  <span className="font-bold text-gray-700">
-                    200+ Verified & Certified
-                  </span>
-                  <br />
-                  Clinics Worldwide
-                </p>
-              </div>
-            </div>
+            <ClinicSearch className="lg:mt-2" />
+            {hero?.clinic_count && <ClinicCount hero={hero} />}
           </div>
         </div>
 
-        {/* DESKTOP IMAGE (absolute positioned, hidden on mobile) */}
-        <div className="hidden lg:flex absolute right-30 bottom-0 h-full items-end justify-end pointer-events-none select-none">
-          <img
-            src={hero_image}
-            alt="Doctor"
-            className="object-contain h-[95%] max-h-[560px] drop-shadow-xl"
-            style={{ objectPosition: "top" }}
-          />
-
-          {/* Floating card — desktop */}
-          <div
-            className="absolute bottom-30 right-[57%] bg-white rounded-2xl shadow-lg flex items-center gap-3 px-4 py-3"
-            style={{ minWidth: "180px" }}
-          >
-            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-[#22D3BB]">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-5 h-5 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3 5a2 2 0 012-2h3.28a1 1 0 01.95.684l1.25 3.75a1 1 0 01-.23 1.02l-1.5 1.5a11.042 11.042 0 005.516 5.516l1.5-1.5a1 1 0 011.02-.23l3.75 1.25a1 1 0 01.684.95V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                />
-              </svg>
-            </div>
-            <div>
-              <p className="text-[0.7rem] text-gray-400 font-medium">
-                24 hour service
-              </p>
-              <p className="text-sm font-bold text-secondary">(000) 111 1020</p>
-            </div>
+        {/* Desktop photo */}
+        {hero?.image && (
+          <div className="pointer-events-none absolute right-30 bottom-0 hidden h-full items-end justify-end select-none lg:flex">
+            <img src={hero.image} alt="" className="h-[95%] max-h-[560px] object-contain object-top drop-shadow-xl" />
+            {hero.phone && <PhoneCard hero={hero} className="pointer-events-auto right-[57%] bottom-30" />}
           </div>
-        </div>
+        )}
       </div>
     </section>
   );
