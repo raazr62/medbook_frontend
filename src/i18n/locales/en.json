@@ -862,5 +862,16 @@
         "other": "Another reason"
       }
     }
+  },
+  "resources": {
+    "loadFailed": "This page could not be loaded.",
+    "findClinic": "Find a clinic",
+    "askForHelp": "Ask for help",
+    "readUpdates": "Read latest updates"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist, or it has been removed.",
+    "home": "Go to Home"
   }
 }

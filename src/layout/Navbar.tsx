@@ -4,16 +4,8 @@ import {
   Building2,
   ChevronDown,
   CircleUserRound,
-  HelpCircle,
-  Landmark,
   LogOut,
   Menu,
-  Plane,
-  Salad,
-  Ship,
-  ShieldCheck,
-  Stethoscope,
-  Umbrella,
   User,
   X,
 } from "lucide-react";
@@ -24,7 +16,8 @@ import { signout } from "../lib/authApi";
 import SiteBrand from "../components/site/SiteBrand";
 import { useRoleLink } from "../lib/roleLink";
 import { useAuthStore } from "../store/authStore";
-import { resourceLinks } from "../Page/resources/resourceData";
+import { resourceIcon } from "../components/site/resourceIcons";
+import { resourcePath, useResources } from "../lib/resourcesApi";
 import LanguagePicker from "../components/language/LanguagePicker";
 
 
@@ -53,19 +46,6 @@ const guestLinks = [
     iconClass: "bg-emerald-100",
   },
 ] as const;
-
-const resourceIconMap = {
-  "Book Dialysis Abroad": Plane,
-  "Holiday Destinations": Umbrella,
-  "Travel Insurance": ShieldCheck,
-  "Cruise Dialysis": Ship,
-  "Dialysis at Sea": Ship,
-  "Patient Guides": Stethoscope,
-  "Benefits & Financial Help": Landmark,
-  "Kidney Diet": Salad,
-  "Travel Tips": Plane,
-  FAQs: HelpCircle,
-};
 
 export default function Navbar() {
   const { t } = useTranslation();
@@ -167,6 +147,10 @@ export default function Navbar() {
   }, [logoutMutation]);
 
   const roleLink = useRoleLink();
+  const resources = useResources();
+  const resourcePages = resources.data?.pages ?? [];
+  // While loading the menu keeps its place; without pages there is nothing to open.
+  const hasResources = resources.isLoading || resourcePages.length > 0;
   const navLinks = [
     { labelKey: "nav.home", to: "/", count: 0 },
     ...(roleLink ? [{ labelKey: `nav.${roleLink.id}` as const, to: roleLink.to, count: roleLink.count }] : []),
@@ -334,64 +318,66 @@ export default function Navbar() {
                     </li>
                   ))}
 
-                  <li className="relative" ref={resourcesRef}>
-                    <button
-                      type="button"
-                      onClick={() => setResourcesOpen((prev) => !prev)}
-                      onMouseEnter={() => setResourcesOpen(true)}
-                      aria-expanded={resourcesOpen}
-                      aria-haspopup="true"
-                      className="relative flex items-center gap-1 text-[13px] xl:text-sm font-medium text-gray-700 hover:text-primary transition-colors duration-200"
-                    >
-                      {t("nav.resources")}
-                      <ChevronDown
-                        size={16}
-                        className={`transition-transform duration-300 ${
-                          resourcesOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
+                  {hasResources && (
+                    <li className="relative" ref={resourcesRef}>
+                      <button
+                        type="button"
+                        onClick={() => setResourcesOpen((prev) => !prev)}
+                        onMouseEnter={() => setResourcesOpen(true)}
+                        aria-expanded={resourcesOpen}
+                        aria-haspopup="true"
+                        className="relative flex items-center gap-1 text-[13px] xl:text-sm font-medium text-gray-700 hover:text-primary transition-colors duration-200"
+                      >
+                        {t("nav.resources")}
+                        <ChevronDown
+                          size={16}
+                          className={`transition-transform duration-300 ${
+                            resourcesOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
 
-                    <AnimatePresence>
-                      {resourcesOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 10, scale: 0.98 }}
-                          transition={{ duration: 0.2, ease: "easeOut" }}
-                          onMouseLeave={() => setResourcesOpen(false)}
-                          className="absolute left-1/2 top-full z-50 mt-5 w-[680px] -translate-x-1/2 rounded-3xl border border-gray-100 bg-white p-4 shadow-2xl"
-                        >
-                          <div className="grid grid-cols-2 gap-1">
-                            {resourceLinks.map((item) => {
-                              const Icon = resourceIconMap[item.label];
+                      <AnimatePresence>
+                        {resourcesOpen && resourcePages.length > 0 && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 10, scale: 0.98 }}
+                            transition={{ duration: 0.2, ease: "easeOut" }}
+                            onMouseLeave={() => setResourcesOpen(false)}
+                            className="absolute end-0 top-full z-50 mt-5 max-h-[75vh] w-[680px] overflow-y-auto rounded-3xl border border-gray-100 bg-white p-4 shadow-2xl"
+                          >
+                            <div className="grid grid-cols-2 gap-1">
+                              {resourcePages.map((item) => {
+                                const Icon = resourceIcon(item.icon);
 
-                              return (
-                                <NavLink
-                                  key={item.to}
-                                  to={item.to}
-                                  onClick={() => setResourcesOpen(false)}
-                                  className={resourceDropdownLinkClass}
-                                >
-                                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                                    <Icon size={19} />
-                                  </span>
-                                  <span>
-                                    <span className="block text-sm font-semibold">
-                                      {item.label}
+                                return (
+                                  <NavLink
+                                    key={item.slug}
+                                    to={resourcePath(item.slug)}
+                                    onClick={() => setResourcesOpen(false)}
+                                    className={resourceDropdownLinkClass}
+                                  >
+                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                                      <Icon size={19} />
                                     </span>
-                                    <span className="mt-0.5 block text-xs leading-5 text-gray-500">
-                                      {item.description}
+                                    <span>
+                                      <span className="block text-sm font-semibold">
+                                        {item.label}
+                                      </span>
+                                      <span className="mt-0.5 block text-xs leading-5 text-gray-500">
+                                        {item.description}
+                                      </span>
                                     </span>
-                                  </span>
-                                </NavLink>
-                              );
-                            })}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </li>
+                                  </NavLink>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </li>
+                  )}
                 </ul>
 
                 <div className="flex items-center gap-2">
@@ -533,58 +519,60 @@ export default function Navbar() {
                     </motion.div>
                   ))}
 
-                  <motion.div
-                    className="mt-4 rounded-3xl bg-gray-50 p-3"
-                    initial={{ opacity: 0, x: -16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: navLinks.length * 0.05, duration: 0.25 }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setResourcesOpen((prev) => !prev)}
-                      className="flex w-full items-center justify-between px-3 py-3 text-left text-lg font-semibold text-secondary"
-                      aria-expanded={resourcesOpen}
+                  {hasResources && (
+                    <motion.div
+                      className="mt-4 rounded-3xl bg-gray-50 p-3"
+                      initial={{ opacity: 0, x: -16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: navLinks.length * 0.05, duration: 0.25 }}
                     >
-                      {t("nav.resources")}
-                      <ChevronDown
-                        size={20}
-                        className={`transition-transform duration-300 ${
-                          resourcesOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => setResourcesOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between px-3 py-3 text-left text-lg font-semibold text-secondary"
+                        aria-expanded={resourcesOpen}
+                      >
+                        {t("nav.resources")}
+                        <ChevronDown
+                          size={20}
+                          className={`transition-transform duration-300 ${
+                            resourcesOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
 
-                    <AnimatePresence initial={false}>
-                      {resourcesOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.25 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="grid gap-1 pt-2">
-                            {resourceLinks.map((item) => (
-                              <NavLink
-                                key={item.to}
-                                to={item.to}
-                                onClick={closeMenu}
-                                className={({ isActive }) =>
-                                  `rounded-2xl px-4 py-3 text-base font-medium transition-all ${
-                                    isActive
-                                      ? "bg-white text-primary shadow-sm"
-                                      : "text-gray-700 hover:bg-white"
-                                  }`
-                                }
-                              >
-                                {item.label}
-                              </NavLink>
-                            ))}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
+                      <AnimatePresence initial={false}>
+                        {resourcesOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.25 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="grid gap-1 pt-2">
+                              {resourcePages.map((item) => (
+                                <NavLink
+                                  key={item.slug}
+                                  to={resourcePath(item.slug)}
+                                  onClick={closeMenu}
+                                  className={({ isActive }) =>
+                                    `rounded-2xl px-4 py-3 text-base font-medium transition-all ${
+                                      isActive
+                                        ? "bg-white text-primary shadow-sm"
+                                        : "text-gray-700 hover:bg-white"
+                                    }`
+                                  }
+                                >
+                                  {item.label}
+                                </NavLink>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+                  )}
 
                   <motion.div
                     className="pt-4 mt-8 border-t"

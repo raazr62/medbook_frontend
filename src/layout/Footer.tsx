@@ -3,13 +3,23 @@ import { Link } from "react-router-dom";
 import SiteBrand from "../components/site/SiteBrand";
 import SocialLinks from "../components/site/SocialLinks";
 import { useRoleLink } from "../lib/roleLink";
+import { resourcePath, useResources } from "../lib/resourcesApi";
 import { phoneHref, useSite } from "../lib/siteApi";
+
+/** Resource pages linked here, while an admin shows them. */
+const RESOURCE_LINKS = [
+  { slug: "book-dialysis-abroad", label: "Dialysis Abroad" },
+  { slug: "travel-insurance", label: "Travel Insurance" },
+  { slug: "faqs", label: "Help & FAQ" },
+];
 
 export default function Footer() {
   const { t } = useTranslation();
   const roleLink = useRoleLink();
   const { data: site } = useSite();
   const contact = site?.contact;
+  const { data: resources } = useResources();
+  const shown = new Set(resources?.pages.map(({ slug }) => slug));
 
   return (
     <footer className="bg-[#0f172a] text-white mt-30 pt-16 pb-8">
@@ -54,9 +64,9 @@ export default function Footer() {
             <h3 className="text-white font-semibold mb-5 text-lg">Resources</h3>
             <ul className="space-y-3 text-gray-400 text-[15px]">
               <li><Link to="/blog" className="hover:text-white transition-colors">Health Blog</Link></li>
-              <li><Link to="/book-dialysis-abroad" className="hover:text-white transition-colors">Dialysis Abroad</Link></li>
-              <li><Link to="/travel-insurance" className="hover:text-white transition-colors">Travel Insurance</Link></li>
-              <li><Link to="/faqs" className="hover:text-white transition-colors">Help & FAQ</Link></li>
+              {RESOURCE_LINKS.filter(({ slug }) => shown.has(slug)).map(({ slug, label }) => (
+                <li key={slug}><Link to={resourcePath(slug)} className="hover:text-white transition-colors">{label}</Link></li>
+              ))}
             </ul>
           </div>
 

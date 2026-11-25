@@ -19,7 +19,7 @@ import BookingDetailsPage from "../Page/booking";
 import UserAccount from "../Page/userAccount";
 import ClinicDashboard from "../Page/clinicDashboard";
 import ResourcePage from "../Page/resources";
-import { resourceLinks } from "../Page/resources/resourceData";
+import NotFound from "../components/common/NotFound";
 import LoadingFallback from "../components/common/LoadingFallback";
 import RouteErrorBoundary from "../components/common/RouteErrorBoundary";
 import ProtectedRoute from "../components/common/ProtectedRoute";
@@ -143,14 +143,6 @@ const router = createBrowserRouter([
           </Suspense>
         ),
       },
-      ...resourceLinks.map(({ to }) => ({
-        path: to,
-        element: (
-          <Suspense fallback={<LoadingFallback />}>
-            <ResourcePage />
-          </Suspense>
-        ),
-      })),
       {
         path: "/clinic-details/:slug",
         element: (
@@ -205,6 +197,16 @@ const router = createBrowserRouter([
           </Suspense>
         ),
       },
+      // Pages made in the admin. A new path above also belongs in the backend's RESERVED_SLUGS (apps/cms/models.py).
+      {
+        path: "/:slug",
+        element: (
+          <Suspense fallback={<LoadingFallback />}>
+            <ResourcePage />
+          </Suspense>
+        ),
+      },
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);
