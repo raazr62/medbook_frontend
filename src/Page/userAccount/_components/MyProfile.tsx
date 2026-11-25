@@ -166,12 +166,6 @@ const MyProfile = () => {
 
   return (
     <div className="bg-gray-100 rounded-xl p-7">
-      {/* Header */}
-      <h2 className="text-base font-semibold text-gray-900 mb-1">{t("account.profile.title")}</h2>
-      <p className="text-xs text-gray-500 mb-6">
-        {t("account.profile.subtitle")}
-      </p>
-
       {successMessage && (
         <div className="mb-5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
           {successMessage}

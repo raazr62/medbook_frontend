@@ -52,11 +52,6 @@ const BookingHistory = () => {
 
   return (
     <section>
-      <header className="mb-6">
-        <h2 className="text-2xl font-semibold text-gray-900">{t("account.bookings.title")}</h2>
-        <p className="text-sm text-gray-500 mt-1">{t("account.bookings.subtitle")}</p>
-      </header>
-
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
         <BookingTabs active={activeTab} counts={counts} onChange={setSelectedTab} />
 

@@ -50,7 +50,7 @@
     "chooseRole": "Choose your role",
     "getStartedAs": "GET STARTED AS",
     "account": "ACCOUNT",
-    "userAccount": "User Account",
+    "userAccount": "My Account",
     "patient": "I'm a Patient",
     "patientHint": "Book appointments",
     "clinicOwner": "I'm a Clinic Owner",
@@ -137,16 +137,14 @@
     "loadFailed": "We couldn't load this document."
   },
   "account": {
-    "title": "User Account",
-    "subtitle": "Manage your patient profile, treatment bookings, and preferences.",
+    "title": "My Account",
+    "subtitle": "Your bookings, profile and settings in one place.",
     "tabs": {
-      "profile": "My profile",
-      "booking": "Booking History",
-      "setting": "Setting"
+      "booking": "My Bookings",
+      "profile": "My Profile",
+      "setting": "Settings"
     },
     "profile": {
-      "title": "My Profile",
-      "subtitle": "Manage your personal information and keep your profile up to date.",
       "photo": "Profile Photo",
       "photoAlt": "Profile",
       "changePhoto": "Change profile photo",
@@ -176,8 +174,6 @@
       "signInRequired": "Please sign in to update your profile."
     },
     "bookings": {
-      "title": "My Bookings",
-      "subtitle": "Track requests, upcoming treatments and past visits.",
       "categories": "Booking categories",
       "loading": "Loading bookings",
       "loadFailed": "Unable to load your bookings.",
@@ -202,31 +198,31 @@
       },
       "tabs": {
         "requests": {
-          "label": "Booking Requests",
+          "label": "Requests",
           "badge": "Awaiting clinic",
           "emptyTitle": "You have no open booking requests.",
           "emptyText": "Requests you send to a clinic wait here until the clinic confirms them."
         },
         "accepted": {
-          "label": "Accepted Bookings",
+          "label": "Accepted",
           "badge": "Accepted",
           "emptyTitle": "There are currently no active bookings.",
           "emptyText": "Start searching for your next destination."
         },
         "completed": {
-          "label": "Completed Bookings",
+          "label": "Completed",
           "badge": "Completed",
           "emptyTitle": "No completed treatments yet.",
           "emptyText": "Once a treatment is finished you can download the receipt and review the clinic here."
         },
         "cancelled": {
-          "label": "Cancelled Bookings",
+          "label": "Cancelled",
           "badge": "Cancelled",
           "emptyTitle": "No cancelled bookings.",
           "emptyText": "Bookings that you or a clinic cancel will be listed here."
         },
         "incomplete": {
-          "label": "Incomplete Bookings",
+          "label": "Incomplete",
           "badge": "Incomplete",
           "emptyTitle": "No unfinished bookings.",
           "emptyText": "If you leave a booking before it is submitted, you can pick it up again here."

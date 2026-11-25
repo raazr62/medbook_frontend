@@ -44,9 +44,9 @@ const PopularDestinations = () => {
   return (
     <section aria-labelledby="popular-destinations">
       <div className="flex items-center justify-between gap-4 mb-5">
-        <h3 id="popular-destinations" className="text-lg sm:text-xl font-semibold text-gray-900">
+        <h2 id="popular-destinations" className="text-lg sm:text-xl font-semibold text-gray-900">
           {t("account.bookings.destinations.title")}
-        </h3>
+        </h2>
         <div className="flex gap-2">
           <button type="button" aria-label={t("account.bookings.destinations.previous")} className={arrowButton} disabled={!canPrev} onClick={() => scrollByPage(-1)}>
             <ArrowLeft className="w-4 h-4 rtl:rotate-180" />

@@ -54,7 +54,7 @@ const BookingCard = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-semibold text-gray-900 truncate">{text.clinicName}</h3>
+            <h2 className="text-base font-semibold text-gray-900 truncate">{text.clinicName}</h2>
             <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ring-1 ${tabById(booking.tab).badgeClass}`}>
               {text.badge}
             </span>

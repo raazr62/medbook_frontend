@@ -13,7 +13,7 @@ const BookingEmptyState = ({ tab }: { tab: BookingTabId }) => {
         <Icon className="w-6 h-6" />
       </div>
       <div className="flex-1">
-        <h3 className="text-lg font-semibold text-gray-900">{empty.title}</h3>
+        <h2 className="text-lg font-semibold text-gray-900">{empty.title}</h2>
         <p className="text-sm text-gray-500 mt-1">{empty.text}</p>
       </div>
       <Link

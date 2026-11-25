@@ -81,12 +81,6 @@ const Setting = () => {
 
   return (
     <div className="bg-gray-100 rounded-xl p-7">
-      {/* Security Settings Header */}
-      <h2 className="text-base font-semibold text-gray-800 mb-1">Security Settings</h2>
-      <p className="text-sm text-gray-500 mb-6">
-        Adjust your preferences and personalize your experience.
-      </p>
-
       {/* Language Preference */}
       <div className="mb-7">
         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -130,7 +124,7 @@ const Setting = () => {
       <div className="border-t border-gray-200 mb-6" />
 
       {/* Change Password Header */}
-      <h3 className="text-base font-semibold text-gray-800 mb-1">Change Password</h3>
+      <h2 className="text-base font-semibold text-gray-800 mb-1">Change Password</h2>
       <p className="text-sm text-gray-500 mb-5">
         Update your password to keep your account secure.
       </p>
@@ -238,4 +232,4 @@ const Setting = () => {
   );
 };
 
-export default Setting;
+export default Setting;
