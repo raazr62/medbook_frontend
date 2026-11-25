@@ -129,6 +129,8 @@ export type AppointmentCarePartner = {
 export type AppointmentHomeClinic = {
   clinic_name: string;
   home_clinic_consultant_name: string;
+  /** ISO 3166 code, or empty. */
+  country: string;
 };
 
 export type AppointmentPayload = {
@@ -186,6 +188,7 @@ export type AppointmentResponseData = {
     appointment: number;
     clinic_name: string;
     home_clinic_consultant_name: string;
+    country: string;
   };
   medical_reports?: {
     id: number;
@@ -256,6 +259,7 @@ export type AppointmentListItem = {
     appointment: number;
     clinic_name: string;
     home_clinic_consultant_name: string;
+    country: string;
   } | null;
   medical_reports: {
     id: number;

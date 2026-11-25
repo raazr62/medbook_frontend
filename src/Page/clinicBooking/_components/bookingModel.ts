@@ -16,6 +16,8 @@ export type BookingValues = {
   insurance: ("ehic" | "ghic")[];
   carePartner: boolean;
   homeClinic: string;
+  /** ISO 3166 code, or empty. */
+  homeCountry: string;
   consultant: string;
   report: File | null;
 };
@@ -64,6 +66,7 @@ export const emptyBooking = (person: Person | null, onlyTreatment: TreatmentCode
   insurance: [],
   carePartner: false,
   homeClinic: "",
+  homeCountry: "",
   consultant: "",
   report: null,
 });
@@ -107,6 +110,10 @@ export const toPayload = (clinicId: number, values: BookingValues): AppointmentP
   insurance: { ehic_holder: values.insurance.includes("ehic"), ghic_holder: values.insurance.includes("ghic") },
   treatment_type: { treatment_type: values.treatment },
   care_partner: { bringing_partner: values.carePartner },
-  home_clinic: { clinic_name: values.homeClinic.trim(), home_clinic_consultant_name: values.consultant.trim() },
+  home_clinic: {
+    clinic_name: values.homeClinic.trim(),
+    home_clinic_consultant_name: values.consultant.trim(),
+    country: values.homeCountry,
+  },
   medical_reports: values.report,
 });

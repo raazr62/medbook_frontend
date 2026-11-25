@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, FileText, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { countryLabel } from "../../../../lib/countries";
 import type { AppointmentListItem } from "../../../../lib/clinicApi";
 import { useBookingText } from "../bookings/useBookingText";
 import { STATUS_LOOK, needsIsolation } from "./appointmentStatus";
@@ -14,11 +15,12 @@ const Detail = ({ label, value }: { label: string; value?: string | null }) => (
 );
 
 export default function AppointmentDetailsModal({ appointment, onClose }: { appointment: AppointmentListItem; onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { formatDate, shiftNames, treatment, money } = useBookingText();
   const closeRef = useRef<HTMLButtonElement>(null);
   const { patient_detail: patient, health_status: health, insurance, care_partner: partner, home_clinic: home } = appointment;
   const yesNo = (value?: boolean) => (value ? t("common.yes") : t("common.no"));
+  const homeCountry = home?.country && countryLabel(home.country, home.country, i18n.resolvedLanguage || "en");
   const reports = appointment.medical_reports ?? [];
 
   useEffect(() => {
@@ -91,7 +93,7 @@ export default function AppointmentDetailsModal({ appointment, onClose }: { appo
               <Detail label={t("clinic.infections.HCV")} value={yesNo(health?.hcvpositive)} />
               <Detail label={t("clinic.bookings.insurance")} value={[insurance?.ehic_holder && "EHIC", insurance?.ghic_holder && "GHIC"].filter(Boolean).join(", ")} />
               <Detail label={t("clinic.bookings.carePartner")} value={yesNo(partner?.bringing_partner)} />
-              <Detail label={t("clinic.bookings.homeClinic")} value={[home?.clinic_name, home?.home_clinic_consultant_name].filter(Boolean).join(", ")} />
+              <Detail label={t("clinic.bookings.homeClinic")} value={[home?.clinic_name, home?.home_clinic_consultant_name, homeCountry].filter(Boolean).join(", ")} />
             </dl>
           ))}
           {section(t("clinic.bookings.reports"), reports.length ? (

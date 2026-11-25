@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AlertCircle, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,7 @@ import { createAppointment, type ClinicDetailsItem } from "../../../lib/clinicAp
 import { bookableTreatments } from "../../../lib/clinicDisplay";
 import { DOCUMENT_RULES, type Shift } from "../../../lib/clinicPortalApi";
 import { dateKey, fromDateKey, useOpenShifts } from "../../../lib/clinicSlots";
+import { allCountries } from "../../../lib/countries";
 import { errorMessage } from "../../../lib/errorMessage";
 import { formatMoney } from "../../../lib/money";
 import { useAuthStore } from "../../../store/authStore";
@@ -48,6 +49,7 @@ export default function BookingForm({ clinic }: { clinic: ClinicDetailsItem }) {
   const formRef = useRef<HTMLFormElement>(null);
   const slots = useOpenShifts(clinic.id);
   const treatments = bookableTreatments(clinic.treatments);
+  const countries = useMemo(() => allCountries(locale), [locale]);
 
   const [values, setValues] = useState<BookingValues>(
     () => findUnsent(clinic.id, user?.id) ?? emptyBooking(user, treatments.length === 1 ? treatments[0].code : "")
@@ -244,6 +246,21 @@ export default function BookingForm({ clinic }: { clinic: ClinicDetailsItem }) {
           <div className="grid gap-4 sm:grid-cols-2">
             {text("homeClinic", t("booking.homeClinicName"), { maxLength: 200 })}
             {text("consultant", t("booking.consultant"), { maxLength: 200 })}
+            <FormField label={t("booking.homeCountry")}>
+              {(id) => (
+                <select
+                  id={id}
+                  value={values.homeCountry}
+                  onChange={(e) => set("homeCountry", e.target.value)}
+                  className={inputClassName(false, "cursor-pointer bg-white")}
+                >
+                  <option value="">{t("clinic.form.selectCountry")}</option>
+                  {countries.map(({ code, label }) => (
+                    <option key={code} value={code}>{label}</option>
+                  ))}
+                </select>
+              )}
+            </FormField>
           </div>
         </Section>
 

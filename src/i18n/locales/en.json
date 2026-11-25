@@ -530,7 +530,7 @@
       "health": "Health and support",
       "insurance": "Insurance cards",
       "carePartner": "Bringing a care partner",
-      "homeClinic": "Home clinic",
+      "homeClinic": "Patient's usual clinic",
       "reports": "Medical reports",
       "report": "Report {{number}}",
       "noReports": "No reports uploaded."
@@ -634,10 +634,11 @@
       "ghic": "GHIC holder"
     },
     "carePartner": "I'm bringing my care partner",
-    "homeClinic": "Home clinic",
-    "homeClinicText": "Where the patient is usually treated. Leave it empty if there is none.",
-    "homeClinicName": "Home clinic name (optional)",
+    "homeClinic": "Your usual dialysis clinic",
+    "homeClinicText": "Where you normally get dialysis, so the clinic can ask for your records. Leave it empty if there is none.",
+    "homeClinicName": "Clinic name (optional)",
     "consultant": "Consultant name (optional)",
+    "homeCountry": "Country (optional)",
     "report": "Medical report (optional)",
     "reportText": "A recent summary from your nephrologist or dialysis clinic about your current treatment.",
     "chooseReport": "Choose a report or drop it here",
