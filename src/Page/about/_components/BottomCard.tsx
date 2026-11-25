@@ -1,40 +1,40 @@
+import { useTranslation } from "react-i18next";
 import image from "../../../../public/Images/backseat.png";
 
 const BottomCard = () => {
+  const { t } = useTranslation();
   return (
     <section className="w-full py-10 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
-        
+
         <div
           className="relative flex flex-col lg:flex-row items-center justify-between rounded-3xl px-6 sm:px-10 lg:px-12 py-10 lg:py-12 overflow-hidden"
           style={{
             background: "linear-gradient(93deg, #86BBF1 0%, #D2EAEF 98.25%)",
           }}
         >
-          
+
           {/* TEXT */}
-          <div className="w-full lg:max-w-[55%] text-center lg:text-left z-10">
+          <div className="w-full lg:max-w-[55%] text-center lg:text-start z-10">
             <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-snug mb-4">
-              Don't Let Your Health Take a <br className="hidden sm:block" />
-              Backseat!
+              {t("about.cardTitle")}
             </h2>
 
             <p className="text-white text-sm md:text-base leading-relaxed mx-auto lg:mx-0 max-w-md">
-              Schedule an appointment with one of our experienced medical
-              professionals today!
+              {t("about.cardText")}
             </p>
           </div>
 
           {/* IMAGE SIDE */}
           <div className="relative mt-10 lg:mt-0 flex justify-center lg:justify-end w-full">
-            
+
             <div
               className="relative w-[220px] h-[240px] sm:w-[260px] sm:h-[280px] md:w-[300px] md:h-[320px] lg:w-[320px] lg:h-[340px]"
               style={{
                 filter: "drop-shadow(0 8px 24px rgba(134,187,241,0.3))",
               }}
             >
-              
+
               {/* Shield Background */}
               <svg
                 viewBox="0 0 320 340"
@@ -57,7 +57,7 @@ const BottomCard = () => {
               >
                 <img
                   src={image}
-                  alt="Doctor with patient"
+                  alt=""
                   className="object-cover object-center"
                 />
               </div>

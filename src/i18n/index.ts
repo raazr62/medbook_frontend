@@ -71,11 +71,13 @@ void i18n.use(initReactI18next).init({
   resources: { en: { translation: en } },
   lng: DEFAULT_LANGUAGE,
   fallbackLng: DEFAULT_LANGUAGE,
+  lowerCaseLng: true, // "zh-hans", as in the file names and the API
   interpolation: { escapeValue: false }, // React already escapes
 });
 
 const stored = readStoredLanguage();
-if (stored && stored !== DEFAULT_LANGUAGE) void changeLanguage(stored);
-else applyToDocument();
+if (!stored || stored === DEFAULT_LANGUAGE) applyToDocument();
+/** The saved language is on screen from the first paint. */
+export const languageReady = stored && stored !== DEFAULT_LANGUAGE ? changeLanguage(stored) : Promise.resolve();
 
 export default i18n;

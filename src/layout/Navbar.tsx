@@ -255,7 +255,7 @@ export default function Navbar() {
         type="button"
         onClick={handleLogout}
         disabled={logoutMutation.isPending}
-        className={`w-full flex items-center gap-4 hover:bg-red-50 rounded-2xl transition-all text-left disabled:opacity-60 ${
+        className={`w-full flex items-center gap-4 hover:bg-red-50 rounded-2xl transition-all text-start disabled:opacity-60 ${
           isMobile ? "px-6 py-5" : "px-5 py-4"
         }`}
       >
@@ -281,7 +281,7 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
           showNavbar ? "translate-y-0" : "-translate-y-full"
         }`}
       >
@@ -308,7 +308,7 @@ export default function Navbar() {
                             {t(labelKey)}
                             {countBadge(count)}
                             <span
-                              className={`absolute -bottom-1 left-0 h-[2.5px] bg-primary rounded-full transition-all duration-300 ${
+                              className={`absolute -bottom-1 start-0 h-[2.5px] bg-primary rounded-full transition-all duration-300 ${
                                 isActive && onTab(to) ? "w-full" : "w-0"
                               }`}
                             />
@@ -406,7 +406,7 @@ export default function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.97 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="absolute right-0 mt-4 w-72 bg-white rounded-3xl shadow-2xl border border-gray-100 py-2 z-50"
+                        className="absolute end-0 mt-4 w-72 bg-white rounded-3xl shadow-2xl border border-gray-100 py-2 z-50"
                       >
                         {isAuthenticated ? (
                           <>
@@ -529,7 +529,7 @@ export default function Navbar() {
                       <button
                         type="button"
                         onClick={() => setResourcesOpen((prev) => !prev)}
-                        className="flex w-full items-center justify-between px-3 py-3 text-left text-lg font-semibold text-secondary"
+                        className="flex w-full items-center justify-between px-3 py-3 text-start text-lg font-semibold text-secondary"
                         aria-expanded={resourcesOpen}
                       >
                         {t("nav.resources")}

@@ -22,7 +22,7 @@ const HeroImage = ({ images = [] }: { images?: ClinicImage[] }) => {
       <div className="w-full h-160">
         <img
           src={getImage(0)}
-          alt="Main Clinic"
+          alt=""
           className="w-full h-full object-cover rounded-3xl"
         />
       </div>
@@ -34,7 +34,7 @@ const HeroImage = ({ images = [] }: { images?: ClinicImage[] }) => {
         <div className="col-span-2 h-50">
           <img
             src={getImage(1)}
-            alt="Clinic 1"
+            alt=""
             className="w-full h-full object-cover rounded-2xl"
           />
         </div>
@@ -43,7 +43,7 @@ const HeroImage = ({ images = [] }: { images?: ClinicImage[] }) => {
         <div className="col-span-2 h-50">
           <img
             src={getImage(2)}
-            alt="Clinic 2"
+            alt=""
             className="w-full h-full object-cover rounded-2xl"
           />
         </div>
@@ -52,7 +52,7 @@ const HeroImage = ({ images = [] }: { images?: ClinicImage[] }) => {
         <div className="col-span-2 h-50">
           <img
             src={getImage(3)}
-            alt="Clinic 3"
+            alt=""
             className="w-full h-full object-cover rounded-2xl"
           />
         </div>

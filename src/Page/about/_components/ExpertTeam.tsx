@@ -1,4 +1,5 @@
-import React from 'react';
+import React from "react";
+import { useTranslation } from "react-i18next";
 import image1 from '../../../../public/Images/expert_team_1.png'; // Dr. Sarah Mitchell (Left big image)
 import image2 from '../../../../public/Images/expert_team_2.png'; // You can use this if needed, or import all 6 individually
 import type { AboutTeamMember } from '../../../lib/aboutApi';
@@ -9,49 +10,49 @@ const fallbackMembers = [
   {
     id: 1,
     name: "Dr. Sarah Mitchell",
-    role: "CEO & Founder",
+    role: "ceo" as const,
     image: image1,
     order: 1,
   },
   {
     id: 2,
     name: "Dr. Sophia Martinez",
-    role: "Chief Medical Officer",
+    role: "medical" as const,
     image: image2,
     order: 2,
   },
   {
     id: 3,
     name: "Dr. Aisha Rahman",
-    role: "Senior Consultant",
+    role: "consultant" as const,
     image: image2,
     order: 3,
   },
   {
     id: 4,
     name: "Chloe Bennett",
-    role: "International Booking Coordinator",
+    role: "booking" as const,
     image: image2,
     order: 4,
   },
   {
     id: 5,
     name: "Emily Parker",
-    role: "Patient Support Manager",
+    role: "support" as const,
     image: image2,
     order: 5,
   },
   {
     id: 6,
     name: "Ryan Carter",
-    role: "Medical Travel Advisor",
+    role: "travel" as const,
     image: image2,
     order: 6,
   },
   {
     id: 7,
     name: "Sofia Ibrahim",
-    role: "Marketing Manager",
+    role: "marketing" as const,
     image: image2,
     order: 7,
   },
@@ -62,17 +63,18 @@ type ExpertTeamProps = {
 };
 
 const ExpertTeam: React.FC<ExpertTeamProps> = ({ members }) => {
+  const { t } = useTranslation();
   const displayMembers =
     members && members.length > 0
       ? members.slice().sort((a, b) => a.order - b.order)
-      : fallbackMembers;
+      : fallbackMembers.map((member) => ({ ...member, role: t(`about.roles.${member.role}`) }));
   const [leadMember, ...teamMembers] = displayMembers;
 
   return (
     <div className="max-w-7xl mx-auto px-6 ">
       {/* Title */}
-      <h2 className="text-4xl font-semibold text-[#00A3FF] mb-12 text-center md:text-left">
-        Our Expert Team
+      <h2 className="text-4xl font-semibold text-[#00A3FF] mb-12 text-center md:text-start">
+        {t("about.team")}
       </h2>
 
       <div className="flex flex-col lg:flex-row gap-10 items-center">

@@ -2,19 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { getLanguages, type LanguageItem } from "../lib/cmsApi";
 import { DEFAULT_LANGUAGE, hasTranslation } from ".";
 
-export type PickerLanguage = {
-  code: string;
-  label: string;
-  translated: boolean;
-};
+export type PickerLanguage = { code: string; label: string };
 
 const FALLBACK: LanguageItem[] = [{ id: 0, code: DEFAULT_LANGUAGE, name: "English", native_name: "English" }];
 
 /**
- * Languages for the picker. Admins switch languages on/off in the dashboard
- * (Language.is_active). In production only languages that have a translation
- * file are offered; in development all active ones are listed so untranslated
- * ones can be tested.
+ * Languages for the picker: switched on by an admin (Language.is_active) and
+ * with a translation file.
  */
 export const useLanguages = () => {
   const query = useQuery({
@@ -25,12 +19,8 @@ export const useLanguages = () => {
 
   const source = query.data?.length ? query.data : FALLBACK;
   const languages: PickerLanguage[] = source
-    .map((lang) => ({
-      code: lang.code,
-      label: lang.native_name || lang.name,
-      translated: hasTranslation(lang.code),
-    }))
-    .filter((lang) => lang.translated || import.meta.env.DEV);
+    .filter(({ code }) => hasTranslation(code))
+    .map((lang) => ({ code: lang.code, label: lang.native_name || lang.name }));
 
   return { ...query, languages };
 };

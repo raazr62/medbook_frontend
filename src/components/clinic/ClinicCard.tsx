@@ -2,7 +2,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { Building2, CalendarCheck, CircleCheck, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ClinicCardData } from "../../lib/clinicDisplay";
+import { clinicListLabel, distanceLabel } from "../../lib/clinicListLabel";
 import { clinicDetailsPath } from "../../lib/clinicSearch";
+import { formatMoney } from "../../lib/money";
 import FacilityIcon from "./FacilityIcon";
 import Score from "./Score";
 
@@ -30,10 +32,15 @@ export default function ClinicCard({ clinic, date }: { clinic: ClinicCardData; /
   const path = clinicDetailsPath(clinic.id, date);
   const shifts = clinic.freeShifts.map((shift) => t(`account.bookings.shifts.${shift}`));
   const freeShifts = t("search.freeShifts", { shifts: new Intl.ListFormat(i18n.resolvedLanguage || "en").format(shifts) });
-  const place = [clinic.location, clinic.distance].filter(Boolean).join(" | ");
+  const place = [clinic.location, distanceLabel(clinic.distance, t)].filter(Boolean).join(" | ");
   const amenities = fit(clinic.amenities, MAX_AMENITIES);
-  const moreBadges = clinic.badges.slice(MAX_BADGES);
-  const moreTreatments = clinic.treatments.slice(MAX_TREATMENTS);
+  const badges = clinic.badges.map((badge) => clinicListLabel(badge, t));
+  const moreBadges = badges.slice(MAX_BADGES);
+  const treatments = clinic.treatments.map(({ code, name, price }) => ({
+    name: code ? t(`account.bookings.treatments.${code}`) : name,
+    price: price === null ? "" : formatMoney(price, i18n.resolvedLanguage || "en"),
+  }));
+  const moreTreatments = treatments.slice(MAX_TREATMENTS);
 
   return (
     <div
@@ -79,7 +86,7 @@ export default function ClinicCard({ clinic, date }: { clinic: ClinicCardData; /
         )}
 
         <div className="flex h-5 items-center gap-3 text-sm font-medium text-sky-500">
-          {clinic.badges.slice(0, MAX_BADGES).map((badge, index) => (
+          {badges.slice(0, MAX_BADGES).map((badge, index) => (
             <span key={`${badge}-${index}`} title={badge} className="flex min-w-0 items-center gap-1">
               <CircleCheck size={15} className="shrink-0 text-green-400" /> <span className="truncate">{shortName(badge)}</span>
             </span>
@@ -92,13 +99,16 @@ export default function ClinicCard({ clinic, date }: { clinic: ClinicCardData; /
         </div>
 
         <div className="grid h-9 grid-cols-2 content-start gap-x-4 gap-y-1 text-xs text-gray-500">
-          {amenities.shown.map((amenity, index) => (
-            <span key={`${amenity}-${index}`} title={amenity} className="flex min-w-0 items-center gap-1">
-              <FacilityIcon label={amenity} /> <span className="truncate">{amenity}</span>
-            </span>
-          ))}
+          {amenities.shown.map((amenity, index) => {
+            const label = clinicListLabel(amenity, t);
+            return (
+              <span key={`${amenity}-${index}`} title={label} className="flex min-w-0 items-center gap-1">
+                <FacilityIcon label={amenity} /> <span className="truncate">{label}</span>
+              </span>
+            );
+          })}
           {amenities.hidden.length > 0 && (
-            <span title={amenities.hidden.join(", ")}>{t("clinic.public.more", { count: amenities.hidden.length })}</span>
+            <span title={amenities.hidden.map((amenity) => clinicListLabel(amenity, t)).join(", ")}>{t("clinic.public.more", { count: amenities.hidden.length })}</span>
           )}
         </div>
 
@@ -110,7 +120,7 @@ export default function ClinicCard({ clinic, date }: { clinic: ClinicCardData; /
                 {moreTreatments.length > 0 && <> · {t("clinic.public.more", { count: moreTreatments.length })}</>}
               </p>
             )}
-            {clinic.treatments.slice(0, MAX_TREATMENTS).map((treatment, index) => (
+            {treatments.slice(0, MAX_TREATMENTS).map((treatment, index) => (
               <p key={`${treatment.name}-${index}`} title={treatment.name} className="flex gap-1">
                 <span className="truncate">{treatment.name}</span> <span className="shrink-0">{treatment.price}</span>
               </p>

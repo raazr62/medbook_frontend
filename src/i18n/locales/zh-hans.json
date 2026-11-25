@@ -1,0 +1,1019 @@
+{
+  "common": {
+    "or": "或",
+    "close": "关闭",
+    "loading": "加载中…",
+    "tryAgain": "重试",
+    "notAvailable": "不可用",
+    "emailAddress": "电子邮箱",
+    "password": "密码",
+    "fullName": "姓名",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "cancel": "取消",
+    "yes": "是",
+    "no": "否"
+  },
+  "validation": {
+    "emailRequired": "请填写电子邮箱",
+    "emailInvalid": "请输入有效的电子邮箱",
+    "passwordRequired": "请填写密码",
+    "passwordMin": "密码至少需要 {{count}} 个字符",
+    "confirmPasswordRequired": "请确认密码",
+    "passwordsDontMatch": "两次密码不一致",
+    "fullNameRequired": "请填写姓名",
+    "fullNameMin": "姓名至少需要 {{count}} 个字符",
+    "acceptLegal": "请接受条款和隐私政策后继续",
+    "required": "请填写此项",
+    "phoneInvalid": "请输入有效的电话号码",
+    "bedsRange": "请输入 1 到 1000 的数字",
+    "chooseOne": "请至少选择一项",
+    "documentRequired": "请上传执照文件",
+    "acceptCompliance": "请确认后继续",
+    "pricePositive": "请输入大于 0 的价格"
+  },
+  "nav": {
+    "home": "首页",
+    "listYourClinic": "登记您的诊所",
+    "finishRegistration": "完成登记",
+    "myBookings": "我的预约",
+    "newRequests_other": "{{count}} 个新预约请求",
+    "blog": "博客",
+    "allClinics": "全部诊所",
+    "aboutUs": "关于我们",
+    "contact": "联系我们",
+    "resources": "资源",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "getStarted": "开始使用",
+    "chooseRole": "选择您的身份",
+    "getStartedAs": "以此身份开始",
+    "account": "账户",
+    "userAccount": "我的账户",
+    "patient": "我是患者",
+    "patientHint": "预约治疗",
+    "clinicOwner": "我是诊所负责人",
+    "clinicOwnerHint": "登记并上线您的诊所",
+    "clinicDashboard": "诊所管理",
+    "clinicDashboardHint": "管理诊所和预约",
+    "userAccountHint": "查看账户和预约",
+    "logout": "退出登录",
+    "loggingOut": "正在退出…",
+    "logoutHint": "在此设备上退出",
+    "roles": {
+      "PATIENT": "患者",
+      "CLINIC_OWNER": "诊所负责人",
+      "ADMIN": "管理员",
+      "SUPERADMIN": "超级管理员"
+    }
+  },
+  "language": {
+    "button": "语言",
+    "title": "选择语言",
+    "current": "当前语言"
+  },
+  "auth": {
+    "google": {
+      "signingIn": "正在通过 Google 登录…",
+      "failed": "Google 登录失败，请重试。"
+    },
+    "signIn": {
+      "title": "欢迎回来！",
+      "subtitle": "登录以继续使用 MedBook。",
+      "emailPlaceholder": "请输入电子邮箱",
+      "passwordPlaceholder": "请输入密码",
+      "rememberMe": "记住我",
+      "forgotPassword": "忘记密码",
+      "submit": "登录",
+      "failed": "登录失败，请重试。",
+      "noAccount": "还没有账户？",
+      "signUpAsPatient": "以患者身份注册",
+      "areYouProvider": "您是医疗服务机构吗？",
+      "listYourClinic": "登记您的诊所",
+      "notVerified": "您的邮箱尚未验证。我们已发送新的验证码。"
+    },
+    "signUp": {
+      "title": "创建账户",
+      "haveAccount": "已有账户？",
+      "signIn": "登录",
+      "patient": "患者",
+      "clinicOwner": "诊所负责人",
+      "clinicOwnerNotice": "诊所负责人请通过诊所登记门户注册。",
+      "listYourClinic": "登记您的诊所 →",
+      "fullNamePlaceholder": "您的姓名",
+      "emailPlaceholder": "you@example.com",
+      "passwordPlaceholder": "至少 8 个字符",
+      "confirmPassword": "确认密码",
+      "confirmPasswordPlaceholder": "再次输入密码",
+      "submit": "创建账户",
+      "failed": "注册失败，请重试。",
+      "googleConsent": "通过 Google 继续即表示您同意 <legal />。"
+    },
+    "verification": {
+      "title": "输入我们发送的验证码",
+      "subtitle": "请输入发送到您邮箱的 6 位验证码，以验证您的 MedBook 账户。",
+      "emailPlaceholder": "youremail@example.com",
+      "codeLabel": "验证码",
+      "expiresIn": "验证码将在 <time>{{time}}</time> 后失效",
+      "expired": "验证码已失效，请在下方重新获取。",
+      "submit": "验证并确认",
+      "verifying": "验证中…",
+      "noCode": "没有收到验证码？",
+      "resend": "重新发送",
+      "resendSent": "新验证码已发送，请查收邮件。",
+      "codeIncomplete": "请输入完整的 {{count}} 位验证码",
+      "codeExpired": "此验证码已失效，请重新获取。",
+      "failed": "验证失败，请重试。"
+    },
+    "forgot": {
+      "title": "忘记密码了吗？",
+      "subtitle": "请输入注册邮箱，我们会发送验证码以重置密码。",
+      "submit": "发送验证码",
+      "back": "返回登录",
+      "failed": "验证码发送失败，请重试。"
+    },
+    "reset": {
+      "title": "重置密码",
+      "subtitle": "再一步即可恢复您的账户。",
+      "submit": "重置密码",
+      "submitting": "重置中…",
+      "failed": "密码重置失败，请重试。",
+      "doneTitle": "密码已重置",
+      "doneText": "即将前往登录页面。"
+    }
+  },
+  "legal": {
+    "agree": "我已阅读并同意 <legal />。",
+    "fallback": "条款与条件和隐私政策",
+    "listSeparator": "、",
+    "listLastSeparator": "和",
+    "meta": "版本 {{version}} · 生效日期 {{date}}",
+    "loadFailed": "无法加载此文件。"
+  },
+  "account": {
+    "title": "我的账户",
+    "subtitle": "预约、资料和设置集中在一处。",
+    "tabs": {
+      "booking": "我的预约",
+      "profile": "我的资料",
+      "setting": "设置"
+    },
+    "profile": {
+      "photo": "头像",
+      "photoAlt": "资料",
+      "changePhoto": "更换头像",
+      "edit": "编辑",
+      "uploading": "上传中…",
+      "fullNamePlaceholder": "请输入姓名",
+      "gender": "性别",
+      "selectGender": "选择性别",
+      "genders": {
+        "Male": "男",
+        "Female": "女",
+        "Other": "其他"
+      },
+      "dob": "出生日期",
+      "nationality": "国籍",
+      "nationalityPlaceholder": "请输入国籍",
+      "phone": "电话号码",
+      "phonePlaceholder": "请输入电话号码",
+      "emailPlaceholder": "请输入邮箱",
+      "address": "地址",
+      "addressPlaceholder": "请输入地址",
+      "save": "保存更改",
+      "saving": "保存中…",
+      "saved": "资料已更新！",
+      "photoSaved": "头像已更新！",
+      "saveFailed": "资料更新失败，请重试。",
+      "signInRequired": "请登录后更新资料。"
+    },
+    "bookings": {
+      "categories": "预约分类",
+      "loading": "正在加载预约",
+      "loadFailed": "无法加载您的预约。",
+      "findClinic": "查找诊所",
+      "bookingId": "预约 {{id}}",
+      "treatmentType": "治疗类型",
+      "treatmentDates": "治疗日期",
+      "selectedShift": "所选时段",
+      "location": "地点",
+      "awaitingClinic": "等待诊所确认您的请求。",
+      "bookAgain": "再次预约",
+      "shifts": {
+        "morning": "上午",
+        "afternoon": "下午",
+        "evening": "晚间"
+      },
+      "treatments": {
+        "HD": "透析 HD",
+        "HDF": "透析 HDF"
+      },
+      "tabs": {
+        "requests": {
+          "label": "请求",
+          "badge": "等待诊所",
+          "emptyTitle": "您没有待处理的预约请求。",
+          "emptyText": "您发送给诊所的请求在确认前会显示在这里。"
+        },
+        "accepted": {
+          "label": "已接受",
+          "badge": "已接受",
+          "emptyTitle": "目前没有有效预约。",
+          "emptyText": "开始寻找您的下一个目的地。"
+        },
+        "completed": {
+          "label": "已完成",
+          "badge": "已完成",
+          "emptyTitle": "还没有完成的治疗。",
+          "emptyText": "治疗完成后，您可以在这里评价诊所。"
+        },
+        "cancelled": {
+          "label": "已取消",
+          "badge": "已取消",
+          "emptyTitle": "没有已取消的预约。",
+          "emptyText": "您或诊所取消的预约会显示在这里。"
+        }
+      },
+      "destinations": {
+        "title": "探索热门目的地",
+        "previous": "上一批目的地",
+        "next": "下一批目的地",
+        "findClinics": "查找诊所"
+      },
+      "answerBy": "诊所将在 {{date}} 前答复。",
+      "reportBy": "请在 {{date}} 前添加医疗报告。",
+      "addReport": "添加报告",
+      "view": "查看预约",
+      "viewOf": "查看预约 {{id}}",
+      "cancelKinds": {
+        "patient": "由您取消",
+        "declined": "被诊所拒绝",
+        "clinic": "被诊所取消",
+        "staff": "被我们的团队取消",
+        "expired": "诊所未及时答复",
+        "no_report": "未及时添加医疗报告"
+      },
+      "print": {
+        "button": "打印预约",
+        "title": "MedBook 预约",
+        "clinic": "诊所",
+        "total": "价格（到诊所支付）",
+        "note": "这是预约摘要，不是收据。您在接受治疗时向诊所付款。"
+      }
+    },
+    "setting": {
+      "title": "修改密码",
+      "subtitle": "更新密码以保障账户安全。",
+      "currentPassword": "当前密码",
+      "newPassword": "新密码",
+      "confirmPassword": "确认新密码",
+      "save": "更新密码",
+      "saving": "更新中…",
+      "saved": "密码已修改。",
+      "failed": "密码修改失败，请重试。"
+    }
+  },
+  "upload": {
+    "wrongType": "{{name}}：不支持此文件类型",
+    "tooLarge": "{{name}} 超过 {{max}} MB",
+    "uploading": "上传中…",
+    "documentHint": "PDF、JPG 或 PNG，最大 10 MB",
+    "photoHint": "JPG、PNG 或 WebP，每张最大 {{max}} MB"
+  },
+  "clinic": {
+    "save": "保存更改",
+    "saving": "保存中…",
+    "saved": "更改已保存。",
+    "discard": "放弃",
+    "saveFailed": "保存失败，请重试。",
+    "loadFailed": "无法加载您的诊所，请重试。",
+    "infections": {
+      "HIV": "HIV",
+      "HBV": "乙型肝炎",
+      "HCV": "丙型肝炎"
+    },
+    "requirements": {
+      "location": "国家、城市和地址",
+      "description": "诊所介绍",
+      "photo": "至少一张照片",
+      "service": "至少一项有价格的启用服务",
+      "licence": "医疗执照编号和文件"
+    },
+    "status": {
+      "pending": {
+        "label": "审核中",
+        "title": "您的诊所正在审核",
+        "text": "您可以先完善资料、照片、服务和营业时间。审核通过后患者即可看到您的诊所。"
+      },
+      "changes_requested": {
+        "label": "需要补充信息",
+        "title": "我们需要更多信息",
+        "text": "在您答复之前，诊所对患者隐藏。请更新资料或文件，然后提交审核。"
+      },
+      "approved": {
+        "label": "已上线",
+        "title": "您的诊所已上线",
+        "text": "患者可以找到并预约您的诊所。更改资料、照片、服务或执照后，诊所会隐藏，直到我们批准。"
+      },
+      "draft": {
+        "label": "已隐藏",
+        "title": "您的更改尚未提交",
+        "text": "您的诊所对患者隐藏。编辑完成后请提交审核。"
+      },
+      "rejected": {
+        "label": "未通过",
+        "title": "您的登记未通过",
+        "text": "请阅读原因，修改后重新提交。"
+      }
+    },
+    "events": {
+      "submitted": "已提交审核",
+      "edited": "上线后修改（已隐藏）",
+      "info_requested": "需要补充信息",
+      "approved": "已批准",
+      "rejected": "未通过"
+    },
+    "review": {
+      "viewListing": "查看页面",
+      "requestTitle": "我们团队的留言",
+      "reason": "原因",
+      "checklist": "上线准备：{{done}} / {{total}}",
+      "messageLabel": "给我们团队的留言（选填）",
+      "submit": "提交审核",
+      "submitting": "提交中…",
+      "details": "查看详情",
+      "completeFirst": "请先完成上面的清单。",
+      "history": "审核记录"
+    },
+    "liveEdit": {
+      "title": "这会隐藏您的诊所",
+      "text": "您的诊所已上线。此更改后，在您提交审核并获得批准之前，患者将看不到它。现有预约不受影响。",
+      "confirm": "确认更改"
+    },
+    "portal": {
+      "menu": "诊所门户",
+      "tabs": {
+        "overview": "概览",
+        "appointments": "预约",
+        "reviews": "评价",
+        "profile": "诊所资料",
+        "location": "地点",
+        "photos": "照片",
+        "services": "服务与价格",
+        "availability": "可预约时间",
+        "documents": "执照与文件",
+        "setting": "设置"
+      }
+    },
+    "form": {
+      "name": "诊所或医院名称",
+      "group": "医疗集团（选填）",
+      "country": "国家",
+      "selectCountry": "选择国家",
+      "city": "城市",
+      "address": "街道地址",
+      "contactPerson": "联系人",
+      "phone": "电话号码",
+      "beds": "透析床位",
+      "treatments": "提供的治疗",
+      "infections": "可隔离接收的患者",
+      "licenceNumber": "执照或登记编号",
+      "accreditation": "认证机构（选填）",
+      "licenceDocument": "医疗执照或证书",
+      "chooseDocument": "选择文件或拖到这里",
+      "compliance": "我确认诊所符合透析安全和卫生标准，并了解在患者看到之前会经过审核。",
+      "title": "标题（选填）",
+      "description": "介绍",
+      "distance": "距市中心的距离",
+      "latitude": "纬度",
+      "longitude": "经度",
+      "facilities": "设施",
+      "insurances": "接受的保险",
+      "payment_methods": "付款方式",
+      "addOther": "再添加一个",
+      "add": "添加"
+    },
+    "lists": {
+      "facilities": {
+        "multilingual": "多语言员工",
+        "wifi": "免费高速 Wi-Fi",
+        "privateRooms": "独立治疗室",
+        "tv": "个人电视",
+        "nephrologist": "24 小时值班肾科医生",
+        "wheelchair": "轮椅无障碍",
+        "meals": "简餐和饮品",
+        "parking": "患者免费停车",
+        "transfer": "机场接送协助"
+      },
+      "insurances": {
+        "ehic": "欧洲健康保险卡（EHIC）",
+        "ghic": "全球健康保险卡（GHIC）",
+        "allianz": "Allianz Care",
+        "bupa": "Bupa Global",
+        "cigna": "Cigna Global",
+        "axa": "AXA International"
+      },
+      "payment_methods": {
+        "card": "信用卡 / 借记卡",
+        "cash": "到店现金",
+        "bank": "银行直接转账",
+        "insurance": "保险直接结算"
+      }
+    },
+    "profile": {
+      "about": "关于您的诊所",
+      "aboutText": "患者在页面上看到的内容。",
+      "contact": "联系方式和容量",
+      "offers": "您提供的内容"
+    },
+    "location": {
+      "address": "地址",
+      "addressText": "患者会在页面上看到，并据此查找附近诊所。",
+      "map": "地图位置",
+      "mapText": "请把标记放在入口处，方便患者导航。",
+      "searchLabel": "搜索您的地址",
+      "searchPlaceholder": "街道、城市、国家",
+      "search": "在地图上查找",
+      "searching": "搜索中…",
+      "searchShort": "请至少输入 3 个字符。",
+      "searchFailed": "搜索失败，请直接在地图上放置标记。",
+      "notFound": "未找到地点。请减少关键词（如街道和城市），或在地图上放置标记。",
+      "results": "找到的地点",
+      "locate": "使用我的位置",
+      "locating": "定位中…",
+      "locateDenied": "浏览器阻止了定位。请在设置中允许，或在地图上放置标记。",
+      "locateFailed": "无法获取您的位置，请在地图上放置标记。",
+      "mapLabel": "地图：选择诊所位置",
+      "hintEmpty": "搜索地址，或点击地图放置标记。",
+      "hintMove": "拖动标记或点击地图来移动。",
+      "remove": "移除标记",
+      "badCoordinate": "请输入有效的纬度（-90 至 90）和经度（-180 至 180），或都留空。"
+    },
+    "photos": {
+      "title": "照片",
+      "text": "{{count}} / {{max}} 张照片，第一张为封面。",
+      "empty": "还没有照片",
+      "emptyText": "诊所上线至少需要一张照片。",
+      "cover": "封面",
+      "add": "添加照片或拖到这里",
+      "alt": "诊所照片 {{number}}",
+      "moveBack": "前移",
+      "moveForward": "后移",
+      "remove": "移除照片"
+    },
+    "services": {
+      "title": "服务与价格",
+      "text": "价格为每次治疗，以美元计。",
+      "add": "添加服务",
+      "empty": "还没有服务",
+      "emptyText": "请添加至少一项有价格的服务以上线。",
+      "name": "服务名称",
+      "type": "治疗类型",
+      "otherType": "其他",
+      "price": "每次价格（美元）",
+      "duration": "时长，例如 4 小时",
+      "description": "简短介绍",
+      "active": "向患者提供",
+      "inactive": "未提供",
+      "noPrice": "设置价格",
+      "edit": "编辑 {{name}}",
+      "remove": "移除 {{name}}"
+    },
+    "documents": {
+      "licenceTitle": "执照",
+      "title": "文件",
+      "text": "私密：只有您和我们的审核团队可以打开。",
+      "empty": "还没有文件",
+      "kind": "文件类型",
+      "remove": "移除 {{name}}",
+      "kinds": {
+        "licence": "医疗执照",
+        "accreditation": "认证",
+        "other": "其他文件"
+      }
+    },
+    "availability": {
+      "title": "开放日期和时段",
+      "text": "更改立即生效，诊所保持上线。",
+      "days": "接收患者的日期",
+      "open": "开放",
+      "closed": "关闭",
+      "start_time": "从",
+      "end_time": "到",
+      "capacity": "每时段名额",
+      "saved": "可预约时间已保存。",
+      "blockedTitle": "停诊日期",
+      "blockedText": "节假日或维护日，期间无法预约。",
+      "date": "日期",
+      "reason": "原因（选填）",
+      "block": "设为停诊",
+      "noBlocked": "没有停诊日期",
+      "unblock": "取消停诊 {{date}}",
+      "closedTitle": "已关闭日期或时段的预约",
+      "closedText": "关闭日期或时段不会取消其中的预约。请为这些患者治疗，或说明原因取消。",
+      "openBookings": "打开预约"
+    },
+    "overview": {
+      "requests": "新预约请求",
+      "allBookings": "全部预约",
+      "noRequests": "没有新请求",
+      "noRequestsText": "患者的请求会显示在这里。",
+      "open": "开放",
+      "stats": {
+        "total": "预约",
+        "pending": "等待您处理",
+        "confirmed": "已确认",
+        "services": "启用的服务",
+        "beds": "床位"
+      }
+    },
+    "bookings": {
+      "title": "预约",
+      "text": "接受请求并跟进治疗。",
+      "search": "按患者、邮箱或预约号搜索",
+      "filters": {
+        "all": "全部",
+        "pending": "待处理",
+        "confirmed": "已确认",
+        "completed": "已完成",
+        "cancelled": "已取消"
+      },
+      "actions": {
+        "confirmed": "接受",
+        "completed": "标记为已完成",
+        "cancelled": "取消预约",
+        "pending": "待处理",
+        "decline": "拒绝"
+      },
+      "noMatch": "没有匹配的预约",
+      "empty": "还没有预约",
+      "emptyText": "患者选择您的诊所后，预约会显示在这里。",
+      "unknownPatient": "患者",
+      "isolation": "需要隔离",
+      "isolationText": "该患者需要隔离床位。",
+      "details": "详情",
+      "patient": "患者",
+      "treatment": "治疗",
+      "total": "合计",
+      "health": "健康与支持",
+      "insurance": "保险卡",
+      "carePartner": "有陪护人员",
+      "homeClinic": "患者常去的诊所",
+      "reports": "医疗报告",
+      "report": "报告 {{number}}",
+      "noReports": "未上传报告。",
+      "needsReport": "患者添加医疗报告后您才能接受。",
+      "answerBy": "请在 {{date}} 前答复。",
+      "cancelKinds": {
+        "patient": "由患者取消",
+        "declined": "由您拒绝",
+        "clinic": "由您取消",
+        "staff": "被我们的团队取消",
+        "expired": "未及时答复",
+        "no_report": "未及时提供医疗报告"
+      }
+    },
+    "register": {
+      "badge": "MedBook 合作网络",
+      "title": "让您的透析诊所连接全球患者",
+      "subtitle": "加入经过认证的透析中心网络。接收旅行患者的预约，一处管理所有事务。",
+      "benefits": {
+        "bookings": "来自旅行患者的预约请求",
+        "badge": "经过认证的诊所页面",
+        "schedule": "全面掌控时段和容量",
+        "records": "患者到达前收到医疗报告"
+      },
+      "reviewTitle": "每家诊所都经过认证",
+      "reviewText": "患者看到之前，我们的团队会审核每家诊所。等待期间您可以完善资料。",
+      "steps": {
+        "owner": "账户",
+        "clinic": "诊所",
+        "licence": "执照"
+      },
+      "workEmail": "工作邮箱",
+      "continue": "继续",
+      "back": "返回",
+      "sendingCode": "正在发送验证码…",
+      "verifyTitle": "验证您的邮箱",
+      "verifyText": "我们已将 6 位验证码发送至 <email>{{email}}</email>。",
+      "changeEmail": "使用其他邮箱",
+      "haveAccount": "已有诊所账户？",
+      "submit": "提交认证",
+      "submitting": "提交中…",
+      "failed": "诊所登记失败，请重试。",
+      "patientTitle": "您以患者身份登录",
+      "patientText": "{{email}} 是患者账户。要登记诊所，请退出并使用其他邮箱注册。",
+      "useAnotherAccount": "退出并继续"
+    },
+    "nearby": {
+      "title": "诊所周边",
+      "visit": "游览",
+      "stay": "住宿",
+      "eat": "餐饮",
+      "empty": "诊所附近没有找到地点。",
+      "failed": "无法加载附近地点。",
+      "more": "在 Google 地图查看更多",
+      "source": "© OpenStreetMap 贡献者"
+    },
+    "public": {
+      "unavailableTitle": "该诊所目前不可用",
+      "unavailableText": "可能正在更新资料，请选择其他诊所。",
+      "browse": "浏览全部诊所",
+      "found_other": "{{count}} 家诊所",
+      "foundIn_other": "{{location}} 有 {{count}} 家诊所",
+      "none": "未找到诊所。",
+      "more": "还有 {{count}} 项",
+      "perTreatment": "每次治疗",
+      "details": "详情",
+      "showAll": "显示全部诊所",
+      "directions": "获取路线",
+      "mapLabel": "{{name}} 的地图",
+      "noMap": "诊所尚未添加地图位置。",
+      "share": "分享",
+      "expertCare": "针对不同情况的专业护理",
+      "accepting": "接收：",
+      "about": "关于诊所",
+      "offers": "诊所提供",
+      "days": "可预约的治疗日期",
+      "paymentMethods": "接受的付款方式",
+      "location": "诊所位置",
+      "bookNow": "立即预约",
+      "payments": {
+        "Cash": "现金",
+        "Bank Transfers": "银行转账",
+        "Credit Cards": "信用卡"
+      },
+      "fromCenter": "距市中心 {{km}} 公里"
+    }
+  },
+  "calendar": {
+    "open": "可预约",
+    "closed": "不可用",
+    "previous": "上个月",
+    "next": "下个月",
+    "failed": "无法加载可预约时间。"
+  },
+  "reviews": {
+    "title": "患者评价",
+    "none": "暂无评价",
+    "count_other": "{{count}} 条评价",
+    "stars": "{{rating}} 星（满分 5 星）",
+    "patient": "患者",
+    "loadFailed": "无法加载评价。",
+    "portalText": "患者在您的诊所完成治疗后的评价。",
+    "yours": "您的评价：",
+    "hidden": "已被我们的团队隐藏",
+    "leave": "写评价",
+    "edit": "修改评价",
+    "writeTitle": "评价您的体验",
+    "editTitle": "修改您的评价",
+    "rating": "评分",
+    "ratingRequired": "请选择 1 到 5 星。",
+    "comment": "您的体验（选填）",
+    "commentPlaceholder": "哪些方面好，哪些可以改进？",
+    "privacy": "公开显示您的名字和姓氏首字母。请勿填写医疗信息。",
+    "save": "发送",
+    "saving": "发送中…",
+    "saved": "谢谢！您的评价已保存。",
+    "saveFailed": "评价保存失败，请重试。",
+    "delete": "删除",
+    "deleteConfirm": "是，删除",
+    "deleted": "评价已删除。"
+  },
+  "pagination": {
+    "label": "分页",
+    "previous": "上一页",
+    "next": "下一页",
+    "page": "第 {{number}} 页",
+    "range": "显示 {{from}}–{{to}}，共 {{total}}"
+  },
+  "search": {
+    "filters": "筛选",
+    "allDialysis": "全部透析",
+    "sortBy": "排序：",
+    "sorts": {
+      "rating": "评价最高",
+      "distance": "距离",
+      "price": "价格"
+    },
+    "failed": "无法加载诊所。",
+    "location": "诊所位置",
+    "locationPlaceholder": "城市、国家或诊所",
+    "date": "可预约日期",
+    "submit": "搜索",
+    "foundOn_other": "{{date}} 有 {{count}} 家诊所可预约",
+    "foundInOn_other": "{{date}} 在 {{location}} 有 {{count}} 家诊所可预约",
+    "freeShifts": "可预约：{{shifts}}",
+    "noneOn": "{{date}} 没有可预约的诊所。",
+    "noneInOn": "{{date}} 在 {{location}} 没有可预约的诊所。",
+    "anyDate": "搜索 {{location}} 的任意日期"
+  },
+  "home": {
+    "title": "旅行途中预约认证透析诊所",
+    "bookFrom": "可预约：",
+    "learnMore": "了解更多",
+    "faqLabel": "常见问题",
+    "faqTitle": "最常见的问题"
+  },
+  "blog": {
+    "none": "还没有文章，敬请期待。",
+    "failed": "无法加载文章。",
+    "notFound": "此文章不可用。",
+    "title": "最新动态",
+    "subtitle": "实用建议、专家提示和患者指南，助您安心照顾健康。",
+    "share": "分享到社交媒体",
+    "related": "相关文章"
+  },
+  "booking": {
+    "title": "申请治疗",
+    "subtitle": "简单三步，随后由诊所确认预约。",
+    "chooseClinicTitle": "请先选择诊所",
+    "chooseClinicText": "打开诊所并点击“立即预约”开始。",
+    "noTreatmentsTitle": "该诊所暂不支持在线预约",
+    "noTreatmentsText": "诊所尚未填写透析价格。",
+    "dates": "治疗日期和时段",
+    "datesText": "选择日期，再为每一天选择时段。请至少提前 {{hours}} 小时预约，每天一次，最多 {{max}} 次治疗。您已预约的日期不可选。",
+    "chooseShift": "选择其他时段",
+    "removeDate": "移除 {{date}}",
+    "treatment": "治疗类型",
+    "patient": "患者信息",
+    "patientText": "接受治疗的人。",
+    "phone": "电话号码（含国家代码）",
+    "birthDate": "出生日期",
+    "language": "首选语言",
+    "languages": {
+      "English": "英语",
+      "Arabic": "阿拉伯语",
+      "French": "法语",
+      "Spanish": "西班牙语"
+    },
+    "status": {
+      "none": "以上都没有",
+      "hiv": "HIV 阳性",
+      "hbv": "HBV 阳性",
+      "hcv": "HCV 阳性"
+    },
+    "insurance": "医疗保险卡（可多选）",
+    "cards": {
+      "ehic": "持有 EHIC",
+      "ghic": "持有 GHIC"
+    },
+    "carePartner": "我会带陪护人员",
+    "homeClinic": "您常去的透析诊所",
+    "homeClinicText": "您平时透析的地方，方便诊所索取病历。没有可留空。",
+    "homeClinicName": "诊所名称（选填）",
+    "consultant": "主治医生姓名（选填）",
+    "homeCountry": "国家（选填）",
+    "report": "医疗报告",
+    "reportText": "肾科医生或透析诊所的近期摘要。没有它诊所无法接受请求，但您也可以稍后添加。",
+    "chooseReport": "选择文件或拖到这里",
+    "priceDetails": "价格明细",
+    "choosePrice": "选择治疗类型以查看价格。",
+    "priceLine_other": "{{price}} × {{count}} 次治疗",
+    "confirm": "发送预约请求",
+    "confirming": "发送中…",
+    "failed": "请求发送失败，请重试。",
+    "errors": {
+      "dates": "请至少选择一个治疗日期。",
+      "shift": "该时段已不可用，请选择其他时段。",
+      "birthDate": "请输入有效的出生日期。",
+      "infections": "该诊所不接收 {{list}} 患者，请选择其他诊所。",
+      "tooMany": "最多选择 {{max}} 个治疗日期。",
+      "answer": "请回答此问题。",
+      "weight": "请输入 10 到 300 公斤的体重，例如 72.5",
+      "reports": "最多添加 {{max}} 个文件。"
+    },
+    "signInFirst": "请登录或创建账户以预约治疗。",
+    "sessionFailed": "无法检查您的登录状态。",
+    "steps": {
+      "dates": "日期与治疗",
+      "patient": "患者与健康",
+      "review": "核对并发送"
+    },
+    "shiftTime": "{{shift}}（{{start}}–{{end}}）",
+    "health": "健康",
+    "healthText": "诊所需要这些信息以安全治疗患者。只有该诊所和我们的团队可以看到。",
+    "infections": "感染",
+    "infectionsLabel": "患者是否有以下感染？",
+    "noAnswer": "未回答",
+    "access": "血管通路",
+    "accessLabel": "血管通路（选填）",
+    "accessTypes": {
+      "fistula": "动静脉内瘘",
+      "graft": "动静脉人工血管",
+      "catheter": "导管"
+    },
+    "mobility": "行动能力",
+    "mobilityLabel": "行动能力（选填）",
+    "mobilityTypes": {
+      "walks": "可独立行走",
+      "help": "需协助行走",
+      "wheelchair": "使用轮椅",
+      "stretcher": "需要担架"
+    },
+    "dryWeight": "干体重（公斤）",
+    "dryWeightLabel": "干体重（公斤，选填）",
+    "sessionsPerWeek": "每周治疗次数",
+    "sessionsLabel": "平时每周治疗次数（选填）",
+    "allergies": "过敏",
+    "allergiesLabel": "过敏，例如肝素、乳胶或药物（选填）",
+    "emergencyContact": "紧急联系人",
+    "emergencyLabel": "紧急联系人：姓名和电话（选填）",
+    "stayAddress": "停留期间地址",
+    "stayAddressLabel": "停留期间地址（选填）",
+    "removeReport": "移除 {{name}}",
+    "noReportYet": "还没有医疗报告。您可以先发送请求，并在 {{hours}} 小时内添加到预约中。",
+    "uploading": "上传中…",
+    "uploadFailed": "文件上传失败，请重试。",
+    "reportAdded": "已添加，诊所已收到通知。",
+    "edit": "修改",
+    "nextTitle": "接下来",
+    "nextAnswer": "{{clinic}} 会在 {{hours}} 小时内答复，我们都会发邮件通知您。",
+    "nextPay": "您在治疗时直接向诊所付款，现在不收取任何费用。",
+    "nextCancel": "首次治疗前 {{hours}} 小时之前，您可以免费在线取消。",
+    "healthConsent": "我同意 {{clinic}} 和 MedBook 团队接收此预约中的健康信息和医疗报告，用于准备和实施治疗。",
+    "payAtClinic": "无需在线付款：治疗时向诊所付款。",
+    "sent": {
+      "title": "您的请求已发送",
+      "text": "{{clinic}} 正在查看您的请求。我们已通过邮件发送摘要，您可随时在此页面跟进。"
+    },
+    "stages": {
+      "pending": "请求已发送",
+      "confirmed": "已接受",
+      "completed": "已治疗"
+    },
+    "next": {
+      "reportTitle": "请添加医疗报告",
+      "reportText": "没有它诊所无法接受您的请求。请在 {{date}} 前在下方添加，否则请求将被取消。",
+      "reportTextOpen": "没有它诊所无法接受您的请求。您可以在下方添加。",
+      "waitTitle": "等待诊所",
+      "waitText": "诊所将在 {{date}} 前答复，否则请求将取消并释放名额。",
+      "acceptedTitle": "您的名额已保留",
+      "acceptedText": "请携带护照或身份证、保险卡和最新的医疗文件。",
+      "completedTitle": "您的治疗已完成"
+    },
+    "sessionCount_other": "{{count}} 次治疗，{{treatment}}",
+    "clinic": "诊所",
+    "viewClinic": "查看诊所",
+    "contactLater": "诊所接受后您会看到电话号码。",
+    "notFoundTitle": "找不到此预约",
+    "notFoundText": "它可能属于其他账户。",
+    "cancel": {
+      "patient": {
+        "title": "取消此预约？",
+        "text": "诊所会看到您的原因。您的名额将开放给其他患者，此操作无法撤销。",
+        "confirm": "取消预约"
+      },
+      "decline": {
+        "title": "拒绝此请求？",
+        "text": "患者会收到包含您原因的邮件，此操作无法撤销。",
+        "confirm": "拒绝请求"
+      },
+      "clinic": {
+        "title": "取消此预约？",
+        "text": "患者依赖此治疗，并会收到包含您原因的邮件。此操作无法撤销。",
+        "confirm": "取消预约"
+      },
+      "reason": "原因（患者会看到）",
+      "reasonRequired": "请告诉患者原因。",
+      "keep": "保留预约",
+      "sending": "发送中…",
+      "failed": "预约取消失败，请重试。",
+      "until": "您可以在 {{date}} 之前在线取消。",
+      "tooLate": "已超过在线取消时间。如无法前来，请致电诊所。",
+      "why": "您为什么取消？",
+      "codeRequired": "请选择原因。",
+      "details": "还有补充吗？（选填）",
+      "describe": "请说明您的原因",
+      "describeRequired": "请说明您的原因。",
+      "codes": {
+        "plans": "旅行计划变更",
+        "health": "健康原因",
+        "dates": "日期或时段不再合适",
+        "slow_reply": "诊所答复太慢",
+        "communication": "与诊所沟通困难",
+        "price": "价格太高",
+        "location": "诊所交通不便",
+        "other_clinic": "找到了其他诊所",
+        "mistake": "误操作预约",
+        "other": "其他原因"
+      }
+    }
+  },
+  "resources": {
+    "loadFailed": "无法加载此页面。",
+    "findClinic": "查找诊所",
+    "askForHelp": "寻求帮助",
+    "readUpdates": "阅读最新动态"
+  },
+  "notFound": {
+    "title": "页面不存在",
+    "text": "此页面不存在或已被删除。",
+    "home": "返回首页"
+  },
+  "contact": {
+    "heroTitle": "每一步都为您提供帮助",
+    "heroText": "联系我们的团队获取支持或信息",
+    "happyPatients": "满意的患者",
+    "title": "联系方式",
+    "subtitle": "我们随时为您服务：选择最合适的联系方式",
+    "address": "地址",
+    "email": "邮箱：",
+    "phone": "电话：",
+    "connect": "关注我们",
+    "partner": "想接触更多患者？立即与我们合作！",
+    "office": "我们的办公室",
+    "formTitle": "有疑问？我们随时为您解答",
+    "namePlaceholder": "您的姓名",
+    "queryType": "咨询类型",
+    "queryPlaceholder": "选择咨询类型",
+    "queryTypes": {
+      "general_inquiry": "一般咨询",
+      "book_an_appointment": "预约治疗",
+      "list_my_clinic": "登记我的诊所",
+      "technical_support": "技术支持",
+      "billing_payments": "账单与付款",
+      "partnership": "合作",
+      "other": "其他"
+    },
+    "message": "留言",
+    "messagePlaceholder": "请输入留言…",
+    "agree": "提交信息即表示您同意我们按照 <legal /> 使用和处理您的个人数据。",
+    "submit": "提交",
+    "sending": "发送中…",
+    "sent": "留言已发送。",
+    "failed": "留言发送失败，请重试。",
+    "incomplete": "请先填写所有字段。",
+    "agreeFirst": "请先同意隐私政策。"
+  },
+  "about": {
+    "heroTitle": "在全球支持您的健康之旅",
+    "heroText": "可信诊所，轻松预约，覆盖全球",
+    "number1": "第一",
+    "platform": "透析预约平台",
+    "whyTitle": "为什么选择我们",
+    "why": {
+      "safe": {
+        "title": "认证且安全的诊所",
+        "text": "平台上的每家诊所都经过认证、值得信赖，并符合严格的医疗标准，确保每次治疗安全。"
+      },
+      "easy": {
+        "title": "轻松快速的预约",
+        "text": "从搜索到确认预约，整个流程顺畅、快速、易用。"
+      },
+      "global": {
+        "title": "覆盖全球",
+        "text": "连接多个国家的诊所，无论去哪里，就医旅行都简单、安全、无忧。"
+      },
+      "transparent": {
+        "title": "信息透明",
+        "text": "价格清晰、评价真实、诊所信息完整，让患者清楚了解情况。"
+      }
+    },
+    "missionTitle": "我们的使命",
+    "missionText": "我们的使命是让全球患者都能获得优质医疗，同时帮助诊所充分发挥潜力。我们致力于简化跨国寻找、预约和接受治疗的过程，消除患者旅行中的压力和不确定性。我们将医疗机构与需要其专业服务的患者连接起来，帮助诊所可持续发展，并确保每位患者获得及时、可靠、有温度的照护。",
+    "visionTitle": "我们的愿景",
+    "visionText": "成为全球领先的平台，跨越国界连接患者与诊所，让每个人在任何地方都能获得优质医疗。我们期待一个跨国就医简单、透明、无压力的未来。我们帮助诊所扩大影响、可持续发展，为全球患者提供卓越照护，同时让患者在获取所需医疗时更有信心、更便捷、更安心。",
+    "performanceTitle": "值得信赖的成绩",
+    "performanceText": "真实数据展示我们的成长与投入",
+    "team": "我们的专家团队",
+    "roles": {
+      "ceo": "首席执行官兼创始人",
+      "medical": "首席医疗官",
+      "consultant": "高级顾问",
+      "booking": "国际预约协调员",
+      "support": "患者支持经理",
+      "travel": "医疗旅行顾问",
+      "marketing": "市场经理"
+    },
+    "cardTitle": "别忽视您的健康！",
+    "cardText": "立即预约我们经验丰富的医疗专家！"
+  },
+  "network": {
+    "title": "加入我们的医疗网络",
+    "text": "展示您的诊所，帮助患者找到所需的照护",
+    "countries": "国家",
+    "centers": "透析中心",
+    "bookings": "已完成的预约"
+  },
+  "footer": {
+    "quickLinks": "快速链接",
+    "findClinics": "查找诊所",
+    "blog": "健康博客",
+    "abroad": "海外透析",
+    "insurance": "旅行保险",
+    "help": "帮助与常见问题",
+    "contact": "联系信息"
+  },
+  "errors": {
+    "title": "出现问题",
+    "reload": "重新加载",
+    "unexpected": "出现问题，请重试。",
+    "invalid": "请检查您的信息后重试。",
+    "session": "会话已结束，请重新登录。",
+    "forbidden": "您没有权限执行此操作。",
+    "notFound": "未找到。",
+    "server": "服务暂时不可用，请稍后重试。",
+    "network": "无法连接服务器，请检查网络连接。"
+  }
+}

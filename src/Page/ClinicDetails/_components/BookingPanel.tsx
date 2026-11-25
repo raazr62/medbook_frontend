@@ -14,14 +14,14 @@ export default function BookingPanel({ clinic }: { clinic: ClinicDetailsItem }) 
       {price !== null && (
         <div className="flex flex-wrap items-baseline gap-1">
           <span className="text-3xl font-bold text-gray-900">{formatMoney(price, i18n.resolvedLanguage || "en")}</span>
-          <span className="text-sm text-gray-400 font-normal">/ Per treatment</span>
+          <span className="text-sm text-gray-400 font-normal">/ {t("clinic.public.perTreatment")}</span>
         </div>
       )}
       <Link
         to={bookingPath(clinic.id, toSearchDate(searchParams.get("date")))}
         className="w-full py-3 rounded-xl text-white text-sm font-semibold transition-opacity hover:opacity-90 text-center bg-linear-to-br from-sky-400 to-sky-500"
       >
-        Book Now
+        {t("clinic.public.bookNow")}
       </Link>
       <p className="text-center text-xs text-gray-500">{t("booking.payAtClinic")}</p>
     </div>

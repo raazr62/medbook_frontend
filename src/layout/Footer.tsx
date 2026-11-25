@@ -8,10 +8,10 @@ import { phoneHref, useSite } from "../lib/siteApi";
 
 /** Resource pages linked here, while an admin shows them. */
 const RESOURCE_LINKS = [
-  { slug: "book-dialysis-abroad", label: "Dialysis Abroad" },
-  { slug: "travel-insurance", label: "Travel Insurance" },
-  { slug: "faqs", label: "Help & FAQ" },
-];
+  { slug: "book-dialysis-abroad", key: "abroad" },
+  { slug: "travel-insurance", key: "insurance" },
+  { slug: "faqs", key: "help" },
+] as const;
 
 export default function Footer() {
   const { t } = useTranslation();
@@ -49,32 +49,32 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div className="lg:col-span-2">
-            <h3 className="text-white font-semibold mb-5 text-lg">Quick Links</h3>
+            <h3 className="text-white font-semibold mb-5 text-lg">{t("footer.quickLinks")}</h3>
             <ul className="space-y-3 text-gray-400 text-[15px]">
-              <li><Link to="/" className="hover:text-white transition-colors">Home</Link></li>
-              <li><Link to="/see-all-clinic" className="hover:text-white transition-colors">Find Clinics</Link></li>
+              <li><Link to="/" className="hover:text-white transition-colors">{t("nav.home")}</Link></li>
+              <li><Link to="/see-all-clinic" className="hover:text-white transition-colors">{t("footer.findClinics")}</Link></li>
               {roleLink && <li><Link to={roleLink.to} className="hover:text-white transition-colors">{t(`nav.${roleLink.id}`)}</Link></li>}
-              <li><Link to="/about-us" className="hover:text-white transition-colors">About Us</Link></li>
-              <li><Link to="/contact" className="hover:text-white transition-colors">Contact</Link></li>
+              <li><Link to="/about-us" className="hover:text-white transition-colors">{t("nav.aboutUs")}</Link></li>
+              <li><Link to="/contact" className="hover:text-white transition-colors">{t("nav.contact")}</Link></li>
             </ul>
           </div>
 
           {/* Legal & Resources */}
           <div className="lg:col-span-2">
-            <h3 className="text-white font-semibold mb-5 text-lg">Resources</h3>
+            <h3 className="text-white font-semibold mb-5 text-lg">{t("nav.resources")}</h3>
             <ul className="space-y-3 text-gray-400 text-[15px]">
-              <li><Link to="/blog" className="hover:text-white transition-colors">Health Blog</Link></li>
-              {RESOURCE_LINKS.filter(({ slug }) => shown.has(slug)).map(({ slug, label }) => (
-                <li key={slug}><Link to={resourcePath(slug)} className="hover:text-white transition-colors">{label}</Link></li>
+              <li><Link to="/blog" className="hover:text-white transition-colors">{t("footer.blog")}</Link></li>
+              {RESOURCE_LINKS.filter(({ slug }) => shown.has(slug)).map(({ slug, key }) => (
+                <li key={slug}><Link to={resourcePath(slug)} className="hover:text-white transition-colors">{t(`footer.${key}`)}</Link></li>
               ))}
             </ul>
           </div>
 
           {/* Contact Information */}
           <div className="lg:col-span-3">
-            <h3 className="text-white font-semibold mb-5 text-lg">Contact Information</h3>
+            <h3 className="text-white font-semibold mb-5 text-lg">{t("footer.contact")}</h3>
             <div className="space-y-4 text-gray-400 text-[15px]">
-              {contact?.phone && <p dir="ltr" className="text-start"><a href={phoneHref(contact.phone)} className="hover:text-white transition-colors">{contact.phone}</a></p>}
+              {contact?.phone && <p><a dir="ltr" href={phoneHref(contact.phone)} className="inline-block hover:text-white transition-colors">{contact.phone}</a></p>}
               {contact?.email && <p className="break-all"><a href={`mailto:${contact.email}`} className="hover:text-white transition-colors">{contact.email}</a></p>}
               {contact?.address && <p className="whitespace-pre-line">{contact.address}</p>}
             </div>

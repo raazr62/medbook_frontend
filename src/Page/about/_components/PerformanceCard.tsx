@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { AboutStatistic } from "../../../lib/aboutApi";
 
 type PerformanceCardProps = {
@@ -5,6 +6,7 @@ type PerformanceCardProps = {
 };
 
 export default function PerformanceCard({ statistics }: PerformanceCardProps) {
+  const { t } = useTranslation();
   if (!statistics?.length) return null;
   const displayStatistics = statistics.slice().sort((a, b) => a.order - b.order);
 
@@ -21,12 +23,12 @@ export default function PerformanceCard({ statistics }: PerformanceCardProps) {
           <div className="relative z-10">
             {/* Main Heading */}
             <h2 className="text-2xl font-bold leading-tight mb-1">
-              Performance That Drives Trust
+              {t("about.performanceTitle")}
             </h2>
 
             {/* Description */}
             <p className="max-w-4xl mx-auto text-sm  opacity-90 leading-relaxed mb-10">
-              Real data showcasing our growth and dedication
+              {t("about.performanceText")}
             </p>
 
             {/* Button */}

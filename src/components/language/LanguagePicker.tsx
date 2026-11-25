@@ -84,10 +84,9 @@ const LanguagePicker = () => {
                         lang={lang.code}
                         onClick={() => pick(lang.code)}
                         aria-current={isSelected ? "true" : undefined}
-                        title={lang.translated ? undefined : t("language.notTranslated")}
                         className={`flex w-full items-center gap-2 rounded-lg px-2 py-3 text-start text-base transition hover:bg-gray-50 ${
                           isSelected ? "font-medium text-gray-900" : "text-gray-600"
-                        } ${lang.translated ? "" : "opacity-60"}`}
+                        }`}
                       >
                         <span className={isSelected ? "underline underline-offset-4" : ""}>{lang.label}</span>
                         {isSelected && <Check size={16} className="shrink-0 text-emerald-500" aria-label={t("language.current")} />}

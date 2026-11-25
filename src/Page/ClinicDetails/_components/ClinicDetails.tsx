@@ -9,11 +9,12 @@ import ReviewList from "../../../components/clinic/ReviewList";
 import Score from "../../../components/clinic/Score";
 import type { ClinicDetailsItem, ClinicPaymentMethod } from "../../../lib/clinicApi";
 import { facilityNames, placeName } from "../../../lib/clinicDisplay";
+import { clinicListLabel } from "../../../lib/clinicListLabel";
 import ShiftTimes from "../../../components/calendar/ShiftTimes";
 import { toSearchDate } from "../../../lib/clinicSearch";
 import { useOpenShifts } from "../../../lib/clinicSlots";
 
-const defaultPaymentMethods = ["Cash", "Bank Transfers", "Credit Cards"];
+const DEFAULT_PAYMENTS = ["Cash", "Bank Transfers", "Credit Cards"];
 
 const getPaymentMethodName = (method: ClinicPaymentMethod) =>
   method.payment_method_name ?? method.name ?? method.payment_method ?? method.title ?? "";
@@ -83,7 +84,7 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
   const rawPaymentMethods =
     clinic.payment_methods?.map(getPaymentMethodName).filter(Boolean) ?? [];
   const paymentMethods =
-    rawPaymentMethods.length > 0 ? rawPaymentMethods : defaultPaymentMethods;
+    rawPaymentMethods.length > 0 ? rawPaymentMethods : DEFAULT_PAYMENTS;
 
   return (
     <div className="min-h-screen bg-white">
@@ -97,9 +98,9 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
             <div>
               <div className="flex items-start justify-between mb-1">
                 <h1 className="text-2xl font-bold text-gray-900">{clinic.name}</h1>
-                <button className="flex items-center gap-1.5 border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 transition-colors shrink-0 ml-4">
+                <button className="flex items-center gap-1.5 border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50 transition-colors shrink-0 ms-4">
                   <ShareIcon />
-                  Share
+                  {t("clinic.public.share")}
                 </button>
               </div>
               {address && (
@@ -118,9 +119,9 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
             {/* Expert Care */}
             {acceptedPatients.length > 0 && (
               <div>
-                <h2 className="text-base font-semibold text-gray-800 mb-3">Expert Care for Diverse Conditions*</h2>
+                <h2 className="text-base font-semibold text-gray-800 mb-3">{t("clinic.public.expertCare")}</h2>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs text-gray-500 font-medium">Accepting:</span>
+                  <span className="text-xs text-gray-500 font-medium">{t("clinic.public.accepting")}</span>
                   {acceptedPatients.map((tag, index) => (
                     <div key={`${tag}-${index}`} className="flex items-center gap-1 bg-gray-50 border border-gray-100 rounded-full px-2.5 py-1">
                       <CheckCircleIcon />
@@ -134,7 +135,7 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
             {/* About */}
             {description && (
               <div>
-                <h2 className="text-base font-semibold text-gray-800 mb-2">About the Clinic</h2>
+                <h2 className="text-base font-semibold text-gray-800 mb-2">{t("clinic.public.about")}</h2>
                 <p className="text-sm text-gray-500 leading-relaxed whitespace-pre-line">{description}</p>
               </div>
             )}
@@ -142,12 +143,12 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
             {/* What this clinic offers */}
             {facilities.length > 0 && (
               <div>
-                <h2 className="text-base font-semibold text-gray-800 mb-3">What this clinic offers</h2>
+                <h2 className="text-base font-semibold text-gray-800 mb-3">{t("clinic.public.offers")}</h2>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                   {facilities.map((label, index) => (
                     <div key={`${label}-${index}`} className="flex items-center gap-1.5">
                       <FacilityIcon label={label} />
-                      <span className="text-sm text-gray-500">{label}</span>
+                      <span className="text-sm text-gray-500">{clinicListLabel(label, t)}</span>
                     </div>
                   ))}
                 </div>
@@ -158,7 +159,7 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
 
             {/* Available Treatment Days */}
             <div>
-              <h2 className="text-xl font-medium text-gray-800 mb-4">Available Treatment Days</h2>
+              <h2 className="text-xl font-medium text-gray-800 mb-4">{t("clinic.public.days")}</h2>
               <ClinicCalendar
                 slots={slots}
                 startAt={date}
@@ -171,12 +172,12 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
 
             {/* Accepted payment method */}
             <div>
-              <h2 className="text-base font-semibold text-gray-800 mb-3">Accepted payment method</h2>
+              <h2 className="text-base font-semibold text-gray-800 mb-3">{t("clinic.public.paymentMethods")}</h2>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 {paymentMethods.map((label, index) => (
                   <div key={`${label}-${index}`} className="flex items-center gap-1.5">
                     {label === "Cash" ? <CashIcon /> : label === "Bank Transfers" ? <BankIcon /> : <CardIcon />}
-                    <span className="text-sm text-gray-500">{label}</span>
+                    <span className="text-sm text-gray-500">{clinicListLabel(label, t)}</span>
                   </div>
                 ))}
               </div>
@@ -184,7 +185,7 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
 
             {/* Map */}
             <div>
-              <h2 className="text-base font-semibold text-gray-800 mb-3">Clinic Location</h2>
+              <h2 className="text-base font-semibold text-gray-800 mb-3">{t("clinic.public.location")}</h2>
               <ClinicMap
                 latitude={clinic.latitude}
                 longitude={clinic.longitude}

@@ -88,9 +88,9 @@ export default function HeroSection({ hero, isLoading }: { hero?: LandingHero; i
 
         {/* Desktop photo */}
         {hero?.image && (
-          <div className="pointer-events-none absolute right-30 bottom-0 hidden h-full items-end justify-end select-none lg:flex">
+          <div className="pointer-events-none absolute end-30 bottom-0 hidden h-full items-end justify-end select-none lg:flex">
             <img src={hero.image} alt="" className="h-[95%] max-h-[560px] object-contain object-top drop-shadow-xl" />
-            {hero.phone && <PhoneCard hero={hero} className="pointer-events-auto right-[57%] bottom-30" />}
+            {hero.phone && <PhoneCard hero={hero} className="pointer-events-auto end-[57%] bottom-30" />}
           </div>
         )}
       </div>

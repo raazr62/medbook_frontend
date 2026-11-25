@@ -71,8 +71,7 @@
   "language": {
     "button": "Language",
     "title": "Select Preferred Language",
-    "current": "Current language",
-    "notTranslated": "Not translated yet"
+    "current": "Current language"
   },
   "auth": {
     "google": {
@@ -126,6 +125,22 @@
       "codeIncomplete": "Please enter the complete {{count}}-digit code",
       "codeExpired": "This code has expired. Please request a new one.",
       "failed": "Verification failed. Please try again."
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "subtitle": "Enter your registered email address and we'll send you a verification code to reset your password.",
+      "submit": "Send Reset Code",
+      "back": "Back to Sign In",
+      "failed": "The code could not be sent. Please try again."
+    },
+    "reset": {
+      "title": "Reset your password",
+      "subtitle": "One more step to get your account back.",
+      "submit": "Reset Password",
+      "submitting": "Resetting…",
+      "failed": "The password could not be reset. Please try again.",
+      "doneTitle": "Your password is reset",
+      "doneText": "You are taken to the sign-in page."
     }
   },
   "legal": {
@@ -246,6 +261,17 @@
         "total": "Price, paid at the clinic",
         "note": "This is a summary of your booking, not a receipt. You pay the clinic when you are treated."
       }
+    },
+    "setting": {
+      "title": "Change Password",
+      "subtitle": "Update your password to keep your account secure.",
+      "currentPassword": "Current Password",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm New Password",
+      "save": "Update Password",
+      "saving": "Updating…",
+      "saved": "Your password is changed.",
+      "failed": "The password could not be changed. Please try again."
     }
   },
   "upload": {
@@ -605,7 +631,22 @@
       "showAll": "Show all clinics",
       "directions": "Get directions",
       "mapLabel": "Map showing {{name}}",
-      "noMap": "The clinic has not added its place on the map yet."
+      "noMap": "The clinic has not added its place on the map yet.",
+      "share": "Share",
+      "expertCare": "Expert care for diverse conditions",
+      "accepting": "Accepting:",
+      "about": "About the Clinic",
+      "offers": "What this clinic offers",
+      "days": "Available Treatment Days",
+      "paymentMethods": "Accepted payment methods",
+      "location": "Clinic Location",
+      "bookNow": "Book Now",
+      "payments": {
+        "Cash": "Cash",
+        "Bank Transfers": "Bank Transfers",
+        "Credit Cards": "Credit Cards"
+      },
+      "fromCenter": "{{km}} km from the city center"
     }
   },
   "calendar": {
@@ -683,7 +724,11 @@
   "blog": {
     "none": "No posts yet. Please come back soon.",
     "failed": "The posts could not be loaded.",
-    "notFound": "This post is not available."
+    "notFound": "This post is not available.",
+    "title": "Our Latest Updates",
+    "subtitle": "Practical advice, expert tips and patient guidance to help you care for your health with confidence.",
+    "share": "Share on Social Media",
+    "related": "Related Blogs"
   },
   "booking": {
     "title": "Request your treatment",
@@ -873,5 +918,110 @@
     "title": "Page not found",
     "text": "This page does not exist, or it has been removed.",
     "home": "Go to Home"
+  },
+  "contact": {
+    "heroTitle": "Helping You Every Step of the Way",
+    "heroText": "Connect with our team for support or information",
+    "happyPatients": "Happy Patients",
+    "title": "How to reach us",
+    "subtitle": "We're here to help: find the best way to connect",
+    "address": "Address",
+    "email": "Email:",
+    "phone": "Phone:",
+    "connect": "Connect with us",
+    "partner": "Looking to reach more patients? Partner with us today!",
+    "office": "Our office",
+    "formTitle": "Have questions? We're ready to help",
+    "namePlaceholder": "Your name",
+    "queryType": "Query Type",
+    "queryPlaceholder": "Select a query type",
+    "queryTypes": {
+      "general_inquiry": "General Inquiry",
+      "book_an_appointment": "Book an Appointment",
+      "list_my_clinic": "List My Clinic",
+      "technical_support": "Technical Support",
+      "billing_payments": "Billing & Payments",
+      "partnership": "Partnership",
+      "other": "Other"
+    },
+    "message": "Message",
+    "messagePlaceholder": "Write your message…",
+    "agree": "By submitting your information, you agree to the use and processing of your personal data in accordance with our <legal />.",
+    "submit": "Submit",
+    "sending": "Sending…",
+    "sent": "Your message was sent.",
+    "failed": "Your message could not be sent. Please try again.",
+    "incomplete": "Please complete all fields first.",
+    "agreeFirst": "Please agree to the privacy policy first."
+  },
+  "about": {
+    "heroTitle": "Supporting Your Health Journey Worldwide",
+    "heroText": "Trusted clinics, easy booking, global reach",
+    "number1": "No. 1",
+    "platform": "Platform for Dialysis Booking",
+    "whyTitle": "Why Choose Us",
+    "why": {
+      "safe": {
+        "title": "Verified & Safe Clinics",
+        "text": "Every clinic on our platform is certified, trusted, and meets strict medical standards—ensuring safe treatment every time."
+      },
+      "easy": {
+        "title": "Easy, Fast Booking",
+        "text": "From searching to confirming your appointment, the entire process is smooth, quick, and user-friendly."
+      },
+      "global": {
+        "title": "Global Coverage",
+        "text": "Access clinics across multiple countries, making medical travel simple, secure, and worry-free no matter where you go."
+      },
+      "transparent": {
+        "title": "Transparent Information",
+        "text": "Clear pricing, honest reviews, and complete clinic details—so patients always know exactly what to expect."
+      }
+    },
+    "missionTitle": "Our Mission",
+    "missionText": "Our mission is to make quality healthcare accessible to patients around the world while helping clinics reach their full potential. We aim to simplify the process of finding, booking, and receiving medical care across borders, removing stress and uncertainty from international patient travel. We are committed to supporting healthcare providers by connecting them with patients who need their expertise, helping clinics grow sustainably, and ensuring that every patient receives timely, reliable, and compassionate care.",
+    "visionTitle": "Our Vision",
+    "visionText": "To become the world's leading platform that seamlessly connects patients and clinics across borders, making quality healthcare accessible to everyone, everywhere. We envision a future where seeking medical care internationally is simple, transparent, and stress-free. Our goal is to empower clinics to expand their reach, grow sustainably, and provide exceptional care to patients from around the globe. At the same time, we aim to give patients confidence, convenience, and peace of mind when accessing the healthcare they need.",
+    "performanceTitle": "Performance That Drives Trust",
+    "performanceText": "Real data showcasing our growth and dedication",
+    "team": "Our Expert Team",
+    "roles": {
+      "ceo": "CEO & Founder",
+      "medical": "Chief Medical Officer",
+      "consultant": "Senior Consultant",
+      "booking": "International Booking Coordinator",
+      "support": "Patient Support Manager",
+      "travel": "Medical Travel Advisor",
+      "marketing": "Marketing Manager"
+    },
+    "cardTitle": "Don't Let Your Health Take a Backseat!",
+    "cardText": "Schedule an appointment with one of our experienced medical professionals today!"
+  },
+  "network": {
+    "title": "Become Part of Our Healthcare Network",
+    "text": "Showcase your clinic and help patients find the care they need",
+    "countries": "Countries",
+    "centers": "Dialysis Care Centers",
+    "bookings": "Bookings Completed"
+  },
+  "footer": {
+    "quickLinks": "Quick Links",
+    "findClinics": "Find Clinics",
+    "blog": "Health Blog",
+    "abroad": "Dialysis Abroad",
+    "insurance": "Travel Insurance",
+    "help": "Help & FAQ",
+    "contact": "Contact Information"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "reload": "Reload Page",
+    "unexpected": "Something went wrong. Please try again.",
+    "invalid": "Please check your information and try again.",
+    "session": "Your session has ended. Please sign in again.",
+    "forbidden": "You do not have permission to do this.",
+    "notFound": "This could not be found.",
+    "server": "The service is not available right now. Please try again shortly.",
+    "network": "No connection to the server. Please check your internet connection."
   }
 }

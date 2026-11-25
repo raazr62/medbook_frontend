@@ -3,8 +3,6 @@ import type { ClinicFacility, ClinicImage, ClinicListItem, ClinicTreatment } fro
 import type { Shift, TreatmentCode } from "./clinicPortalApi";
 import { toPrice } from "./money";
 
-const TREATMENT_LABELS: Record<TreatmentCode, string> = { HD: "Dialysis HD", HDF: "Dialysis HDF" };
-
 /** HD or HDF, or `null` for the clinic's own services. */
 export const treatmentCode = (treatment: ClinicTreatment): TreatmentCode | null => {
   const code = treatment.treatment_code?.trim().toUpperCase();
@@ -53,7 +51,8 @@ export type ClinicCardData = {
   distance: string;
   badges: string[];
   amenities: string[];
-  treatments: { name: string; price: string }[];
+  /** With a code for HD and HDF; other services only have the clinic's own name. */
+  treatments: { code: TreatmentCode | null; name: string; price: number | null }[];
   /** Free on the searched date; empty without one. */
   freeShifts: Shift[];
 };
@@ -69,12 +68,9 @@ export const toClinicCard = (clinic: ClinicListItem): ClinicCardData => ({
   freeShifts: (clinic.available_shifts ?? []).filter((slot) => !slot.is_full).map((slot) => slot.shift),
   badges: (clinic.insurances ?? []).map((insurance) => insurance.insurance_name),
   amenities: facilityNames(clinic.facilities),
-  treatments: (clinic.treatments ?? []).map((treatment) => {
-    const code = treatmentCode(treatment);
-    const price = toPrice(treatment.price);
-    return {
-      name: code ? TREATMENT_LABELS[code] : (treatment.treatment_name ?? ""),
-      price: price === null ? "" : `$${price.toFixed(2)}`,
-    };
-  }),
+  treatments: (clinic.treatments ?? []).map((treatment) => ({
+    code: treatmentCode(treatment),
+    name: treatment.treatment_name ?? "",
+    price: toPrice(treatment.price),
+  })),
 });

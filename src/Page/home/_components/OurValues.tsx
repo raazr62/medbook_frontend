@@ -41,7 +41,7 @@ export default function OurValues({ values }: { values: NonNullable<Landing["val
               style={{ minHeight: "260px" }}
             >
               {/* HOVER TOP BAR */}
-              <div className="absolute top-1 left-1/2 -translate-x-1/2 w-[110%] opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+              <div className="absolute top-1 left-1/2 -translate-x-1/2 w-full lg:w-[110%] opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
                 <div className="bg-gradient-to-r from-sky-400 to-sky-500 text-white rounded-2xl px-5 py-3 flex items-center justify-center gap-3 shadow-lg">
                   <div className="w-10 h-10 rounded-full bg-[#307BC4] flex items-center justify-center">
                     <Icon size={18} />

@@ -10,6 +10,7 @@ import {
 import { CalendarDays } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { getBlogs } from "../../../lib/blogApi";
 
 interface RelatedBlog {
@@ -28,6 +29,7 @@ const socialLinks = [
 ];
 
 const BlogSidebar = () => {
+  const { t, i18n } = useTranslation();
   const { data: blogResponse } = useQuery({
     queryKey: ["blogs"],
     queryFn: getBlogs,
@@ -38,12 +40,12 @@ const BlogSidebar = () => {
       ? blogResponse.data.slice(0, 5).map((b) => ({
           id: b.id,
           date: b.published_date
-            ? new Date(b.published_date).toLocaleDateString("en-US", {
+            ? new Date(b.published_date).toLocaleDateString(i18n.resolvedLanguage || "en", {
                 month: "short",
                 day: "numeric",
                 year: "numeric",
               })
-            : "Recent",
+            : "",
           title: b.title,
           image: b.image_url,
         }))
@@ -54,7 +56,7 @@ const BlogSidebar = () => {
       {/* Social */}
       <div className="mb-6">
         <p className="text-xs font-semibold text-gray-700 mb-3">
-          Share on Social Media
+          {t("blog.share")}
         </p>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -74,7 +76,7 @@ const BlogSidebar = () => {
       {relatedBlogs.length > 0 && (
         <div>
           <p className="text-xs font-semibold text-gray-700 mb-3">
-            Related Blogs
+            {t("blog.related")}
           </p>
 
           <div className="flex flex-col gap-4">
