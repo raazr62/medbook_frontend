@@ -50,9 +50,18 @@ export const useBookingText = () => {
 
   const money = (amount: string | number | undefined) => formatMoney(Number(amount) || 0, locale);
 
+  /** "Cancelled by you: Travel plans changed. My flight moved"; empty for other bookings. */
+  const cancelled = ({ status, cancel_kind: kind, cancel_code: code, cancel_reason: words }: Booking, viewer: "patient" | "clinic") => {
+    if (status !== "cancelled") return "";
+    const by = kind && t(viewer === "patient" ? `account.bookings.cancelKinds.${kind}` : `clinic.bookings.cancelKinds.${kind}`);
+    const reason = code && code !== "other" ? t(`booking.cancel.codes.${code}`) : "";
+    return [by, [reason, words].filter(Boolean).join(". ")].filter(Boolean).join(": ");
+  };
+
   return {
     t,
     locale,
+    cancelled,
     tabLabel: (id: BookingTabId) => t(`account.bookings.tabs.${id}.label`),
     tabEmpty: (id: BookingTabId) => ({
       title: t(`account.bookings.tabs.${id}.emptyTitle`),
@@ -82,8 +91,6 @@ export const useBookingText = () => {
       selectedShift: shifts(booking.schedules),
       amount: money(booking.total_price),
       badge: t(`account.bookings.tabs.${tabOf(booking).id}.badge`),
-      /** Why it was cancelled; empty otherwise. */
-      cancelled: booking.cancel_kind ? t(`account.bookings.cancelKinds.${booking.cancel_kind}`) : "",
     }),
   };
 };

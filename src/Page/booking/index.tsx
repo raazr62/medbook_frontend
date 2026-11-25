@@ -57,7 +57,7 @@ function AddReport({ booking }: { booking: Booking }) {
 
 /** What happens next, or why it ended. */
 function NextStep({ booking }: { booking: Booking }) {
-  const { t, formatMoment, details } = useBookingText();
+  const { t, formatMoment, cancelled } = useBookingText();
   const until = booking.respond_by ? formatMoment(booking.respond_by) : "";
   if (booking.status === "pending" && booking.medical_reports.length === 0)
     return (
@@ -86,8 +86,8 @@ function NextStep({ booking }: { booking: Booking }) {
       </Notice>
     );
   return (
-    <Notice tone="off" icon={<XCircle size={18} />} title={details(booking).cancelled || t("account.bookings.tabs.cancelled.badge")}>
-      {booking.cancel_reason && <p>{booking.cancel_reason}</p>}
+    <Notice tone="off" icon={<XCircle size={18} />} title={t("account.bookings.tabs.cancelled.badge")}>
+      <p>{cancelled(booking, "patient")}</p>
     </Notice>
   );
 }

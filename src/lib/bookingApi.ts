@@ -8,6 +8,12 @@ import type { OwnReview } from "./reviewApi";
 export type BookingStatus = "pending" | "confirmed" | "completed" | "cancelled";
 export type CancelKind = "patient" | "declined" | "clinic" | "staff" | "expired" | "no_report";
 
+/** Why a patient cancels: the same list as the backend (apps/appoinment/models.py). "other" needs words. */
+export const CANCEL_CODES = [
+  "plans", "health", "dates", "slow_reply", "communication", "price", "location", "other_clinic", "mistake", "other",
+] as const;
+export type CancelCode = (typeof CANCEL_CODES)[number];
+
 export const ACCESS_TYPES = ["fistula", "graft", "catheter"] as const;
 export const MOBILITY_TYPES = ["walks", "help", "wheelchair", "stretcher"] as const;
 
@@ -68,6 +74,8 @@ export type Booking = BookingAnswers & {
   /** The patient can cancel online until then. */
   cancel_by: string | null;
   cancel_kind: CancelKind | "";
+  /** Chosen by the patient. */
+  cancel_code: CancelCode | "";
   cancel_reason: string;
   /** What I may do with the booking now. */
   allowed_statuses: BookingStatus[];
@@ -140,7 +148,7 @@ export const useRequestBooking = () =>
     return apiPostForm("/appointments/", form, { accessToken });
   });
 
-export type StatusChange = { id: number; status: BookingStatus; reason?: string };
+export type StatusChange = { id: number; status: BookingStatus; reason?: string; code?: CancelCode };
 
 export const useChangeStatus = () =>
   useBookingAction(({ id, ...change }: StatusChange, accessToken) =>

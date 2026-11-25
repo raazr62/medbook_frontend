@@ -20,7 +20,7 @@ type Props = {
 
 export default function ClinicAppointments({ appointments, summary, startOpen }: Props) {
   const { t } = useTranslation();
-  const { dates, shifts, treatment, money, formatMoment } = useBookingText();
+  const { dates, shifts, treatment, money, formatMoment, cancelled } = useBookingText();
   const change = useChangeStatus();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
   const [query, setQuery] = useState("");
@@ -108,11 +108,7 @@ export default function ClinicAppointments({ appointments, summary, startOpen }:
                       ].filter(Boolean).join(" ")}
                     </p>
                   )}
-                  {item.cancel_kind && (
-                    <p className="mt-2 text-xs break-words text-rose-800">
-                      {[t(`clinic.bookings.cancelKinds.${item.cancel_kind}`), item.cancel_reason].filter(Boolean).join(": ")}
-                    </p>
-                  )}
+                  {item.status === "cancelled" && <p className="mt-2 text-xs break-words text-rose-800">{cancelled(item, "clinic")}</p>}
                   <div className="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-3">
                     <Button tone="soft" className="!py-2 !text-xs" onClick={() => setOpenId(item.id)}><Eye size={14} /> {t("clinic.bookings.details")}</Button>
                     {item.allowed_statuses.map((status) => (

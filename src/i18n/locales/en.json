@@ -824,7 +824,7 @@
     "cancel": {
       "patient": {
         "title": "Cancel this booking?",
-        "text": "Your places become free for other patients. This cannot be undone.",
+        "text": "The clinic will read your reason. Your places become free for other patients. This cannot be undone.",
         "confirm": "Cancel booking"
       },
       "decline": {
@@ -838,13 +838,29 @@
         "confirm": "Cancel booking"
       },
       "reason": "Reason (the patient will read it)",
-      "reasonOptional": "Reason (optional, the clinic will read it)",
       "reasonRequired": "Please tell the patient why.",
       "keep": "Keep booking",
       "sending": "Sending…",
       "failed": "The booking could not be cancelled. Please try again.",
       "until": "You can cancel online until {{date}}.",
-      "tooLate": "It is too late to cancel online. Please call the clinic if you cannot come."
+      "tooLate": "It is too late to cancel online. Please call the clinic if you cannot come.",
+      "why": "Why are you cancelling?",
+      "codeRequired": "Please choose a reason.",
+      "details": "Anything to add? (optional)",
+      "describe": "Please describe your reason",
+      "describeRequired": "Please describe your reason.",
+      "codes": {
+        "plans": "Travel plans changed",
+        "health": "Health reasons",
+        "dates": "The dates or shifts no longer suit",
+        "slow_reply": "The clinic took too long to answer",
+        "communication": "Difficult communication with the clinic",
+        "price": "The price is too high",
+        "location": "The clinic is hard to reach",
+        "other_clinic": "Found another clinic",
+        "mistake": "Booked by mistake",
+        "other": "Another reason"
+      }
     }
   }
 }

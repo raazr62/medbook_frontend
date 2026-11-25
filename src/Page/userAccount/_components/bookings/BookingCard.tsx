@@ -22,9 +22,10 @@ const soft = `${button} bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sk
 
 const BookingCard = ({ booking, onReviewSaved }: { booking: Booking; onReviewSaved: (message: string) => void }) => {
   const [reviewOpen, setReviewOpen] = useState(false);
-  const { t, details, formatMoment } = useBookingText();
+  const { t, details, formatMoment, cancelled } = useBookingText();
   const text = details(booking);
   const tab = tabOf(booking);
+  const whyCancelled = cancelled(booking, "patient");
   const needsReport = booking.can_add_reports && booking.medical_reports.length === 0;
 
   return (
@@ -47,9 +48,9 @@ const BookingCard = ({ booking, onReviewSaved }: { booking: Booking; onReviewSav
         <InfoItem icon={MapPin} label={t("account.bookings.location")} value={text.location} />
       </div>
 
-      {tab.id === "cancelled" && (text.cancelled || booking.cancel_reason) && (
+      {whyCancelled && (
         <p className="mt-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-xs break-words text-rose-800">
-          {[text.cancelled, booking.cancel_reason].filter(Boolean).join(": ")}
+          {whyCancelled}
         </p>
       )}
 
