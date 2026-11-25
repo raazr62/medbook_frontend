@@ -11,7 +11,10 @@ import { useAuthStore } from './store/authStore'
 
 setTokenExpiredHandler(async () => {
   const refreshToken = useAuthStore.getState().refreshToken;
-  if (!refreshToken) return null;
+  if (!refreshToken) {
+    useAuthStore.getState().clearAuth();
+    return null;
+  }
   try {
     const res = await refreshTokenApi(refreshToken);
     const newAccess = (res as any)?.data?.access || (res as any)?.access;

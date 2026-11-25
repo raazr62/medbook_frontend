@@ -656,7 +656,11 @@
     "errors": {
       "dates": "Select at least one treatment day.",
       "shift": "This shift is no longer available. Choose another one.",
-      "birthDate": "Enter a valid date of birth."
-    }
+      "birthDate": "Enter a valid date of birth.",
+      "infections": "This clinic does not accept patients with {{list}}. Please choose another clinic."
+    },
+    "signInFirst": "Sign in or create an account to book your treatment.",
+    "sessionFailed": "We could not check your sign-in.",
+    "refused": "This clinic cannot treat this patient."
   }
 }

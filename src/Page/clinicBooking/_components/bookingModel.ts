@@ -1,5 +1,5 @@
 import type { AppointmentPayload } from "../../../lib/clinicApi";
-import type { Shift, TreatmentCode } from "../../../lib/clinicPortalApi";
+import type { Infection, Shift, TreatmentCode } from "../../../lib/clinicPortalApi";
 import { dateKey } from "../../../lib/clinicSlots";
 
 export type ChosenDate = { date: string; shift: Shift };
@@ -20,7 +20,32 @@ export type BookingValues = {
   report: File | null;
 };
 
-export type BookingErrors = Partial<Record<keyof BookingValues, "required" | "email" | "phone" | "birthDate" | "dates" | "shift">>;
+export type BookingErrors = Partial<
+  Record<keyof BookingValues, "required" | "email" | "phone" | "birthDate" | "dates" | "shift" | "infections">
+>;
+
+const INFECTION_CODES = { hiv: "HIV", hbv: "HBV", hcv: "HCV" } as const satisfies Record<string, Infection>;
+
+/** The patient's infections this clinic does not treat. The backend refuses them too. */
+export const refusedInfections = (
+  infections: BookingValues["infections"],
+  clinic: { accepted_infectious?: Infection[] | null }
+) => infections.map((code) => INFECTION_CODES[code]).filter((code) => !clinic.accepted_infectious?.includes(code));
+
+/**
+ * Answers sent while the session was ending, kept in memory only (never on disk:
+ * they are medical) so signing in again does not lose them.
+ */
+let unsent: { clinicId: number; userId: number; values: BookingValues } | null = null;
+
+export const keepUnsent = (clinicId: number, userId: number | undefined, values: BookingValues) => {
+  unsent = userId === undefined ? null : { clinicId, userId, values };
+};
+export const dropUnsent = () => {
+  unsent = null;
+};
+export const findUnsent = (clinicId: number, userId: number | undefined) =>
+  unsent && unsent.clinicId === clinicId && unsent.userId === userId ? unsent.values : null;
 
 export const LANGUAGES = ["English", "Arabic", "French", "Spanish"];
 
@@ -43,8 +68,13 @@ export const emptyBooking = (person: Person | null, onlyTreatment: TreatmentCode
   report: null,
 });
 
-export const checkBooking = (values: BookingValues, isOpen: (chosen: ChosenDate) => boolean): BookingErrors => {
+export const checkBooking = (
+  values: BookingValues,
+  isOpen: (chosen: ChosenDate) => boolean,
+  refused: Infection[]
+): BookingErrors => {
   const errors: BookingErrors = {};
+  if (refused.length) errors.infections = "infections";
   if (!values.dates.length) errors.dates = "dates";
   else if (!values.dates.every(isOpen)) errors.dates = "shift";
   if (!values.treatment) errors.treatment = "required";

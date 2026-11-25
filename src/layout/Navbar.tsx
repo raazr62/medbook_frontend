@@ -92,11 +92,12 @@ export default function Navbar() {
       if (!accessToken || !refreshToken) return null;
       return signout(accessToken, refreshToken);
     },
-    onSettled: () => {
-      clearAuth();
+    onSettled: async () => {
       setUserDropdownOpen(false);
       setMenuOpen(false);
-      navigate("/signin");
+      // Leave first: a protected page would ask to come back to it.
+      await navigate("/signin", { flushSync: true });
+      clearAuth();
     },
   });
 

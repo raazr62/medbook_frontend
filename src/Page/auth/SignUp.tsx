@@ -11,6 +11,7 @@ import {
   type SignupPayload,
 } from "../../lib/authApi";
 import { ApiClientError } from "../../lib/apiClient";
+import { useKeepNext } from "../../lib/authFlow";
 import { useAuthStore } from "../../store/authStore";
 import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 import LegalConsentCheckbox from "../../components/legal/LegalConsentCheckbox";
@@ -65,6 +66,7 @@ const SignUp: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const keepNext = useKeepNext();
   const setPendingVerificationEmail = useAuthStore(
     (state) => state.setPendingVerificationEmail
   );
@@ -88,7 +90,7 @@ const SignUp: React.FC = () => {
       setPendingVerificationEmail(email);
       setPendingFullName(variables.fullName);
       navigate(
-        `/verification?email=${encodeURIComponent(email)}&account_type=${accountType}&purpose=signup`,
+        keepNext(`/verification?email=${encodeURIComponent(email)}&account_type=${accountType}&purpose=signup`),
         { state: { otpExpiresIn: response.data.otp_expires_in } }
       );
     },
@@ -167,7 +169,10 @@ const SignUp: React.FC = () => {
   };
 
   const handleAccountTypeChange = (value: AccountType) => {
-    setSearchParams({ account_type: value });
+    setSearchParams((current) => {
+      current.set("account_type", value);
+      return current;
+    });
   };
 
   const isLoading = signupMutation.isPending;
@@ -180,7 +185,7 @@ const SignUp: React.FC = () => {
           <h1 className="text-2xl font-semibold text-gray-900">{t("auth.signUp.title")}</h1>
           <p className="text-gray-600 mt-1 text-sm">
             {t("auth.signUp.haveAccount")}{" "}
-            <Link to="/signin" className="text-blue-600 font-medium hover:underline">
+            <Link to={keepNext("/signin")} className="text-blue-600 font-medium hover:underline">
               {t("auth.signUp.signIn")}
             </Link>
           </p>

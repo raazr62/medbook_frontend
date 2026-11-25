@@ -6,6 +6,7 @@ import {
   ApiClientError,
   type ApiEnvelope,
 } from "./apiClient";
+import type { Infection } from "./clinicPortalApi";
 
 export class ClinicApiError extends ApiClientError {
   constructor(message: string, status?: number) {
@@ -48,14 +49,6 @@ export type ClinicInsurance = {
   clinic: number;
 };
 
-export type ClinicAcceptedPatient = {
-  id?: number;
-  name?: string;
-  patient_type?: string;
-  patient_name?: string;
-  title?: string;
-};
-
 export type ClinicPaymentMethod = {
   id?: number;
   name?: string;
@@ -95,7 +88,7 @@ export type ClinicDetailsItem = ClinicBase & {
   latitude: string | null;
   longitude: string | null;
   per_treatment_price: string;
-  accepted_patients: ClinicAcceptedPatient[];
+  accepted_infectious: Infection[] | null;
   payment_methods: ClinicPaymentMethod[];
   availabilities: ClinicAvailability[];
 };

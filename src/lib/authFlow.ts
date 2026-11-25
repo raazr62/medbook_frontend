@@ -7,9 +7,21 @@ import type { SigninResponse } from "./authApi";
 export const homePathForRole = (role?: string) =>
   (role || "").toUpperCase() === "CLINIC_OWNER" ? "/clinic-dashboard" : "/user-account";
 
-/** Only allow same-site relative paths, so `?next=` cannot redirect off-site. */
-const safeNext = (next: string | null) =>
-  next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+/** Only same-site paths, so `?next=` cannot redirect off-site. Browsers read a backslash as a slash. */
+const safeNext = (next: string | null) => (next && /^\/(?![/\\])/.test(next) ? next : null);
+
+const addNext = (path: string, next: string) =>
+  `${path}${path.includes("?") ? "&" : "?"}next=${encodeURIComponent(next)}`;
+
+/** The sign-in page, returning to `next` afterwards. */
+export const signInPath = (next: string) => addNext("/signin", next);
+
+/** For links between the sign-in, sign-up and password pages: keeps `?next=` along the way. */
+export const useKeepNext = () => {
+  const [searchParams] = useSearchParams();
+  const next = safeNext(searchParams.get("next"));
+  return (path: string) => (next ? addNext(path, next) : path);
+};
 
 /**
  * Store the tokens from a successful sign-in (email, Google or verified signup)

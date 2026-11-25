@@ -3,14 +3,11 @@ import ClinicMap from "./ClinicMap";
 import NearbyPlaces from "./NearbyPlaces";
 import ClinicCalendar from "../../../components/calendar/ClinicCalendar";
 import FacilityIcon from "../../../components/clinic/FacilityIcon";
-import type { ClinicAcceptedPatient, ClinicDetailsItem, ClinicPaymentMethod } from "../../../lib/clinicApi";
+import type { ClinicDetailsItem, ClinicPaymentMethod } from "../../../lib/clinicApi";
 import { facilityNames, placeName } from "../../../lib/clinicDisplay";
 import { useOpenShifts } from "../../../lib/clinicSlots";
 
 const defaultPaymentMethods = ["Cash", "Bank Transfers", "Credit Cards"];
-
-const getAcceptedPatientName = (patient: ClinicAcceptedPatient) =>
-  patient.patient_name ?? patient.name ?? patient.patient_type ?? patient.title ?? "";
 
 const getPaymentMethodName = (method: ClinicPaymentMethod) =>
   method.payment_method_name ?? method.name ?? method.payment_method ?? method.title ?? "";
@@ -71,7 +68,7 @@ export default function ClinicDetail({ clinic }: { clinic: ClinicDetailsItem }) 
   // Only what the clinic entered: an empty section is hidden, never filled with examples.
   const address = clinic.address || placeName(clinic);
   const description = clinic.description?.trim();
-  const acceptedPatients = clinic.accepted_patients?.map(getAcceptedPatientName).filter(Boolean) ?? [];
+  const acceptedPatients = clinic.accepted_infectious ?? [];
   const facilities = facilityNames(clinic.facilities);
 
   const rawPaymentMethods =

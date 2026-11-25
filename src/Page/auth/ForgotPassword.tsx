@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { sendOtp, ApiError } from "../../lib/authApi";
 import { ApiClientError } from "../../lib/apiClient";
+import { useKeepNext } from "../../lib/authFlow";
 import { useAuthStore } from "../../store/authStore";
 
 interface FormData {
@@ -16,6 +17,7 @@ interface Errors {
 
 const ForgotPassword: React.FC = () => {
   const navigate = useNavigate();
+  const keepNext = useKeepNext();
   const setPendingVerificationEmail = useAuthStore(
     (state) => state.setPendingVerificationEmail
   );
@@ -32,7 +34,7 @@ const ForgotPassword: React.FC = () => {
       sendOtp({ email, purpose: "password_reset" }),
     onSuccess: (response, email) => {
       setPendingVerificationEmail(email);
-      navigate("/verification?purpose=password_reset", {
+      navigate(keepNext("/verification?purpose=password_reset"), {
         state: { otpExpiresIn: response.data?.otp_expires_in },
       });
     },
@@ -138,7 +140,7 @@ const ForgotPassword: React.FC = () => {
 
           <div className="text-center pt-2">
             <Link
-              to="/signin"
+              to={keepNext("/signin")}
               className="text-xs text-gray-500 hover:text-blue-600 font-medium"
             >
               Back to Sign In
@@ -150,4 +152,4 @@ const ForgotPassword: React.FC = () => {
   );
 };
 
-export default ForgotPassword;
+export default ForgotPassword;

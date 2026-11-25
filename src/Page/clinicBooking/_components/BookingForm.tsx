@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { AlertCircle, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import ClinicCalendar from "../../../components/calendar/ClinicCalendar";
@@ -14,7 +15,18 @@ import { dateKey, fromDateKey, useOpenShifts } from "../../../lib/clinicSlots";
 import { errorMessage } from "../../../lib/errorMessage";
 import { formatMoney } from "../../../lib/money";
 import { useAuthStore } from "../../../store/authStore";
-import { checkBooking, emptyBooking, LANGUAGES, toPayload, type BookingErrors, type BookingValues } from "./bookingModel";
+import {
+  checkBooking,
+  dropUnsent,
+  emptyBooking,
+  findUnsent,
+  keepUnsent,
+  LANGUAGES,
+  refusedInfections,
+  toPayload,
+  type BookingErrors,
+  type BookingValues,
+} from "./bookingModel";
 import BookingSummary from "./BookingSummary";
 
 const Section = ({ title, text, children }: { title: string; text?: string; children: ReactNode }) => (
@@ -37,12 +49,14 @@ export default function BookingForm({ clinic }: { clinic: ClinicDetailsItem }) {
   const slots = useOpenShifts(clinic.id);
   const treatments = bookableTreatments(clinic.treatments);
 
-  const [values, setValues] = useState<BookingValues>(() =>
-    emptyBooking(user, treatments.length === 1 ? treatments[0].code : "")
+  const [values, setValues] = useState<BookingValues>(
+    () => findUnsent(clinic.id, user?.id) ?? emptyBooking(user, treatments.length === 1 ? treatments[0].code : "")
   );
+  const refused = refusedInfections(values.infections, clinic);
   const [errors, setErrors] = useState<BookingErrors>({});
   const create = useMutation({
     mutationFn: () => createAppointment(toPayload(clinic.id, values), accessToken),
+    onSuccess: dropUnsent,
     // A place may have been taken meanwhile: show the calendar as it is now.
     onError: () => slots.refetch(),
   });
@@ -64,7 +78,7 @@ export default function BookingForm({ clinic }: { clinic: ClinicDetailsItem }) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (booking || create.isPending) return; // never book twice
-    const found = checkBooking(values, ({ date, shift }) => slots.shiftsOn(date).includes(shift));
+    const found = checkBooking(values, ({ date, shift }) => slots.shiftsOn(date).includes(shift), refused);
     setErrors(found);
     if (Object.keys(found).length) {
       requestAnimationFrame(() =>
@@ -72,6 +86,7 @@ export default function BookingForm({ clinic }: { clinic: ClinicDetailsItem }) {
       );
       return;
     }
+    keepUnsent(clinic.id, user?.id, values);
     create.mutate();
   };
 
@@ -81,7 +96,7 @@ export default function BookingForm({ clinic }: { clinic: ClinicDetailsItem }) {
     if (code === "required") return t("validation.required");
     if (code === "email") return t("validation.emailInvalid");
     if (code === "phone") return t("validation.phoneInvalid");
-    return t(`booking.errors.${code}`);
+    return code === "infections" ? undefined : t(`booking.errors.${code}`);
   };
 
   const text = (
@@ -197,6 +212,17 @@ export default function BookingForm({ clinic }: { clinic: ClinicDetailsItem }) {
             selected={values.infections}
             onChange={(value) => set("infections", value)}
           />
+          {refused.length > 0 && (
+            <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              <AlertCircle size={18} className="mt-0.5 shrink-0" />
+              <div className="min-w-0 space-y-2">
+                <p>{t("booking.errors.infections", { list: new Intl.ListFormat(locale, { type: "disjunction" }).format(refused) })}</p>
+                <Link to="/see-all-clinic" className="inline-block font-semibold underline">
+                  {t("clinic.public.browse")}
+                </Link>
+              </div>
+            </div>
+          )}
           <ChoicePills
             label={t("booking.insurance")}
             options={(["ehic", "ghic"] as const).map((value) => ({ value, label: t(`booking.cards.${value}`) }))}
@@ -241,6 +267,7 @@ export default function BookingForm({ clinic }: { clinic: ClinicDetailsItem }) {
         count={values.dates.length}
         price={treatments.find(({ code }) => code === values.treatment)?.price ?? null}
         isSubmitting={create.isPending}
+        isRefused={refused.length > 0}
         error={create.isError ? errorMessage(create.error, t("booking.failed")) : ""}
         booking={booking}
       />

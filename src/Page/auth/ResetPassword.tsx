@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { resetPassword, ApiError } from "../../lib/authApi";
 import { ApiClientError } from "../../lib/apiClient";
+import { useKeepNext } from "../../lib/authFlow";
 import { useAuthStore } from "../../store/authStore";
 
 interface FormData {
@@ -19,6 +20,7 @@ interface Errors {
 
 const ResetPassword: React.FC = () => {
   const navigate = useNavigate();
+  const keepNext = useKeepNext();
   const [searchParams] = useSearchParams();
   const pendingVerificationEmail = useAuthStore(
     (state) => state.pendingVerificationEmail
@@ -48,7 +50,7 @@ const ResetPassword: React.FC = () => {
     onSuccess: () => {
       setIsSuccess(true);
       setTimeout(() => {
-        navigate("/signin");
+        navigate(keepNext("/signin"));
       }, 3000);
     },
     onError: (err: unknown) => {
@@ -118,7 +120,7 @@ const ResetPassword: React.FC = () => {
             Your password has been reset securely. Redirecting you to Sign In...
           </p>
           <Link
-            to="/signin"
+            to={keepNext("/signin")}
             className="inline-block px-6 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold"
           >
             Sign In Now
@@ -236,4 +238,4 @@ const ResetPassword: React.FC = () => {
   );
 };
 
-export default ResetPassword;
+export default ResetPassword;

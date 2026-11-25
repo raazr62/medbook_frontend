@@ -11,7 +11,7 @@ import {
   type SigninPayload,
 } from "../../lib/authApi";
 import { ApiClientError } from "../../lib/apiClient";
-import { useCompleteAuth } from "../../lib/authFlow";
+import { useCompleteAuth, useKeepNext } from "../../lib/authFlow";
 import { useAuthStore } from "../../store/authStore";
 import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
 
@@ -41,6 +41,7 @@ const SignIn: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const completeAuth = useCompleteAuth();
+  const keepNext = useKeepNext();
   const setPendingVerificationEmail = useAuthStore((state) => state.setPendingVerificationEmail);
   const locationState = location.state as LocationState | null;
 
@@ -61,7 +62,7 @@ const SignIn: React.FC = () => {
       if (getApiErrorCode(error) === "account_not_verified") {
         const email = getApiErrorField<string>(error, "email") || formData.email.trim();
         setPendingVerificationEmail(email);
-        navigate(`/verification?email=${encodeURIComponent(email)}&purpose=signup`, {
+        navigate(keepNext(`/verification?email=${encodeURIComponent(email)}&purpose=signup`), {
           state: {
             message: t("auth.signIn.notVerified"),
             otpExpiresIn: getApiErrorField<number>(error, "otp_expires_in"),
@@ -190,7 +191,7 @@ const SignIn: React.FC = () => {
               {t("auth.signIn.rememberMe")}
             </label>
             <Link
-              to="/forgot-password"
+              to={keepNext("/forgot-password")}
               className="text-sm text-gray-500 hover:text-gray-700 transition-colors"
             >
               {t("auth.signIn.forgotPassword")}
@@ -231,7 +232,7 @@ const SignIn: React.FC = () => {
           <p>
             {t("auth.signIn.noAccount")}{" "}
             <Link
-              to="/signup?account_type=PATIENT"
+              to={keepNext("/signup?account_type=PATIENT")}
               className="text-sky-600 font-semibold hover:underline"
             >
               {t("auth.signIn.signUpAsPatient")}

@@ -13,12 +13,14 @@ type Props = {
   /** Price of the chosen treatment; `null` until one is chosen. */
   price: number | null;
   isSubmitting: boolean;
+  /** The clinic cannot treat this patient. */
+  isRefused: boolean;
   error: string;
   booking?: AppointmentResponseData;
 };
 
 /** The clinic, the price and the confirm button. */
-export default function BookingSummary({ clinic, count, price, isSubmitting, error, booking }: Props) {
+export default function BookingSummary({ clinic, count, price, isSubmitting, isRefused, error, booking }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage || "en";
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -86,11 +88,12 @@ export default function BookingSummary({ clinic, count, price, isSubmitting, err
           <>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isRefused}
               className="w-full cursor-pointer rounded-xl bg-linear-to-br from-sky-400 to-sky-500 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
             >
               {isSubmitting ? t("booking.confirming") : t("booking.confirm")}
             </button>
+            {isRefused && <p className="mt-3 text-xs text-red-500">{t("booking.refused")}</p>}
             {error && <p role="alert" className="mt-3 text-xs text-red-500">{error}</p>}
           </>
         )}

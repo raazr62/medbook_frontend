@@ -5,7 +5,7 @@ import OtpEntry from "../../components/auth/OtpEntry";
 import FormField from "../../components/form/FormField";
 import { inputClassName } from "../../components/form/inputClassName";
 import { isAuthResponse, type VerifyOtpResponse } from "../../lib/authApi";
-import { useCompleteAuth } from "../../lib/authFlow";
+import { useCompleteAuth, useKeepNext } from "../../lib/authFlow";
 import { useAuthStore } from "../../store/authStore";
 
 type VerificationState = { message?: string; otpExpiresIn?: number } | null;
@@ -17,6 +17,7 @@ const Verification: React.FC = () => {
   const navigate = useNavigate();
   const navState = useLocation().state as VerificationState;
   const completeAuth = useCompleteAuth();
+  const keepNext = useKeepNext();
   const [searchParams] = useSearchParams();
   const purpose = searchParams.get("purpose") === "password_reset" ? "password_reset" : "signup";
   const pendingEmail = useAuthStore((state) => state.pendingVerificationEmail);
@@ -37,7 +38,7 @@ const Verification: React.FC = () => {
 
   const onVerified = (data: VerifyOtpResponse) => {
     if (purpose === "password_reset") {
-      navigate(`/reset-password?email=${encodeURIComponent(email.trim())}`);
+      navigate(keepNext(`/reset-password?email=${encodeURIComponent(email.trim())}`));
     } else if (isAuthResponse(data)) {
       // A verified signup signs the user straight in.
       completeAuth(data);
