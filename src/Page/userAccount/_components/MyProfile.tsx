@@ -2,10 +2,16 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { initialsOf } from "../../../lib/initials";
 import { getProfile, updateProfile, updateAvatar, ApiError, type UserProfile } from "../../../lib/authApi";
 import { useAuthStore } from "../../../store/authStore";
+import { UserRound } from "lucide-react";
+
+const GENDERS = ["Male", "Female", "Other"] as const;
 
 const MyProfile = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const accessToken = useAuthStore((state) => state.accessToken);
   const user = useAuthStore((state) => state.user);
@@ -65,7 +71,7 @@ const MyProfile = () => {
       updateProfile(data, accessToken!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-profile", accessToken] });
-      setSuccessMessage("Profile updated successfully!");
+      setSuccessMessage(t("account.profile.saved"));
       setErrorMessage(null);
       setTimeout(() => setSuccessMessage(null), 4000);
     },
@@ -76,7 +82,7 @@ const MyProfile = () => {
       } else if (err instanceof Error) {
         setErrorMessage(err.message);
       } else {
-        setErrorMessage("Failed to update profile. Please try again.");
+        setErrorMessage(t("account.profile.saveFailed"));
       }
     },
   });
@@ -85,7 +91,7 @@ const MyProfile = () => {
     mutationFn: (file: File) => updateAvatar(file, accessToken!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-profile", accessToken] });
-      setSuccessMessage("Avatar updated successfully!");
+      setSuccessMessage(t("account.profile.photoSaved"));
       setTimeout(() => setSuccessMessage(null), 4000);
     },
     onError: (err: unknown) => {
@@ -101,6 +107,8 @@ const MyProfile = () => {
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
+  const nameInitials = initialsOf(form.fullName);
+
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -113,11 +121,11 @@ const MyProfile = () => {
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!form.fullName.trim()) newErrors.fullName = "Full name is required.";
+    if (!form.fullName.trim()) newErrors.fullName = t("validation.fullNameRequired");
     if (!form.email.trim()) {
-      newErrors.email = "Email is required.";
+      newErrors.email = t("validation.emailRequired");
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      newErrors.email = "Enter a valid email address.";
+      newErrors.email = t("validation.emailInvalid");
     }
     return newErrors;
   };
@@ -134,7 +142,7 @@ const MyProfile = () => {
     }
 
     if (!accessToken) {
-      setErrorMessage("Please sign in to update your profile.");
+      setErrorMessage(t("account.profile.signInRequired"));
       return;
     }
 
@@ -158,12 +166,6 @@ const MyProfile = () => {
 
   return (
     <div className="bg-gray-100 rounded-xl p-7">
-      {/* Header */}
-      <h2 className="text-base font-semibold text-gray-900 mb-1">My Profile</h2>
-      <p className="text-xs text-gray-500 mb-6">
-        Manage your personal information and keep your profile up to date.
-      </p>
-
       {successMessage && (
         <div className="mb-5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
           {successMessage}
@@ -178,19 +180,22 @@ const MyProfile = () => {
 
       {/* Avatar */}
       <div className="mb-7">
-        <p className="text-[0.82rem] font-medium text-gray-700 mb-2.5">Profile Photo</p>
+        <p className="text-[0.82rem] font-medium text-gray-700 mb-2.5">{t("account.profile.photo")}</p>
         <div className="flex items-end">
           <div className="relative w-14 h-14">
-            <div className="w-14 h-14 rounded-full overflow-hidden bg-gray-300">
-              <img
-                src={avatarPreview || "https://i.pravatar.cc/56?img=47"}
-                alt="Profile"
-                className="w-full h-full object-cover"
-              />
+            <div className="w-14 h-14 rounded-full overflow-hidden bg-sky-100 text-sky-600 flex items-center justify-center">
+              {avatarPreview ? (
+                <img src={avatarPreview} alt={t("account.profile.photoAlt")} className="w-full h-full object-cover" />
+              ) : nameInitials ? (
+                <span className="text-lg font-semibold" aria-label={t("account.profile.photoAlt")}>{nameInitials}</span>
+              ) : (
+                <UserRound className="w-7 h-7" aria-label={t("account.profile.photoAlt")} />
+              )}
             </div>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
+              aria-label={t("account.profile.changePhoto")}
               className="absolute -bottom-0.5 -right-0.5 bg-white border border-gray-200 rounded-full w-5.5 h-5.5 flex items-center justify-center cursor-pointer p-0 hover:bg-gray-50"
             >
               <svg width="11" height="11" fill="none" stroke="#6b7280" viewBox="0 0 24 24">
@@ -200,7 +205,7 @@ const MyProfile = () => {
             </button>
           </div>
           <span className="text-[0.72rem] text-gray-500 ml-1.5 mb-0.5">
-            {avatarMutation.isPending ? "Uploading..." : "Edit"}
+            {avatarMutation.isPending ? t("account.profile.uploading") : t("account.profile.edit")}
           </span>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
         </div>
@@ -211,12 +216,12 @@ const MyProfile = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-8">
           {/* Full Name */}
           <div>
-            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">Full Name</label>
+            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">{t("common.fullName")}</label>
             <input
               name="fullName"
               value={form.fullName}
               onChange={handleChange}
-              placeholder="Enter your full name"
+              placeholder={t("account.profile.fullNamePlaceholder")}
               className={inputClass(!!errors.fullName)}
             />
             {errors.fullName && <p className="text-xs text-red-500 mt-1">{errors.fullName}</p>}
@@ -224,7 +229,7 @@ const MyProfile = () => {
 
           {/* Gender */}
           <div>
-            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">Gender</label>
+            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">{t("account.profile.gender")}</label>
             <div className="relative">
               <select
                 name="gender"
@@ -232,12 +237,12 @@ const MyProfile = () => {
                 onChange={handleChange}
                 className={`${inputClass(!!errors.gender)} appearance-none cursor-pointer pr-9`}
               >
-                <option value="">Select gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
+                <option value="">{t("account.profile.selectGender")}</option>
+                {GENDERS.map((gender) => (
+                  <option key={gender} value={gender}>{t(`account.profile.genders.${gender}`)}</option>
+                ))}
               </select>
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+              <div className="absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
                 <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
@@ -247,7 +252,7 @@ const MyProfile = () => {
 
           {/* Date of Birth */}
           <div>
-            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">Date of Birth</label>
+            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">{t("account.profile.dob")}</label>
             <div className="relative">
               <input
                 ref={dobRef}
@@ -263,37 +268,37 @@ const MyProfile = () => {
 
           {/* Nationality */}
           <div>
-            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">Nationality</label>
+            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">{t("account.profile.nationality")}</label>
             <input
               name="nationality"
               value={form.nationality}
               onChange={handleChange}
-              placeholder="Enter your nationality"
+              placeholder={t("account.profile.nationalityPlaceholder")}
               className={inputClass(!!errors.nationality)}
             />
           </div>
 
           {/* Phone */}
           <div>
-            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">Phone Number</label>
+            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">{t("account.profile.phone")}</label>
             <input
               name="phone"
               value={form.phone}
               onChange={handleChange}
-              placeholder="Enter your phone number"
+              placeholder={t("account.profile.phonePlaceholder")}
               className={inputClass(false)}
             />
           </div>
 
           {/* Email */}
           <div>
-            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">Email Address</label>
+            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">{t("common.emailAddress")}</label>
             <input
               type="email"
               name="email"
               value={form.email}
               onChange={handleChange}
-              placeholder="Enter your email"
+              placeholder={t("account.profile.emailPlaceholder")}
               className={inputClass(!!errors.email)}
             />
             {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
@@ -301,12 +306,12 @@ const MyProfile = () => {
 
           {/* Address */}
           <div className="md:col-span-2">
-            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">Address</label>
+            <label className="block text-[0.8rem] font-medium text-gray-700 mb-1.5">{t("account.profile.address")}</label>
             <input
               name="address"
               value={form.address}
               onChange={handleChange}
-              placeholder="Enter your address"
+              placeholder={t("account.profile.addressPlaceholder")}
               className={inputClass(!!errors.address)}
             />
           </div>
@@ -322,10 +327,10 @@ const MyProfile = () => {
             {updateProfileMutation.isPending ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Saving...
+                {t("account.profile.saving")}
               </>
             ) : (
-              "Save Changes"
+              t("account.profile.save")
             )}
           </button>
         </div>
@@ -334,4 +339,4 @@ const MyProfile = () => {
   );
 };
 
-export default MyProfile;
+export default MyProfile;

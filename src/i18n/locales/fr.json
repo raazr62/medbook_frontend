@@ -1,0 +1,1110 @@
+{
+  "common": {
+    "or": "ou",
+    "close": "Fermer",
+    "loading": "Chargement…",
+    "tryAgain": "Réessayer",
+    "notAvailable": "Non disponible",
+    "emailAddress": "Adresse e-mail",
+    "password": "Mot de passe",
+    "fullName": "Nom complet",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "cancel": "Annuler",
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "validation": {
+    "emailRequired": "L'adresse e-mail est obligatoire",
+    "emailInvalid": "Saisissez une adresse e-mail valide",
+    "passwordRequired": "Le mot de passe est obligatoire",
+    "passwordMin": "Le mot de passe doit contenir au moins {{count}} caractères",
+    "confirmPasswordRequired": "Confirmez votre mot de passe",
+    "passwordsDontMatch": "Les mots de passe ne correspondent pas",
+    "fullNameRequired": "Le nom complet est obligatoire",
+    "fullNameMin": "Le nom complet doit contenir au moins {{count}} caractères",
+    "acceptLegal": "Acceptez les conditions et la politique de confidentialité pour continuer",
+    "required": "Veuillez remplir ce champ",
+    "phoneInvalid": "Saisissez un numéro de téléphone valide",
+    "bedsRange": "Saisissez un nombre de 1 à 1000",
+    "chooseOne": "Choisissez au moins une option",
+    "documentRequired": "Téléversez votre document de licence",
+    "acceptCompliance": "Confirmez ceci pour continuer",
+    "pricePositive": "Saisissez un prix supérieur à 0"
+  },
+  "nav": {
+    "home": "Accueil",
+    "listYourClinic": "Inscrire votre clinique",
+    "finishRegistration": "Terminer l'inscription",
+    "myBookings": "Mes réservations",
+    "newRequests_one": "{{count}} nouvelle demande de réservation",
+    "newRequests_other": "{{count}} nouvelles demandes de réservation",
+    "blog": "Blog",
+    "allClinics": "Toutes les cliniques",
+    "aboutUs": "À propos",
+    "contact": "Contact",
+    "resources": "Ressources",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "getStarted": "Commencer",
+    "chooseRole": "Choisissez votre profil",
+    "getStartedAs": "COMMENCER EN TANT QUE",
+    "account": "COMPTE",
+    "userAccount": "Mon compte",
+    "patient": "Je suis patient",
+    "patientHint": "Prendre rendez-vous",
+    "clinicOwner": "Je suis propriétaire d'une clinique",
+    "clinicOwnerHint": "Inscrire et lancer votre clinique",
+    "clinicDashboard": "Espace clinique",
+    "clinicDashboardHint": "Gérer la clinique et les réservations",
+    "userAccountHint": "Voir le compte et les réservations",
+    "logout": "Se déconnecter",
+    "loggingOut": "Déconnexion…",
+    "logoutHint": "Se déconnecter de cet appareil",
+    "roles": {
+      "PATIENT": "Patient",
+      "CLINIC_OWNER": "Propriétaire de clinique",
+      "ADMIN": "Administrateur",
+      "SUPERADMIN": "Super-administrateur"
+    }
+  },
+  "language": {
+    "button": "Langue",
+    "title": "Choisissez votre langue",
+    "current": "Langue actuelle"
+  },
+  "auth": {
+    "google": {
+      "signingIn": "Connexion avec Google…",
+      "failed": "La connexion avec Google a échoué. Réessayez."
+    },
+    "signIn": {
+      "title": "Bon retour !",
+      "subtitle": "Connectez-vous pour continuer sur MedBook.",
+      "emailPlaceholder": "Saisissez votre adresse e-mail",
+      "passwordPlaceholder": "Saisissez votre mot de passe",
+      "rememberMe": "Se souvenir de moi",
+      "forgotPassword": "Mot de passe oublié",
+      "submit": "Se connecter",
+      "failed": "La connexion a échoué. Réessayez.",
+      "noAccount": "Pas encore de compte ?",
+      "signUpAsPatient": "S'inscrire comme patient",
+      "areYouProvider": "Êtes-vous un professionnel de santé ?",
+      "listYourClinic": "Inscrire votre clinique",
+      "notVerified": "Votre e-mail n'est pas encore vérifié. Nous vous avons envoyé un nouveau code."
+    },
+    "signUp": {
+      "title": "Créez votre compte",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "signIn": "Se connecter",
+      "patient": "Patient",
+      "clinicOwner": "Propriétaire de clinique",
+      "clinicOwnerNotice": "Les propriétaires s'inscrivent via notre portail d'accueil des cliniques.",
+      "listYourClinic": "Inscrire votre clinique →",
+      "fullNamePlaceholder": "Votre nom complet",
+      "emailPlaceholder": "you@example.com",
+      "passwordPlaceholder": "Au moins 8 caractères",
+      "confirmPassword": "Confirmer le mot de passe",
+      "confirmPasswordPlaceholder": "Répétez le mot de passe",
+      "submit": "Créer un compte",
+      "failed": "L'inscription a échoué. Réessayez.",
+      "googleConsent": "En continuant avec Google, vous acceptez : <legal />."
+    },
+    "verification": {
+      "title": "Saisissez le code reçu",
+      "subtitle": "Saisissez le code à 6 chiffres envoyé à votre e-mail pour vérifier votre compte MedBook.",
+      "emailPlaceholder": "youremail@example.com",
+      "codeLabel": "Code de vérification",
+      "expiresIn": "Le code expire dans <time>{{time}}</time>",
+      "expired": "Le code a expiré. Demandez-en un nouveau ci-dessous.",
+      "submit": "Vérifier et confirmer",
+      "verifying": "Vérification…",
+      "noCode": "Vous n'avez pas reçu le code ?",
+      "resend": "Renvoyer le code",
+      "resendSent": "Un nouveau code arrive. Vérifiez votre boîte de réception.",
+      "codeIncomplete": "Saisissez le code complet à {{count}} chiffres",
+      "codeExpired": "Ce code a expiré. Demandez-en un nouveau.",
+      "failed": "La vérification a échoué. Réessayez."
+    },
+    "forgot": {
+      "title": "Mot de passe oublié ?",
+      "subtitle": "Saisissez votre adresse e-mail enregistrée : nous vous enverrons un code pour réinitialiser le mot de passe.",
+      "submit": "Envoyer le code",
+      "back": "Retour à la connexion",
+      "failed": "Le code n'a pas pu être envoyé. Réessayez."
+    },
+    "reset": {
+      "title": "Réinitialisez votre mot de passe",
+      "subtitle": "Encore une étape pour retrouver votre compte.",
+      "submit": "Réinitialiser le mot de passe",
+      "submitting": "Réinitialisation…",
+      "failed": "Le mot de passe n'a pas pu être réinitialisé. Réessayez.",
+      "doneTitle": "Votre mot de passe est réinitialisé",
+      "doneText": "Vous allez être dirigé vers la page de connexion."
+    }
+  },
+  "legal": {
+    "agree": "J'ai lu et j'accepte : <legal />.",
+    "fallback": "Conditions générales et Politique de confidentialité",
+    "listSeparator": ",",
+    "listLastSeparator": " et",
+    "meta": "Version {{version}} · En vigueur le {{date}}",
+    "loadFailed": "Ce document n'a pas pu être chargé."
+  },
+  "account": {
+    "title": "Mon compte",
+    "subtitle": "Vos réservations, votre profil et vos réglages au même endroit.",
+    "tabs": {
+      "booking": "Mes réservations",
+      "profile": "Mon profil",
+      "setting": "Réglages"
+    },
+    "profile": {
+      "photo": "Photo de profil",
+      "photoAlt": "Profil",
+      "changePhoto": "Changer la photo de profil",
+      "edit": "Modifier",
+      "uploading": "Téléversement…",
+      "fullNamePlaceholder": "Saisissez votre nom complet",
+      "gender": "Genre",
+      "selectGender": "Choisissez le genre",
+      "genders": {
+        "Male": "Homme",
+        "Female": "Femme",
+        "Other": "Autre"
+      },
+      "dob": "Date de naissance",
+      "nationality": "Nationalité",
+      "nationalityPlaceholder": "Saisissez votre nationalité",
+      "phone": "Numéro de téléphone",
+      "phonePlaceholder": "Saisissez votre numéro de téléphone",
+      "emailPlaceholder": "Saisissez votre e-mail",
+      "address": "Adresse",
+      "addressPlaceholder": "Saisissez votre adresse",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Profil mis à jour !",
+      "photoSaved": "Photo mise à jour !",
+      "saveFailed": "Le profil n'a pas pu être mis à jour. Réessayez.",
+      "signInRequired": "Connectez-vous pour modifier votre profil."
+    },
+    "bookings": {
+      "categories": "Catégories de réservations",
+      "loading": "Chargement des réservations",
+      "loadFailed": "Impossible de charger vos réservations.",
+      "findClinic": "Trouver une clinique",
+      "bookingId": "Réservation {{id}}",
+      "treatmentType": "Type de traitement",
+      "treatmentDates": "Dates de traitement",
+      "selectedShift": "Créneau choisi",
+      "location": "Lieu",
+      "awaitingClinic": "En attente de la confirmation de la clinique.",
+      "bookAgain": "Réserver à nouveau",
+      "shifts": {
+        "morning": "Matin",
+        "afternoon": "Après-midi",
+        "evening": "Soir"
+      },
+      "treatments": {
+        "HD": "Dialyse HD",
+        "HDF": "Dialyse HDF"
+      },
+      "tabs": {
+        "requests": {
+          "label": "Demandes",
+          "badge": "En attente de la clinique",
+          "emptyTitle": "Vous n'avez aucune demande en cours.",
+          "emptyText": "Les demandes envoyées à une clinique attendent ici sa confirmation."
+        },
+        "accepted": {
+          "label": "Acceptées",
+          "badge": "Acceptées",
+          "emptyTitle": "Aucune réservation active pour le moment.",
+          "emptyText": "Commencez à chercher votre prochaine destination."
+        },
+        "completed": {
+          "label": "Terminées",
+          "badge": "Terminées",
+          "emptyTitle": "Aucun traitement terminé pour l'instant.",
+          "emptyText": "Une fois un traitement terminé, vous pourrez évaluer la clinique ici."
+        },
+        "cancelled": {
+          "label": "Annulées",
+          "badge": "Annulées",
+          "emptyTitle": "Aucune réservation annulée.",
+          "emptyText": "Les réservations annulées par vous ou par une clinique apparaîtront ici."
+        }
+      },
+      "destinations": {
+        "title": "Découvrez des destinations populaires",
+        "previous": "Destinations précédentes",
+        "next": "Destinations suivantes",
+        "findClinics": "Trouver des cliniques"
+      },
+      "answerBy": "La clinique répond avant le {{date}}.",
+      "reportBy": "Ajoutez un rapport médical avant le {{date}}.",
+      "addReport": "Ajouter un rapport",
+      "view": "Voir la réservation",
+      "viewOf": "Voir la réservation {{id}}",
+      "cancelKinds": {
+        "patient": "Annulée par vous",
+        "declined": "Refusée par la clinique",
+        "clinic": "Annulée par la clinique",
+        "staff": "Annulée par notre équipe",
+        "expired": "La clinique n'a pas répondu à temps",
+        "no_report": "Aucun rapport médical ajouté à temps"
+      },
+      "print": {
+        "button": "Imprimer la réservation",
+        "title": "Réservation MedBook",
+        "clinic": "Clinique",
+        "total": "Prix, à payer à la clinique",
+        "note": "Ceci est un résumé de votre réservation, pas un reçu. Vous payez la clinique lors du traitement."
+      }
+    },
+    "setting": {
+      "title": "Changer le mot de passe",
+      "subtitle": "Mettez à jour votre mot de passe pour protéger votre compte.",
+      "currentPassword": "Mot de passe actuel",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmer le nouveau mot de passe",
+      "save": "Mettre à jour",
+      "saving": "Mise à jour…",
+      "saved": "Votre mot de passe a été changé.",
+      "failed": "Le mot de passe n'a pas pu être changé. Réessayez."
+    }
+  },
+  "upload": {
+    "wrongType": "{{name}} : ce type de fichier n'est pas autorisé",
+    "tooLarge": "{{name}} dépasse {{max}} Mo",
+    "uploading": "Téléversement…",
+    "documentHint": "PDF, JPG ou PNG, 10 Mo maximum",
+    "photoHint": "JPG, PNG ou WebP, {{max}} Mo maximum chacune"
+  },
+  "clinic": {
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Vos modifications sont enregistrées.",
+    "discard": "Abandonner",
+    "saveFailed": "L'enregistrement a échoué. Réessayez.",
+    "loadFailed": "Votre clinique n'a pas pu être chargée. Réessayez.",
+    "infections": {
+      "HIV": "HIV",
+      "HBV": "Hépatite B",
+      "HCV": "Hépatite C"
+    },
+    "requirements": {
+      "location": "Pays, ville et adresse",
+      "description": "Description de la clinique",
+      "photo": "Au moins une photo",
+      "service": "Au moins un service actif avec un prix",
+      "licence": "Numéro et document de la licence médicale"
+    },
+    "status": {
+      "pending": {
+        "label": "En cours d'examen",
+        "title": "Votre clinique est en cours d'examen",
+        "text": "Vous pouvez déjà compléter profil, photos, services et horaires. Les patients verront votre clinique une fois approuvée."
+      },
+      "changes_requested": {
+        "label": "Informations demandées",
+        "title": "Nous avons besoin de précisions",
+        "text": "Votre clinique est masquée jusqu'à votre réponse. Mettez à jour vos informations ou documents, puis envoyez-les pour examen."
+      },
+      "approved": {
+        "label": "En ligne",
+        "title": "Votre clinique est en ligne",
+        "text": "Les patients peuvent trouver et réserver votre clinique. Modifier le profil, les photos, les services ou la licence la masque jusqu'à notre approbation."
+      },
+      "draft": {
+        "label": "Masquée",
+        "title": "Vos modifications ne sont pas encore envoyées",
+        "text": "Votre clinique est masquée. Une fois vos modifications terminées, envoyez-la pour examen."
+      },
+      "rejected": {
+        "label": "Non approuvée",
+        "title": "Votre inscription n'a pas été approuvée",
+        "text": "Lisez le motif, corrigez et renvoyez."
+      }
+    },
+    "events": {
+      "submitted": "Envoyée pour examen",
+      "edited": "Modifiée en ligne (masquée)",
+      "info_requested": "Informations demandées",
+      "approved": "Approuvée",
+      "rejected": "Non approuvée"
+    },
+    "review": {
+      "viewListing": "Voir la fiche",
+      "requestTitle": "Message de notre équipe",
+      "reason": "Motif",
+      "checklist": "Prête à être publiée : {{done}} sur {{total}}",
+      "messageLabel": "Message à notre équipe (facultatif)",
+      "submit": "Envoyer pour examen",
+      "submitting": "Envoi…",
+      "details": "Voir les détails",
+      "completeFirst": "Complétez d'abord la liste ci-dessus.",
+      "history": "Historique des examens"
+    },
+    "liveEdit": {
+      "title": "Votre clinique sera masquée",
+      "text": "Votre clinique est en ligne. Après ce changement, les patients ne la verront plus tant que vous ne l'aurez pas envoyée pour examen et que nous ne l'aurons pas approuvée. Les réservations existantes ne changent pas.",
+      "confirm": "Effectuer le changement"
+    },
+    "portal": {
+      "menu": "Portail de la clinique",
+      "tabs": {
+        "overview": "Tableau de bord",
+        "appointments": "Réservations",
+        "reviews": "Avis",
+        "profile": "Profil de la clinique",
+        "location": "Lieu",
+        "photos": "Photos",
+        "services": "Services et prix",
+        "availability": "Disponibilités",
+        "documents": "Licence et documents",
+        "setting": "Réglages",
+        "billing": "Commission et facturation"
+      }
+    },
+    "form": {
+      "name": "Nom de la clinique ou de l'hôpital",
+      "group": "Groupe de santé (facultatif)",
+      "country": "Pays",
+      "selectCountry": "Choisissez un pays",
+      "city": "Ville",
+      "address": "Adresse (rue et numéro)",
+      "contactPerson": "Personne à contacter",
+      "phone": "Numéro de téléphone",
+      "beds": "Postes de dialyse",
+      "treatments": "Traitements proposés",
+      "infections": "Patients acceptés en isolement",
+      "licenceNumber": "Numéro de licence ou d'enregistrement",
+      "accreditation": "Organisme d'accréditation (facultatif)",
+      "licenceDocument": "Licence ou certificat médical",
+      "chooseDocument": "Choisissez un document ou déposez-le ici",
+      "compliance": "Je confirme que la clinique respecte les normes de sécurité et d'hygiène de la dialyse et je comprends qu'elle est examinée avant d'être visible.",
+      "title": "Titre (facultatif)",
+      "description": "Description",
+      "distance": "Distance du centre-ville",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "facilities": "Équipements",
+      "insurances": "Assurances acceptées",
+      "payment_methods": "Moyens de paiement",
+      "addOther": "Ajouter un autre",
+      "add": "Ajouter"
+    },
+    "lists": {
+      "facilities": {
+        "multilingual": "Personnel multilingue",
+        "wifi": "Wi-Fi haut débit gratuit",
+        "privateRooms": "Salles de traitement privées",
+        "tv": "Télévision individuelle",
+        "nephrologist": "Néphrologue de garde 24 h/24",
+        "wheelchair": "Accessible en fauteuil roulant",
+        "meals": "Repas légers et rafraîchissements",
+        "parking": "Parking gratuit pour les patients",
+        "transfer": "Aide au transfert vers l'aéroport"
+      },
+      "insurances": {
+        "ehic": "Carte européenne d'assurance maladie (EHIC)",
+        "ghic": "Carte d'assurance maladie mondiale (GHIC)",
+        "allianz": "Allianz Care",
+        "bupa": "Bupa Global",
+        "cigna": "Cigna Global",
+        "axa": "AXA International"
+      },
+      "payment_methods": {
+        "card": "Carte de crédit / débit",
+        "cash": "Espèces à l'arrivée",
+        "bank": "Virement bancaire direct",
+        "insurance": "Facturation directe à l'assurance"
+      }
+    },
+    "profile": {
+      "about": "À propos de votre clinique",
+      "aboutText": "Ce que les patients lisent sur votre fiche.",
+      "contact": "Contact et capacité",
+      "offers": "Ce que vous proposez"
+    },
+    "location": {
+      "address": "Adresse",
+      "addressText": "Les patients le voient sur votre fiche et s'en servent pour trouver des cliniques proches.",
+      "map": "Emplacement sur la carte",
+      "mapText": "Placez le repère sur votre entrée pour guider les patients.",
+      "searchLabel": "Recherchez votre adresse",
+      "searchPlaceholder": "Rue, ville, pays",
+      "search": "Trouver sur la carte",
+      "searching": "Recherche…",
+      "searchShort": "Saisissez au moins 3 caractères.",
+      "searchFailed": "La recherche a échoué. Placez le repère sur la carte.",
+      "notFound": "Aucun lieu trouvé. Essayez moins de mots (par exemple rue et ville) ou placez le repère sur la carte.",
+      "results": "Lieux trouvés",
+      "locate": "Utiliser ma position",
+      "locating": "Localisation…",
+      "locateDenied": "Votre navigateur a bloqué la position. Autorisez-la dans les réglages ou placez le repère sur la carte.",
+      "locateFailed": "Votre position est introuvable. Placez le repère sur la carte.",
+      "mapLabel": "Carte : choisissez l'emplacement de votre clinique",
+      "hintEmpty": "Recherchez votre adresse ou cliquez sur la carte pour placer le repère.",
+      "hintMove": "Faites glisser le repère ou cliquez sur la carte pour le déplacer.",
+      "remove": "Retirer le repère",
+      "badCoordinate": "Saisissez une latitude (-90 à 90) et une longitude (-180 à 180) valides, ou laissez les deux vides."
+    },
+    "photos": {
+      "title": "Photos",
+      "text": "{{count}} photos sur {{max}}. La première est la couverture.",
+      "empty": "Pas encore de photos",
+      "emptyText": "Il faut au moins une photo pour être en ligne.",
+      "cover": "Couverture",
+      "add": "Ajoutez des photos ou déposez-les ici",
+      "alt": "Photo {{number}} de la clinique",
+      "moveBack": "Déplacer avant",
+      "moveForward": "Déplacer après",
+      "remove": "Retirer la photo"
+    },
+    "services": {
+      "title": "Services et prix",
+      "text": "Les prix sont par séance, en dollars américains.",
+      "add": "Ajouter un service",
+      "empty": "Pas encore de services",
+      "emptyText": "Ajoutez au moins un service avec un prix pour être en ligne.",
+      "name": "Nom du service",
+      "type": "Type de traitement",
+      "otherType": "Autre",
+      "price": "Prix par séance (USD)",
+      "duration": "Durée, p. ex. 4 heures",
+      "description": "Description courte",
+      "active": "Proposé aux patients",
+      "inactive": "Non proposé",
+      "noPrice": "Fixer un prix",
+      "edit": "Modifier {{name}}",
+      "remove": "Retirer {{name}}"
+    },
+    "documents": {
+      "licenceTitle": "Licence",
+      "title": "Documents",
+      "text": "Privé : seuls vous et notre équipe d'examen pouvez les ouvrir.",
+      "empty": "Pas encore de documents",
+      "kind": "Type de document",
+      "remove": "Retirer {{name}}",
+      "kinds": {
+        "licence": "Licence médicale",
+        "accreditation": "Accréditation",
+        "other": "Autre document"
+      }
+    },
+    "availability": {
+      "title": "Jours et créneaux d'ouverture",
+      "text": "Les changements s'appliquent aussitôt. Votre clinique reste en ligne.",
+      "days": "Jours d'accueil des patients",
+      "open": "Ouvert",
+      "closed": "Fermé",
+      "start_time": "De",
+      "end_time": "À",
+      "capacity": "Places par créneau",
+      "saved": "Disponibilités enregistrées.",
+      "blockedTitle": "Dates bloquées",
+      "blockedText": "Jours fériés ou d'entretien sans réservation possible.",
+      "date": "Date",
+      "reason": "Motif (facultatif)",
+      "block": "Bloquer la date",
+      "noBlocked": "Aucune date bloquée",
+      "unblock": "Débloquer {{date}}",
+      "closedTitle": "Réservations sur des jours ou créneaux fermés",
+      "closedText": "Fermer un jour ou un créneau n'annule pas ses réservations. Soignez ces patients ou annulez avec un motif.",
+      "openBookings": "Ouvrir les réservations"
+    },
+    "overview": {
+      "requests": "Nouvelles demandes de réservation",
+      "allBookings": "Toutes les réservations",
+      "noRequests": "Aucune nouvelle demande",
+      "noRequestsText": "Les demandes des patients apparaissent ici.",
+      "open": "Ouvert",
+      "stats": {
+        "total": "Réservations",
+        "pending": "En attente de votre réponse",
+        "confirmed": "Confirmées",
+        "services": "Services actifs",
+        "beds": "Postes"
+      }
+    },
+    "bookings": {
+      "title": "Réservations",
+      "text": "Acceptez les demandes et suivez les traitements.",
+      "search": "Rechercher par patient, e-mail ou numéro",
+      "filters": {
+        "all": "Toutes",
+        "pending": "En attente",
+        "confirmed": "Confirmées",
+        "completed": "Terminées",
+        "cancelled": "Annulées"
+      },
+      "actions": {
+        "confirmed": "Accepter",
+        "completed": "Marquer comme terminée",
+        "cancelled": "Annuler la réservation",
+        "pending": "En attente",
+        "decline": "Refuser"
+      },
+      "noMatch": "Aucune réservation correspondante",
+      "empty": "Pas encore de réservations",
+      "emptyText": "Les réservations apparaissent ici quand des patients choisissent votre clinique.",
+      "unknownPatient": "Patient",
+      "isolation": "Isolement nécessaire",
+      "isolationText": "Ce patient a besoin d'un poste d'isolement.",
+      "details": "Détails",
+      "patient": "Patient",
+      "treatment": "Traitement",
+      "total": "Total",
+      "health": "Santé et accompagnement",
+      "insurance": "Cartes d'assurance",
+      "carePartner": "Vient avec un accompagnant",
+      "homeClinic": "Clinique habituelle du patient",
+      "reports": "Rapports médicaux",
+      "report": "Rapport {{number}}",
+      "noReports": "Aucun rapport ajouté.",
+      "needsReport": "Vous pourrez accepter quand le patient aura ajouté un rapport médical.",
+      "answerBy": "Répondez avant le {{date}}.",
+      "cancelKinds": {
+        "patient": "Annulée par le patient",
+        "declined": "Refusée par vous",
+        "clinic": "Annulée par vous",
+        "staff": "Annulée par notre équipe",
+        "expired": "Sans réponse à temps",
+        "no_report": "Pas de rapport médical à temps"
+      }
+    },
+    "register": {
+      "badge": "Réseau de partenaires MedBook",
+      "title": "Reliez votre clinique de dialyse à des patients du monde entier",
+      "subtitle": "Rejoignez notre réseau vérifié de centres de dialyse. Recevez des réservations de patients en voyage et gérez tout au même endroit.",
+      "benefits": {
+        "bookings": "Demandes de patients en voyage",
+        "badge": "Fiche de clinique vérifiée",
+        "schedule": "Contrôle total des créneaux et de la capacité",
+        "records": "Rapports médicaux avant l'arrivée"
+      },
+      "reviewTitle": "Chaque clinique est vérifiée",
+      "reviewText": "Notre équipe contrôle chaque clinique avant que les patients la voient. En attendant, vous pouvez préparer votre profil.",
+      "steps": {
+        "owner": "Compte",
+        "clinic": "Clinique",
+        "licence": "Licence"
+      },
+      "workEmail": "E-mail professionnel",
+      "continue": "Continuer",
+      "back": "Retour",
+      "sendingCode": "Envoi du code…",
+      "verifyTitle": "Vérifiez votre e-mail",
+      "verifyText": "Nous avons envoyé un code à 6 chiffres à <email>{{email}}</email>.",
+      "changeEmail": "Utiliser un autre e-mail",
+      "haveAccount": "Vous avez déjà un compte clinique ?",
+      "submit": "Envoyer pour vérification",
+      "submitting": "Envoi…",
+      "failed": "Votre clinique n'a pas pu être inscrite. Réessayez.",
+      "patientTitle": "Vous êtes connecté comme patient",
+      "patientText": "{{email}} est un compte patient. Pour inscrire une clinique, déconnectez-vous et inscrivez-vous avec un autre e-mail.",
+      "useAnotherAccount": "Se déconnecter et continuer"
+    },
+    "nearby": {
+      "title": "Autour de la clinique",
+      "visit": "Visiter",
+      "stay": "Se loger",
+      "eat": "Manger",
+      "empty": "Aucun lieu trouvé près de la clinique.",
+      "failed": "Les lieux proches n'ont pas pu être chargés.",
+      "more": "Voir plus sur Google Maps",
+      "source": "© Contributeurs OpenStreetMap"
+    },
+    "public": {
+      "unavailableTitle": "Cette clinique n'est pas disponible actuellement",
+      "unavailableText": "Elle met peut-être à jour ses informations. Choisissez une autre clinique.",
+      "browse": "Voir toutes les cliniques",
+      "found_one": "{{count}} clinique",
+      "found_other": "{{count}} cliniques",
+      "foundIn_one": "{{count}} clinique à {{location}}",
+      "foundIn_other": "{{count}} cliniques à {{location}}",
+      "none": "Aucune clinique trouvée.",
+      "more": "+{{count}} autres",
+      "perTreatment": "Par traitement",
+      "details": "Détails",
+      "showAll": "Afficher toutes les cliniques",
+      "directions": "Itinéraire",
+      "mapLabel": "Carte de {{name}}",
+      "noMap": "La clinique n'a pas encore indiqué son emplacement.",
+      "share": "Partager",
+      "expertCare": "Des soins experts pour diverses situations",
+      "accepting": "Accepte :",
+      "about": "À propos de la clinique",
+      "offers": "Ce que propose cette clinique",
+      "days": "Jours de traitement disponibles",
+      "paymentMethods": "Moyens de paiement acceptés",
+      "location": "Emplacement de la clinique",
+      "bookNow": "Réserver",
+      "payments": {
+        "Cash": "Espèces",
+        "Bank Transfers": "Virements bancaires",
+        "Credit Cards": "Cartes de crédit"
+      },
+      "fromCenter": "À {{km}} km du centre-ville"
+    }
+  },
+  "calendar": {
+    "open": "Disponible",
+    "closed": "Non disponible",
+    "previous": "Mois précédent",
+    "next": "Mois suivant",
+    "failed": "Les disponibilités n'ont pas pu être chargées."
+  },
+  "reviews": {
+    "title": "Avis des patients",
+    "none": "Pas encore d'avis",
+    "count_one": "{{count}} avis",
+    "count_other": "{{count}} avis",
+    "stars": "{{rating}} étoiles sur 5",
+    "patient": "Patient",
+    "loadFailed": "Les avis n'ont pas pu être chargés.",
+    "portalText": "Ce que disent les patients après un traitement terminé dans votre clinique.",
+    "yours": "Votre avis :",
+    "hidden": "Masqué par notre équipe",
+    "leave": "Laisser un avis",
+    "edit": "Modifier l'avis",
+    "writeTitle": "Évaluez votre expérience",
+    "editTitle": "Modifiez votre avis",
+    "rating": "Note",
+    "ratingRequired": "Choisissez de 1 à 5 étoiles.",
+    "comment": "Votre expérience (facultatif)",
+    "commentPlaceholder": "Qu'est-ce qui était bien, que pourrait-on améliorer ?",
+    "privacy": "Affiché publiquement avec votre prénom et une initiale. N'indiquez pas de détails médicaux.",
+    "save": "Envoyer",
+    "saving": "Envoi…",
+    "saved": "Merci ! Votre avis est enregistré.",
+    "saveFailed": "Votre avis n'a pas pu être enregistré. Réessayez.",
+    "delete": "Supprimer",
+    "deleteConfirm": "Oui, supprimer",
+    "deleted": "Votre avis est supprimé."
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {{number}}",
+    "range": "{{from}}–{{to}} sur {{total}}"
+  },
+  "search": {
+    "filters": "Filtres",
+    "allDialysis": "Toutes les dialyses",
+    "sortBy": "Trier par :",
+    "sorts": {
+      "rating": "Mieux notées",
+      "distance": "Distance",
+      "price": "Prix"
+    },
+    "failed": "Impossible de charger les cliniques.",
+    "location": "Emplacement de la clinique",
+    "locationPlaceholder": "Ville, pays ou clinique",
+    "date": "Date souhaitée",
+    "submit": "Rechercher",
+    "foundOn_one": "{{count}} clinique libre le {{date}}",
+    "foundOn_other": "{{count}} cliniques libres le {{date}}",
+    "foundInOn_one": "{{count}} clinique à {{location}} libre le {{date}}",
+    "foundInOn_other": "{{count}} cliniques à {{location}} libres le {{date}}",
+    "freeShifts": "Libre : {{shifts}}",
+    "noneOn": "Aucune clinique n'est libre le {{date}}.",
+    "noneInOn": "Aucune clinique à {{location}} n'est libre le {{date}}.",
+    "anyDate": "Rechercher {{location}} sans date"
+  },
+  "home": {
+    "title": "Réservez des cliniques de dialyse vérifiées en voyage",
+    "bookFrom": "Choisissez parmi",
+    "learnMore": "En savoir plus",
+    "faqLabel": "FAQ",
+    "faqTitle": "Questions les plus posées"
+  },
+  "blog": {
+    "none": "Pas encore d'articles. Revenez bientôt.",
+    "failed": "Les articles n'ont pas pu être chargés.",
+    "notFound": "Cet article n'est pas disponible.",
+    "title": "Nos dernières actualités",
+    "subtitle": "Conseils pratiques, avis d'experts et repères pour prendre soin de votre santé en toute confiance.",
+    "share": "Partager sur les réseaux sociaux",
+    "related": "Articles liés"
+  },
+  "booking": {
+    "title": "Demandez votre traitement",
+    "subtitle": "Trois étapes courtes. La clinique confirme ensuite votre réservation.",
+    "chooseClinicTitle": "Choisissez d'abord une clinique",
+    "chooseClinicText": "Ouvrez une clinique et cliquez sur « Réserver » pour commencer.",
+    "noTreatmentsTitle": "Cette clinique ne peut pas encore être réservée en ligne",
+    "noTreatmentsText": "Elle n'a pas indiqué de prix pour ses dialyses.",
+    "dates": "Jours et créneaux de traitement",
+    "datesText": "Choisissez les jours, puis un créneau pour chacun. Réservez au moins {{hours}} heures à l'avance, un traitement par jour et {{max}} traitements au maximum. Les jours déjà réservés ne sont pas disponibles.",
+    "chooseShift": "Choisissez un autre créneau",
+    "removeDate": "Retirer {{date}}",
+    "treatment": "Type de traitement",
+    "patient": "Informations du patient",
+    "patientText": "La personne qui reçoit le traitement.",
+    "phone": "Téléphone avec indicatif du pays",
+    "birthDate": "Date de naissance",
+    "language": "Langue préférée",
+    "languages": {
+      "English": "Anglais",
+      "Arabic": "Arabe",
+      "French": "Français",
+      "Spanish": "Espagnol"
+    },
+    "status": {
+      "none": "Aucune de celles-ci",
+      "hiv": "VIH positif",
+      "hbv": "VHB positif",
+      "hcv": "VHC positif"
+    },
+    "insurance": "Carte d'assurance maladie (cochez ce qui convient)",
+    "cards": {
+      "ehic": "Titulaire EHIC",
+      "ghic": "Titulaire GHIC"
+    },
+    "carePartner": "Je viens avec mon accompagnant",
+    "homeClinic": "Votre clinique de dialyse habituelle",
+    "homeClinicText": "Là où vous êtes dialysé d'habitude, pour que la clinique puisse demander votre dossier. Laissez vide s'il n'y en a pas.",
+    "homeClinicName": "Nom de la clinique (facultatif)",
+    "consultant": "Nom du spécialiste (facultatif)",
+    "homeCountry": "Pays (facultatif)",
+    "report": "Rapports médicaux",
+    "reportText": "Un résumé récent du néphrologue ou du centre de dialyse. La clinique ne peut pas accepter la demande sans lui, mais vous pouvez aussi l'ajouter plus tard.",
+    "chooseReport": "Choisissez des fichiers ou déposez-les ici",
+    "priceDetails": "Détails du prix",
+    "choosePrice": "Choisissez un type de traitement pour voir le prix.",
+    "priceLine_one": "{{price}} × {{count}} traitement",
+    "priceLine_other": "{{price}} × {{count}} traitements",
+    "confirm": "Envoyer la demande",
+    "confirming": "Envoi…",
+    "failed": "Votre demande n'a pas pu être envoyée. Réessayez.",
+    "errors": {
+      "dates": "Choisissez au moins un jour de traitement.",
+      "shift": "Ce créneau n'est plus disponible. Choisissez-en un autre.",
+      "birthDate": "Saisissez une date de naissance valide.",
+      "infections": "Cette clinique n'accepte pas les patients avec {{list}}. Choisissez une autre clinique.",
+      "tooMany": "Choisissez au plus {{max}} jours de traitement.",
+      "answer": "Veuillez répondre à cette question.",
+      "weight": "Saisissez un poids de 10 à 300 kg, p. ex. 72,5",
+      "reports": "Ajoutez au plus {{max}} fichiers."
+    },
+    "signInFirst": "Connectez-vous ou créez un compte pour réserver votre traitement.",
+    "sessionFailed": "Votre connexion n'a pas pu être vérifiée.",
+    "steps": {
+      "dates": "Dates et traitement",
+      "patient": "Patient et santé",
+      "review": "Vérifier et envoyer"
+    },
+    "shiftTime": "{{shift}} ({{start}}–{{end}})",
+    "health": "Santé",
+    "healthText": "La clinique en a besoin pour soigner le patient en sécurité. Seules cette clinique et notre équipe peuvent le voir.",
+    "infections": "Infections",
+    "infectionsLabel": "Le patient a-t-il l'une de ces infections ?",
+    "noAnswer": "Sans réponse",
+    "access": "Accès vasculaire",
+    "accessLabel": "Accès vasculaire (facultatif)",
+    "accessTypes": {
+      "fistula": "Fistule AV",
+      "graft": "Greffon AV",
+      "catheter": "Cathéter"
+    },
+    "mobility": "Mobilité",
+    "mobilityLabel": "Mobilité (facultatif)",
+    "mobilityTypes": {
+      "walks": "Marche sans aide",
+      "help": "Marche avec aide",
+      "wheelchair": "Utilise un fauteuil roulant",
+      "stretcher": "A besoin d'un brancard"
+    },
+    "dryWeight": "Poids sec en kg",
+    "dryWeightLabel": "Poids sec en kg (facultatif)",
+    "sessionsPerWeek": "Traitements par semaine",
+    "sessionsLabel": "Traitements habituels par semaine (facultatif)",
+    "allergies": "Allergies",
+    "allergiesLabel": "Allergies, p. ex. héparine, latex ou médicaments (facultatif)",
+    "emergencyContact": "Contact d'urgence",
+    "emergencyLabel": "Contact d'urgence : nom et téléphone (facultatif)",
+    "stayAddress": "Adresse pendant le séjour",
+    "stayAddressLabel": "Adresse pendant le séjour (facultatif)",
+    "removeReport": "Retirer {{name}}",
+    "noReportYet": "Pas encore de rapport médical. Vous pouvez envoyer la demande et l'ajouter à votre réservation sous {{hours}} heures.",
+    "uploading": "Téléversement…",
+    "uploadFailed": "Les fichiers n'ont pas pu être téléversés. Réessayez.",
+    "reportAdded": "Ajouté. La clinique a été prévenue.",
+    "edit": "Modifier",
+    "nextTitle": "La suite",
+    "nextAnswer": "{{clinic}} répond sous {{hours}} heures et nous vous écrivons dans tous les cas.",
+    "nextPay": "Vous payez directement la clinique lors du traitement. Rien n'est débité maintenant.",
+    "nextCancel": "Vous pouvez annuler en ligne gratuitement jusqu'à {{hours}} heures avant le premier traitement.",
+    "healthConsent": "J'accepte que {{clinic}} et l'équipe MedBook reçoivent les informations de santé et les rapports médicaux de cette réservation pour préparer et réaliser le traitement.",
+    "payAtClinic": "Pas de paiement en ligne : vous payez la clinique lors du traitement.",
+    "sent": {
+      "title": "Votre demande est envoyée",
+      "text": "{{clinic}} examine votre demande. Nous vous avons envoyé un résumé par e-mail et vous pouvez la suivre ici à tout moment."
+    },
+    "stages": {
+      "pending": "Demande envoyée",
+      "confirmed": "Acceptées",
+      "completed": "Traité"
+    },
+    "next": {
+      "reportTitle": "Ajoutez un rapport médical",
+      "reportText": "La clinique ne peut pas accepter votre demande sans lui. Ajoutez-le ci-dessous avant le {{date}}, sinon la demande est annulée.",
+      "reportTextOpen": "La clinique ne peut pas accepter votre demande sans lui. Vous pouvez l'ajouter ci-dessous.",
+      "waitTitle": "En attente de la clinique",
+      "waitText": "La clinique répond avant le {{date}}. Sinon, la demande est annulée et les places sont libérées.",
+      "acceptedTitle": "Vos places sont réservées",
+      "acceptedText": "Apportez votre passeport ou pièce d'identité, votre carte d'assurance et vos derniers documents médicaux.",
+      "completedTitle": "Votre traitement est terminé"
+    },
+    "sessionCount_one": "{{count}} traitement, {{treatment}}",
+    "sessionCount_other": "{{count}} traitements, {{treatment}}",
+    "clinic": "Clinique",
+    "viewClinic": "Voir la clinique",
+    "contactLater": "Le numéro de téléphone s'affiche une fois la demande acceptée.",
+    "notFoundTitle": "Réservation introuvable",
+    "notFoundText": "Elle appartient peut-être à un autre compte.",
+    "cancel": {
+      "patient": {
+        "title": "Annuler cette réservation ?",
+        "text": "La clinique lira votre motif. Vos places sont libérées pour d'autres patients. C'est définitif.",
+        "confirm": "Annuler la réservation"
+      },
+      "decline": {
+        "title": "Refuser cette demande ?",
+        "text": "Le patient reçoit un e-mail avec votre motif. C'est définitif.",
+        "confirm": "Refuser la demande"
+      },
+      "clinic": {
+        "title": "Annuler cette réservation ?",
+        "text": "Le patient compte sur ce traitement et reçoit un e-mail avec votre motif. C'est définitif.",
+        "confirm": "Annuler la réservation"
+      },
+      "reason": "Motif (le patient le lira)",
+      "reasonRequired": "Indiquez le motif au patient.",
+      "keep": "Garder la réservation",
+      "sending": "Envoi…",
+      "failed": "La réservation n'a pas pu être annulée. Réessayez.",
+      "until": "Vous pouvez annuler en ligne jusqu'au {{date}}.",
+      "tooLate": "Il est trop tard pour annuler en ligne. Appelez la clinique si vous ne pouvez pas venir.",
+      "why": "Pourquoi annulez-vous ?",
+      "codeRequired": "Choisissez un motif.",
+      "details": "Quelque chose à ajouter ? (facultatif)",
+      "describe": "Décrivez votre motif",
+      "describeRequired": "Décrivez votre motif.",
+      "codes": {
+        "plans": "Projet de voyage modifié",
+        "health": "Raisons de santé",
+        "dates": "Les dates ou créneaux ne conviennent plus",
+        "slow_reply": "La clinique a trop tardé à répondre",
+        "communication": "Communication difficile avec la clinique",
+        "price": "Le prix est trop élevé",
+        "location": "La clinique est difficile d'accès",
+        "other_clinic": "J'ai trouvé une autre clinique",
+        "mistake": "Réservé par erreur",
+        "other": "Autre raison"
+      }
+    }
+  },
+  "billing": {
+    "title": "Commission et facturation",
+    "intro": "La plateforme facture {{rate}} % du prix du traitement de chaque réservation terminée. Chaque lundi, vous recevez une facture pour la semaine précédente.",
+    "loadFailed": "Impossible de charger la facturation. Veuillez réessayer.",
+    "suspended": "Votre clinique est masquée dans la recherche et ne reçoit plus de nouvelles réservations, car une facture est en retard. Les réservations existantes ne sont pas concernées. Payez la facture et les patients pourront réserver à nouveau en quelques minutes.",
+    "overdue": "Une facture est en retard. Payez-la avant le {{date}} pour rester visible pour les patients.",
+    "open": "Aller à la facturation",
+    "timeNote": "Les dates et heures sont affichées dans votre fuseau horaire.",
+    "pdf": "Télécharger le PDF",
+    "stats": {
+      "outstanding": "À payer",
+      "unpaid": "Factures impayées : {{count}}",
+      "nextDue": "Prochaine échéance",
+      "none": "Rien à payer",
+      "rate": "Taux de commission",
+      "notInvoiced": "Pas encore facturé",
+      "generated": "Commission à ce jour",
+      "paid": "Payé à ce jour"
+    },
+    "invoices": {
+      "title": "Factures",
+      "empty": "Pas encore de facture",
+      "emptyText": "Votre première facture arrive le lundi qui suit votre première réservation terminée.",
+      "period": "Traitements {{start}} – {{end}}",
+      "due": "Échéance {{date}}",
+      "paidOn": "Payée le {{date}}"
+    },
+    "stage": {
+      "open": "Ouverte",
+      "overdue": "En retard",
+      "late": "Clinique masquée",
+      "paid": "Payée",
+      "cancelled": "Annulée"
+    },
+    "upcoming": {
+      "title": "Prochaine facture",
+      "text": "Réservations terminées pas encore facturées. Les totaux inférieurs à {{minimum}} passent à la semaine suivante."
+    },
+    "line": {
+      "booking": "Réservation",
+      "completed": "Terminée",
+      "sessions": "Séances",
+      "treatment": "Traitement",
+      "rate": "Taux",
+      "commission": "Commission"
+    },
+    "details": {
+      "issued": "Émise",
+      "due": "Échéance",
+      "graceEnds": "Clinique masquée après",
+      "paid": "Payée",
+      "treatments": "Traitements (payés à vous)",
+      "commission": "Commission",
+      "adjustments": "Ajustements",
+      "total": "Total",
+      "adjustmentsTitle": "Ajustements"
+    },
+    "pay": {
+      "button": "Payer maintenant",
+      "confirmTitle": "Payer la facture {{number}}",
+      "confirmText": "Vous payez {{amount}} sur la page de paiement sécurisée de Stripe. Vos données de carte n'arrivent jamais sur notre site.",
+      "confirm": "Continuer vers le paiement",
+      "back": "Retour",
+      "starting": "Ouverture de la page de paiement…",
+      "confirming": "Stripe a reçu votre paiement. Nous le confirmons, cela prend quelques secondes…",
+      "slow": "La confirmation n'est pas encore arrivée. Si vous avez payé, la facture est mise à jour dans l'heure. Ne payez pas une seconde fois.",
+      "done": "Merci ! La facture {{number}} est payée.",
+      "cancelled": "Le paiement a été annulé. Rien n'a été débité.",
+      "failed": "Impossible d'ouvrir la page de paiement. Veuillez réessayer."
+    },
+    "payments": {
+      "title": "Historique des paiements",
+      "empty": "Aucun paiement pour l'instant."
+    },
+    "paymentStatus": {
+      "pending": "En attente",
+      "succeeded": "Payé",
+      "failed": "Échoué",
+      "cancelled": "Annulé",
+      "expired": "Expiré"
+    }
+  },
+  "resources": {
+    "loadFailed": "Cette page n'a pas pu être chargée.",
+    "findClinic": "Trouver une clinique",
+    "askForHelp": "Demander de l'aide",
+    "readUpdates": "Lire les actualités"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "Cette page n'existe pas ou a été supprimée.",
+    "home": "Aller à l'accueil"
+  },
+  "contact": {
+    "heroTitle": "À vos côtés à chaque étape",
+    "heroText": "Contactez notre équipe pour de l'aide ou des informations",
+    "happyPatients": "Patients satisfaits",
+    "title": "Comment nous joindre",
+    "subtitle": "Nous sommes là pour vous : trouvez le meilleur moyen de nous joindre",
+    "address": "Adresse",
+    "email": "E-mail :",
+    "phone": "Téléphone :",
+    "connect": "Suivez-nous",
+    "partner": "Vous voulez toucher plus de patients ? Devenez partenaire dès aujourd'hui !",
+    "office": "Notre bureau",
+    "formTitle": "Des questions ? Nous sommes prêts à vous aider",
+    "namePlaceholder": "Votre nom",
+    "queryType": "Type de demande",
+    "queryPlaceholder": "Choisissez un type de demande",
+    "queryTypes": {
+      "general_inquiry": "Question générale",
+      "book_an_appointment": "Prendre rendez-vous",
+      "list_my_clinic": "Inscrire ma clinique",
+      "technical_support": "Support technique",
+      "billing_payments": "Facturation et paiements",
+      "partnership": "Partenariat",
+      "other": "Autre"
+    },
+    "message": "Message",
+    "messagePlaceholder": "Écrivez votre message…",
+    "agree": "En envoyant vos informations, vous acceptez l'utilisation et le traitement de vos données personnelles selon : <legal />.",
+    "submit": "Envoyer",
+    "sending": "Envoi…",
+    "sent": "Votre message a été envoyé.",
+    "failed": "Votre message n'a pas pu être envoyé. Réessayez.",
+    "incomplete": "Remplissez d'abord tous les champs.",
+    "agreeFirst": "Acceptez d'abord la politique de confidentialité."
+  },
+  "about": {
+    "heroTitle": "Nous accompagnons votre parcours de santé dans le monde entier",
+    "heroText": "Cliniques de confiance, réservation facile, portée mondiale",
+    "number1": "N° 1",
+    "platform": "Plateforme de réservation de dialyse",
+    "whyTitle": "Pourquoi nous choisir",
+    "why": {
+      "safe": {
+        "title": "Cliniques vérifiées et sûres",
+        "text": "Chaque clinique de notre plateforme est certifiée, fiable et respecte des normes médicales strictes, pour un traitement toujours sûr."
+      },
+      "easy": {
+        "title": "Réservation simple et rapide",
+        "text": "De la recherche à la confirmation de votre rendez-vous, tout est fluide, rapide et facile."
+      },
+      "global": {
+        "title": "Couverture mondiale",
+        "text": "Accédez à des cliniques dans de nombreux pays : voyager pour se soigner devient simple, sûr et serein, où que vous alliez."
+      },
+      "transparent": {
+        "title": "Informations transparentes",
+        "text": "Prix clairs, avis honnêtes et informations complètes : les patients savent toujours à quoi s'attendre."
+      }
+    },
+    "missionTitle": "Notre mission",
+    "missionText": "Notre mission est de rendre des soins de qualité accessibles aux patients du monde entier tout en aidant les cliniques à développer tout leur potentiel. Nous voulons simplifier la recherche, la réservation et l'accès aux soins au-delà des frontières, en supprimant le stress et l'incertitude des voyages. Nous soutenons les professionnels de santé en les reliant aux patients qui ont besoin d'eux, aidons les cliniques à croître durablement et veillons à ce que chaque patient reçoive des soins rapides, fiables et humains.",
+    "visionTitle": "Notre vision",
+    "visionText": "Devenir la première plateforme mondiale qui relie patients et cliniques au-delà des frontières et rend des soins de qualité accessibles à tous, partout. Nous imaginons un avenir où se faire soigner à l'étranger est simple, transparent et sans stress. Nous voulons aider les cliniques à élargir leur portée, à croître durablement et à offrir des soins exceptionnels à des patients du monde entier. Nous voulons aussi donner aux patients confiance, confort et sérénité pour accéder aux soins dont ils ont besoin.",
+    "performanceTitle": "Des résultats qui inspirent confiance",
+    "performanceText": "Des données réelles sur notre croissance et notre engagement",
+    "team": "Notre équipe d'experts",
+    "roles": {
+      "ceo": "Direction générale et fondation",
+      "medical": "Direction médicale",
+      "consultant": "Consultant senior",
+      "booking": "Coordination internationale des réservations",
+      "support": "Responsable du soutien aux patients",
+      "travel": "Conseil en voyages médicaux",
+      "marketing": "Responsable marketing"
+    },
+    "cardTitle": "Ne laissez pas votre santé au second plan !",
+    "cardText": "Prenez rendez-vous dès aujourd'hui avec l'un de nos professionnels de santé expérimentés !"
+  },
+  "network": {
+    "title": "Rejoignez notre réseau de santé",
+    "text": "Présentez votre clinique et aidez les patients à trouver les soins dont ils ont besoin",
+    "countries": "Pays",
+    "centers": "Centres de dialyse",
+    "bookings": "Réservations terminées"
+  },
+  "footer": {
+    "quickLinks": "Liens rapides",
+    "findClinics": "Trouver des cliniques",
+    "blog": "Blog santé",
+    "abroad": "Dialyse à l'étranger",
+    "insurance": "Assurance voyage",
+    "help": "Aide et FAQ",
+    "contact": "Coordonnées"
+  },
+  "errors": {
+    "title": "Un problème est survenu",
+    "reload": "Recharger la page",
+    "unexpected": "Un problème est survenu. Réessayez.",
+    "invalid": "Vérifiez vos informations et réessayez.",
+    "session": "Votre session a expiré. Reconnectez-vous.",
+    "forbidden": "Vous n'avez pas l'autorisation de faire cela.",
+    "notFound": "Élément introuvable.",
+    "server": "Le service est indisponible pour le moment. Réessayez bientôt.",
+    "network": "Pas de connexion au serveur. Vérifiez votre connexion internet."
+  }
+}

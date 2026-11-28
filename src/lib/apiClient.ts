@@ -1,5 +1,24 @@
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "https://alrahman87.softvencealpha.com/api";
+import i18n, { currentLanguage } from "../i18n";
+
+const getResolvedBaseUrl = (): string => {
+  const raw = import.meta.env.VITE_API_BASE_URL;
+  // If undefined, empty, or pointing to old dead domain, fallback to "/api"
+  if (!raw || typeof raw !== "string" || raw.includes("softvencealpha.com")) {
+    return "/api";
+  }
+  return raw;
+};
+
+export const API_BASE_URL = getResolvedBaseUrl();
+
+export const normalizeUrl = (path: string): string => {
+  if (path.startsWith("http://") || path.startsWith("https://")) {
+    return path;
+  }
+  const base = getResolvedBaseUrl().trim().replace(/\/+$/, "");
+  const cleanPath = path.trim().replace(/^\/+/, "");
+  return `${base}/${cleanPath}`;
+};
 
 export type ApiEnvelope<T> = {
   status: number;
@@ -14,6 +33,7 @@ export type ApiErrorBody = {
   error?: string;
   errors?: Record<string, string[] | string>;
   success?: boolean;
+  [key: string]: unknown;
 };
 
 export class ApiClientError extends Error {
@@ -28,22 +48,63 @@ export class ApiClientError extends Error {
   }
 }
 
-export const extractErrorMessage = (
-  body: ApiErrorBody | null | undefined,
-  fallback = "Something went wrong. Please try again."
-): string => {
-  if (!body) return fallback;
-  if (body.message) return body.message;
-  if (body.detail) return body.detail;
-  if (body.error) return body.error;
+/** When the server sends no readable message. */
+const statusMessage = (status?: number): string => {
+  if (status === 401) return i18n.t("errors.session");
+  if (status === 403) return i18n.t("errors.forbidden");
+  if (status === 404) return i18n.t("errors.notFound");
+  if (status && status >= 500) return i18n.t("errors.server");
+  if (status === 400) return i18n.t("errors.invalid");
+  return i18n.t("errors.unexpected");
+};
 
-  if (body.errors) {
-    const firstError = Object.values(body.errors)[0];
-    if (Array.isArray(firstError)) return firstError[0];
-    if (typeof firstError === "string") return firstError;
+export const extractErrorMessage = (body: ApiErrorBody | string | null | undefined, status?: number): string => {
+  if (typeof body === "string") {
+    const text = body.trim();
+    return text && !/<html|<!doctype/i.test(text) ? text : statusMessage(status);
   }
 
-  return fallback;
+  if (body) {
+    if (body.message && typeof body.message === "string" && body.message.trim()) {
+      return body.message;
+    }
+    if (body.detail && typeof body.detail === "string" && body.detail.trim()) {
+      return body.detail;
+    }
+    if (body.error && typeof body.error === "string" && body.error.trim()) {
+      return body.error;
+    }
+
+    // Nested in data: { data: { message: "..." } }
+    if (body.data && typeof body.data === "object") {
+      const d = body.data as Record<string, unknown>;
+      if (typeof d.message === "string" && d.message.trim()) return d.message;
+      if (typeof d.detail === "string" && d.detail.trim()) return d.detail;
+      if (typeof d.error === "string" && d.error.trim()) return d.error;
+    }
+
+    // Nested in errors: { errors: { email: ["..."] } }
+    if (body.errors && typeof body.errors === "object") {
+      const firstError = Object.values(body.errors)[0];
+      if (Array.isArray(firstError) && firstError.length > 0) return String(firstError[0]);
+      if (typeof firstError === "string" && firstError.trim()) return firstError;
+    }
+
+    // DRF Serializer field errors: { email: ["..."], phone: ["..."], non_field_errors: ["..."] }
+    for (const [key, value] of Object.entries(body)) {
+      if (["status", "success", "field", "code", "token"].includes(key)) continue;
+      if (Array.isArray(value) && value.length > 0) {
+        const prefix = key === "non_field_errors" || key === "detail" ? "" : `${key}: `;
+        return `${prefix}${value[0]}`;
+      }
+      if (typeof value === "string" && value.trim()) {
+        const prefix = key === "non_field_errors" || key === "detail" ? "" : `${key}: `;
+        return `${prefix}${value}`;
+      }
+    }
+  }
+
+  return statusMessage(status);
 };
 
 type TokenRefreshHandler = () => Promise<string | null>;
@@ -67,15 +128,25 @@ const handleTokenRefresh = async (): Promise<string | null> => {
   return refreshPromise;
 };
 
-export const parseJson = async <T>(response: Response): Promise<T | null> => {
+export type ParsedResponse<T> = {
+  data: T | null;
+  rawText: string;
+};
+
+export const parseResponseBody = async <T>(response: Response): Promise<ParsedResponse<T>> => {
   const text = await response.text();
-  if (!text) return null;
+  if (!text) return { data: null, rawText: "" };
 
   try {
-    return JSON.parse(text) as T;
+    return { data: JSON.parse(text) as T, rawText: text };
   } catch {
-    return null;
+    return { data: null, rawText: text };
   }
+};
+
+export const parseJson = async <T>(response: Response): Promise<T | null> => {
+  const { data } = await parseResponseBody<T>(response);
+  return data;
 };
 
 type RequestOptions = {
@@ -90,7 +161,23 @@ const executeFetch = async <T>(
   options?: RequestOptions,
   retryFn?: (newToken: string) => Promise<T>
 ): Promise<T> => {
-  const response = await fetch(url, init);
+  let response: Response;
+  // Tell the backend which language the user chose (messages, emails).
+  const headers = new Headers(init.headers);
+  if (!headers.has("Accept-Language")) headers.set("Accept-Language", currentLanguage());
+  try {
+    response = await fetch(url, { ...init, headers });
+  } catch (fetchErr) {
+    const errText = fetchErr instanceof Error ? fetchErr.message : String(fetchErr);
+    if (
+      errText.includes("Failed to fetch") ||
+      errText.includes("NetworkError") ||
+      errText.includes("fetch failed")
+    ) {
+      throw new ApiClientError(i18n.t("errors.network"));
+    }
+    throw fetchErr;
+  }
 
   if (response.status === 401 && options?.accessToken && !options._isRetry && retryFn) {
     const newToken = await handleTokenRefresh();
@@ -99,27 +186,53 @@ const executeFetch = async <T>(
     }
   }
 
-  const body = await parseJson<T & ApiErrorBody>(response);
+  const { data: body, rawText } = await parseResponseBody<T & ApiErrorBody>(response);
 
   if (!response.ok || (body && typeof body === "object" && "success" in body && body.success === false)) {
-    throw new ApiClientError(extractErrorMessage(body), response.status, body ?? undefined);
+    const errorDetails = body ?? (rawText ? { raw: rawText } : undefined);
+    throw new ApiClientError(
+      extractErrorMessage(body ?? rawText, response.status),
+      response.status,
+      errorDetails
+    );
   }
 
   if (!body) {
     if (response.ok && init.method === "DELETE") {
       return {} as T;
     }
-    throw new ApiClientError("Empty response received.", response.status);
+    if (rawText && (rawText.includes("<!DOCTYPE") || rawText.includes("<html"))) {
+      throw new ApiClientError(statusMessage(response.status), response.status);
+    }
+    throw new ApiClientError(extractErrorMessage(rawText || null, response.status), response.status);
   }
 
   return body as T;
+};
+
+/** A file the signed-in user may download, e.g. an invoice PDF. */
+export const apiGetFile = async (path: string, options?: RequestOptions): Promise<Blob> => {
+  const headers = new Headers({ "Accept-Language": currentLanguage() });
+  if (options?.accessToken) headers.set("Authorization", `Bearer ${options.accessToken}`);
+  const response = await fetch(normalizeUrl(path), { headers }).catch(() => {
+    throw new ApiClientError(i18n.t("errors.network"));
+  });
+  if (response.status === 401 && options?.accessToken && !options._isRetry) {
+    const newToken = await handleTokenRefresh();
+    if (newToken) return apiGetFile(path, { ...options, accessToken: newToken, _isRetry: true });
+  }
+  if (!response.ok) {
+    const { data, rawText } = await parseResponseBody<ApiErrorBody>(response);
+    throw new ApiClientError(extractErrorMessage(data ?? rawText, response.status), response.status);
+  }
+  return response.blob();
 };
 
 export const apiGet = async <T>(
   path: string,
   options?: RequestOptions
 ): Promise<T> => {
-  let url = `${API_BASE_URL}${path}`;
+  let url = normalizeUrl(path);
 
   if (options?.params) {
     const query = new URLSearchParams();
@@ -152,7 +265,7 @@ export const apiPostForm = async <T>(
   options?: RequestOptions
 ): Promise<T> => {
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "POST",
       headers: options?.accessToken
@@ -179,7 +292,7 @@ export const apiPostJson = async <T>(
   }
 
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "POST",
       headers,
@@ -196,7 +309,7 @@ export const apiPutForm = async <T>(
   options?: RequestOptions
 ): Promise<T> => {
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "PUT",
       headers: options?.accessToken
@@ -223,7 +336,7 @@ export const apiPutJson = async <T>(
   }
 
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "PUT",
       headers,
@@ -231,25 +344,6 @@ export const apiPutJson = async <T>(
     },
     options,
     (newToken) => apiPutJson<T>(path, data, { ...options, accessToken: newToken, _isRetry: true })
-  );
-};
-
-export const apiPatchForm = async <T>(
-  path: string,
-  formData: FormData,
-  options?: RequestOptions
-): Promise<T> => {
-  return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
-    {
-      method: "PATCH",
-      headers: options?.accessToken
-        ? { Authorization: `Bearer ${options.accessToken}` }
-        : undefined,
-      body: formData,
-    },
-    options,
-    (newToken) => apiPatchForm<T>(path, formData, { ...options, accessToken: newToken, _isRetry: true })
   );
 };
 
@@ -267,7 +361,7 @@ export const apiPatchJson = async <T>(
   }
 
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "PATCH",
       headers,
@@ -283,7 +377,7 @@ export const apiDelete = async <T>(
   options?: RequestOptions
 ): Promise<T> => {
   return executeFetch<T>(
-    `${API_BASE_URL}${path}`,
+    normalizeUrl(path),
     {
       method: "DELETE",
       headers: options?.accessToken
@@ -294,4 +388,5 @@ export const apiDelete = async <T>(
     (newToken) => apiDelete<T>(path, { ...options, accessToken: newToken, _isRetry: true })
   );
 };
+
 

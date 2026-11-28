@@ -1,0 +1,1102 @@
+{
+  "common": {
+    "or": "atau",
+    "close": "Tutup",
+    "loading": "Memuat…",
+    "tryAgain": "Coba lagi",
+    "notAvailable": "Tidak tersedia",
+    "emailAddress": "Alamat email",
+    "password": "Kata sandi",
+    "fullName": "Nama lengkap",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
+    "cancel": "Batal",
+    "yes": "Ya",
+    "no": "Tidak"
+  },
+  "validation": {
+    "emailRequired": "Alamat email wajib diisi",
+    "emailInvalid": "Masukkan alamat email yang valid",
+    "passwordRequired": "Kata sandi wajib diisi",
+    "passwordMin": "Kata sandi minimal {{count}} karakter",
+    "confirmPasswordRequired": "Konfirmasi kata sandi Anda",
+    "passwordsDontMatch": "Kata sandi tidak cocok",
+    "fullNameRequired": "Nama lengkap wajib diisi",
+    "fullNameMin": "Nama lengkap minimal {{count}} karakter",
+    "acceptLegal": "Setujui ketentuan dan kebijakan privasi untuk melanjutkan",
+    "required": "Harap isi bagian ini",
+    "phoneInvalid": "Masukkan nomor telepon yang valid",
+    "bedsRange": "Masukkan angka dari 1 sampai 1000",
+    "chooseOne": "Pilih minimal satu",
+    "documentRequired": "Unggah dokumen izin Anda",
+    "acceptCompliance": "Konfirmasi ini untuk melanjutkan",
+    "pricePositive": "Masukkan harga di atas 0"
+  },
+  "nav": {
+    "home": "Beranda",
+    "listYourClinic": "Daftarkan Klinik Anda",
+    "finishRegistration": "Selesaikan Pendaftaran",
+    "myBookings": "Pemesanan Saya",
+    "newRequests_other": "{{count}} permintaan pemesanan baru",
+    "blog": "Blog",
+    "allClinics": "Semua Klinik",
+    "aboutUs": "Tentang Kami",
+    "contact": "Kontak",
+    "resources": "Sumber Informasi",
+    "openMenu": "Buka menu",
+    "closeMenu": "Tutup menu",
+    "getStarted": "Mulai",
+    "chooseRole": "Pilih peran Anda",
+    "getStartedAs": "MULAI SEBAGAI",
+    "account": "AKUN",
+    "userAccount": "Akun Saya",
+    "patient": "Saya pasien",
+    "patientHint": "Buat janji temu",
+    "clinicOwner": "Saya pemilik klinik",
+    "clinicOwnerHint": "Daftarkan klinik Anda",
+    "clinicDashboard": "Dasbor Klinik",
+    "clinicDashboardHint": "Kelola klinik & pemesanan",
+    "userAccountHint": "Lihat akun dan pemesanan",
+    "logout": "Keluar",
+    "loggingOut": "Sedang keluar…",
+    "logoutHint": "Keluar dari perangkat ini",
+    "roles": {
+      "PATIENT": "Pasien",
+      "CLINIC_OWNER": "Pemilik klinik",
+      "ADMIN": "Admin",
+      "SUPERADMIN": "Superadmin"
+    }
+  },
+  "language": {
+    "button": "Bahasa",
+    "title": "Pilih Bahasa",
+    "current": "Bahasa saat ini"
+  },
+  "auth": {
+    "google": {
+      "signingIn": "Masuk dengan Google…",
+      "failed": "Gagal masuk dengan Google. Coba lagi."
+    },
+    "signIn": {
+      "title": "Selamat datang kembali!",
+      "subtitle": "Masuk untuk melanjutkan di MedBook.",
+      "emailPlaceholder": "Masukkan alamat email Anda",
+      "passwordPlaceholder": "Masukkan kata sandi Anda",
+      "rememberMe": "Ingat saya",
+      "forgotPassword": "Lupa Kata Sandi",
+      "submit": "Masuk",
+      "failed": "Gagal masuk. Coba lagi.",
+      "noAccount": "Belum punya akun?",
+      "signUpAsPatient": "Daftar sebagai Pasien",
+      "areYouProvider": "Apakah Anda penyedia layanan kesehatan?",
+      "listYourClinic": "Daftarkan Klinik Anda",
+      "notVerified": "Email Anda belum diverifikasi. Kami mengirim kode baru."
+    },
+    "signUp": {
+      "title": "Buat akun Anda",
+      "haveAccount": "Sudah punya akun?",
+      "signIn": "Masuk",
+      "patient": "Pasien",
+      "clinicOwner": "Pemilik Klinik",
+      "clinicOwnerNotice": "Pemilik klinik mendaftar melalui portal klinik kami.",
+      "listYourClinic": "Daftarkan klinik Anda →",
+      "fullNamePlaceholder": "Nama lengkap Anda",
+      "emailPlaceholder": "you@example.com",
+      "passwordPlaceholder": "Minimal 8 karakter",
+      "confirmPassword": "Konfirmasi Kata Sandi",
+      "confirmPasswordPlaceholder": "Ulangi kata sandi",
+      "submit": "Buat Akun",
+      "failed": "Pendaftaran gagal. Coba lagi.",
+      "googleConsent": "Dengan melanjutkan lewat Google, Anda menyetujui <legal />."
+    },
+    "verification": {
+      "title": "Masukkan Kode yang Kami Kirim",
+      "subtitle": "Masukkan kode 6 digit yang dikirim ke email Anda untuk memverifikasi akun MedBook.",
+      "emailPlaceholder": "youremail@example.com",
+      "codeLabel": "Kode Verifikasi",
+      "expiresIn": "Kode berakhir dalam <time>{{time}}</time>",
+      "expired": "Kode sudah berakhir. Minta kode baru di bawah.",
+      "submit": "Verifikasi & Konfirmasi",
+      "verifying": "Memverifikasi…",
+      "noCode": "Tidak menerima kode?",
+      "resend": "Kirim Ulang Kode",
+      "resendSent": "Kode baru sedang dikirim. Periksa kotak masuk Anda.",
+      "codeIncomplete": "Masukkan kode {{count}} digit secara lengkap",
+      "codeExpired": "Kode ini sudah berakhir. Minta kode baru.",
+      "failed": "Verifikasi gagal. Coba lagi."
+    },
+    "forgot": {
+      "title": "Lupa kata sandi Anda?",
+      "subtitle": "Masukkan email terdaftar Anda dan kami akan mengirim kode verifikasi untuk mengatur ulang kata sandi.",
+      "submit": "Kirim Kode",
+      "back": "Kembali ke Masuk",
+      "failed": "Kode tidak dapat dikirim. Coba lagi."
+    },
+    "reset": {
+      "title": "Atur ulang kata sandi Anda",
+      "subtitle": "Satu langkah lagi untuk memulihkan akun Anda.",
+      "submit": "Atur Ulang Kata Sandi",
+      "submitting": "Mengatur ulang…",
+      "failed": "Kata sandi tidak dapat diatur ulang. Coba lagi.",
+      "doneTitle": "Kata sandi Anda telah diatur ulang",
+      "doneText": "Anda akan dibawa ke halaman masuk."
+    }
+  },
+  "legal": {
+    "agree": "Saya telah membaca dan menyetujui <legal />.",
+    "fallback": "Syarat dan Ketentuan serta Kebijakan Privasi",
+    "listSeparator": ",",
+    "listLastSeparator": " dan",
+    "meta": "Versi {{version}} · Berlaku {{date}}",
+    "loadFailed": "Dokumen ini tidak dapat dimuat."
+  },
+  "account": {
+    "title": "Akun Saya",
+    "subtitle": "Pemesanan, profil, dan pengaturan Anda di satu tempat.",
+    "tabs": {
+      "booking": "Pemesanan Saya",
+      "profile": "Profil Saya",
+      "setting": "Pengaturan"
+    },
+    "profile": {
+      "photo": "Foto Profil",
+      "photoAlt": "Profil",
+      "changePhoto": "Ganti foto profil",
+      "edit": "Ubah",
+      "uploading": "Mengunggah…",
+      "fullNamePlaceholder": "Masukkan nama lengkap Anda",
+      "gender": "Jenis kelamin",
+      "selectGender": "Pilih jenis kelamin",
+      "genders": {
+        "Male": "Laki-laki",
+        "Female": "Perempuan",
+        "Other": "Lainnya"
+      },
+      "dob": "Tanggal Lahir",
+      "nationality": "Kewarganegaraan",
+      "nationalityPlaceholder": "Masukkan kewarganegaraan Anda",
+      "phone": "Nomor Telepon",
+      "phonePlaceholder": "Masukkan nomor telepon Anda",
+      "emailPlaceholder": "Masukkan email Anda",
+      "address": "Alamat",
+      "addressPlaceholder": "Masukkan alamat Anda",
+      "save": "Simpan Perubahan",
+      "saving": "Menyimpan…",
+      "saved": "Profil berhasil diperbarui!",
+      "photoSaved": "Foto berhasil diperbarui!",
+      "saveFailed": "Profil gagal diperbarui. Coba lagi.",
+      "signInRequired": "Masuk untuk memperbarui profil Anda."
+    },
+    "bookings": {
+      "categories": "Kategori pemesanan",
+      "loading": "Memuat pemesanan",
+      "loadFailed": "Pemesanan Anda tidak dapat dimuat.",
+      "findClinic": "Cari klinik",
+      "bookingId": "Pemesanan {{id}}",
+      "treatmentType": "Jenis Perawatan",
+      "treatmentDates": "Tanggal Perawatan",
+      "selectedShift": "Sesi yang Dipilih",
+      "location": "Lokasi",
+      "awaitingClinic": "Menunggu klinik mengonfirmasi permintaan Anda.",
+      "bookAgain": "Pesan Lagi",
+      "shifts": {
+        "morning": "Pagi",
+        "afternoon": "Siang",
+        "evening": "Malam"
+      },
+      "treatments": {
+        "HD": "Dialisis HD",
+        "HDF": "Dialisis HDF"
+      },
+      "tabs": {
+        "requests": {
+          "label": "Permintaan",
+          "badge": "Menunggu klinik",
+          "emptyTitle": "Anda tidak memiliki permintaan yang terbuka.",
+          "emptyText": "Permintaan yang Anda kirim ke klinik menunggu konfirmasi di sini."
+        },
+        "accepted": {
+          "label": "Diterima",
+          "badge": "Diterima",
+          "emptyTitle": "Saat ini tidak ada pemesanan aktif.",
+          "emptyText": "Mulai cari tujuan Anda berikutnya."
+        },
+        "completed": {
+          "label": "Selesai",
+          "badge": "Selesai",
+          "emptyTitle": "Belum ada perawatan yang selesai.",
+          "emptyText": "Setelah perawatan selesai, Anda dapat mengulas klinik di sini."
+        },
+        "cancelled": {
+          "label": "Dibatalkan",
+          "badge": "Dibatalkan",
+          "emptyTitle": "Tidak ada pemesanan yang dibatalkan.",
+          "emptyText": "Pemesanan yang Anda atau klinik batalkan akan tercantum di sini."
+        }
+      },
+      "destinations": {
+        "title": "Jelajahi Tujuan Populer",
+        "previous": "Tujuan sebelumnya",
+        "next": "Tujuan berikutnya",
+        "findClinics": "Cari klinik"
+      },
+      "answerBy": "Klinik menjawab sebelum {{date}}.",
+      "reportBy": "Tambahkan laporan medis sebelum {{date}}.",
+      "addReport": "Tambah laporan",
+      "view": "Lihat pemesanan",
+      "viewOf": "Lihat pemesanan {{id}}",
+      "cancelKinds": {
+        "patient": "Dibatalkan oleh Anda",
+        "declined": "Ditolak oleh klinik",
+        "clinic": "Dibatalkan oleh klinik",
+        "staff": "Dibatalkan oleh tim kami",
+        "expired": "Klinik tidak menjawab tepat waktu",
+        "no_report": "Laporan medis tidak ditambahkan tepat waktu"
+      },
+      "print": {
+        "button": "Cetak pemesanan",
+        "title": "Pemesanan MedBook",
+        "clinic": "Klinik",
+        "total": "Harga, dibayar di klinik",
+        "note": "Ini ringkasan pemesanan Anda, bukan kuitansi. Anda membayar klinik saat menerima perawatan."
+      }
+    },
+    "setting": {
+      "title": "Ganti Kata Sandi",
+      "subtitle": "Perbarui kata sandi agar akun Anda tetap aman.",
+      "currentPassword": "Kata Sandi Saat Ini",
+      "newPassword": "Kata Sandi Baru",
+      "confirmPassword": "Konfirmasi Kata Sandi Baru",
+      "save": "Perbarui Kata Sandi",
+      "saving": "Memperbarui…",
+      "saved": "Kata sandi Anda telah diganti.",
+      "failed": "Kata sandi tidak dapat diganti. Coba lagi."
+    }
+  },
+  "upload": {
+    "wrongType": "{{name}}: jenis file ini tidak diizinkan",
+    "tooLarge": "{{name}} lebih besar dari {{max}} MB",
+    "uploading": "Mengunggah…",
+    "documentHint": "PDF, JPG, atau PNG, maks. 10 MB",
+    "photoHint": "JPG, PNG, atau WebP, maks. {{max}} MB per foto"
+  },
+  "clinic": {
+    "save": "Simpan perubahan",
+    "saving": "Menyimpan…",
+    "saved": "Perubahan Anda tersimpan.",
+    "discard": "Buang",
+    "saveFailed": "Gagal menyimpan. Coba lagi.",
+    "loadFailed": "Klinik Anda tidak dapat dimuat. Coba lagi.",
+    "infections": {
+      "HIV": "HIV",
+      "HBV": "Hepatitis B",
+      "HCV": "Hepatitis C"
+    },
+    "requirements": {
+      "location": "Negara, kota, dan alamat",
+      "description": "Deskripsi klinik",
+      "photo": "Minimal satu foto",
+      "service": "Minimal satu layanan aktif dengan harga",
+      "licence": "Nomor dan dokumen izin medis"
+    },
+    "status": {
+      "pending": {
+        "label": "Sedang ditinjau",
+        "title": "Klinik Anda sedang ditinjau",
+        "text": "Anda sudah dapat melengkapi profil, foto, layanan, dan jam buka. Pasien akan melihat klinik Anda setelah disetujui."
+      },
+      "changes_requested": {
+        "label": "Informasi diminta",
+        "title": "Kami memerlukan informasi tambahan",
+        "text": "Klinik Anda disembunyikan dari pasien sampai Anda menanggapi. Perbarui data atau dokumen, lalu kirim untuk ditinjau."
+      },
+      "approved": {
+        "label": "Tayang",
+        "title": "Klinik Anda sudah tayang",
+        "text": "Pasien dapat menemukan dan memesan klinik Anda. Mengubah profil, foto, layanan, atau izin akan menyembunyikannya sampai kami menyetujui."
+      },
+      "draft": {
+        "label": "Tersembunyi",
+        "title": "Perubahan Anda belum dikirim",
+        "text": "Klinik Anda disembunyikan dari pasien. Setelah selesai mengubah, kirim untuk ditinjau."
+      },
+      "rejected": {
+        "label": "Tidak disetujui",
+        "title": "Pendaftaran Anda tidak disetujui",
+        "text": "Baca alasannya, perbaiki, lalu kirim lagi."
+      }
+    },
+    "events": {
+      "submitted": "Dikirim untuk ditinjau",
+      "edited": "Diubah saat tayang (tersembunyi)",
+      "info_requested": "Informasi diminta",
+      "approved": "Disetujui",
+      "rejected": "Tidak disetujui"
+    },
+    "review": {
+      "viewListing": "Lihat halaman klinik",
+      "requestTitle": "Pesan dari tim kami",
+      "reason": "Alasan",
+      "checklist": "Siap tayang: {{done}} dari {{total}}",
+      "messageLabel": "Pesan untuk tim kami (opsional)",
+      "submit": "Kirim untuk ditinjau",
+      "submitting": "Mengirim…",
+      "details": "Lihat detail",
+      "completeFirst": "Lengkapi daftar di atas terlebih dahulu.",
+      "history": "Riwayat tinjauan"
+    },
+    "liveEdit": {
+      "title": "Ini akan menyembunyikan klinik Anda",
+      "text": "Klinik Anda sedang tayang. Setelah perubahan ini, pasien tidak dapat melihatnya sampai Anda mengirim untuk ditinjau dan kami menyetujuinya. Pemesanan yang ada tidak terpengaruh.",
+      "confirm": "Lakukan perubahan"
+    },
+    "portal": {
+      "menu": "Portal klinik",
+      "tabs": {
+        "overview": "Dasbor",
+        "appointments": "Pemesanan",
+        "reviews": "Ulasan",
+        "profile": "Profil klinik",
+        "location": "Lokasi",
+        "photos": "Foto",
+        "services": "Layanan & harga",
+        "availability": "Ketersediaan",
+        "documents": "Izin & dokumen",
+        "setting": "Pengaturan",
+        "billing": "Komisi & Tagihan"
+      }
+    },
+    "form": {
+      "name": "Nama klinik atau rumah sakit",
+      "group": "Grup layanan kesehatan (opsional)",
+      "country": "Negara",
+      "selectCountry": "Pilih negara",
+      "city": "Kota",
+      "address": "Alamat jalan",
+      "contactPerson": "Narahubung",
+      "phone": "Nomor telepon",
+      "beds": "Tempat tidur dialisis",
+      "treatments": "Perawatan yang Anda tawarkan",
+      "infections": "Pasien isolasi yang Anda terima",
+      "licenceNumber": "Nomor izin atau registrasi",
+      "accreditation": "Lembaga akreditasi (opsional)",
+      "licenceDocument": "Izin atau sertifikat medis",
+      "chooseDocument": "Pilih dokumen atau letakkan di sini",
+      "compliance": "Saya menyatakan klinik memenuhi standar keamanan dan kebersihan dialisis, dan memahami bahwa klinik ditinjau sebelum terlihat oleh pasien.",
+      "title": "Judul (opsional)",
+      "description": "Deskripsi",
+      "distance": "Jarak dari pusat kota",
+      "latitude": "Lintang",
+      "longitude": "Bujur",
+      "facilities": "Fasilitas",
+      "insurances": "Asuransi yang diterima",
+      "payment_methods": "Metode pembayaran",
+      "addOther": "Tambah lagi",
+      "add": "Tambah"
+    },
+    "lists": {
+      "facilities": {
+        "multilingual": "Staf Multibahasa",
+        "wifi": "Wi-Fi Cepat Gratis",
+        "privateRooms": "Ruang Perawatan Pribadi",
+        "tv": "TV Pribadi",
+        "nephrologist": "Nefrolog Siaga 24/7",
+        "wheelchair": "Ramah Kursi Roda",
+        "meals": "Makanan Ringan & Minuman",
+        "parking": "Parkir Gratis untuk Pasien",
+        "transfer": "Bantuan Antar-Jemput Bandara"
+      },
+      "insurances": {
+        "ehic": "Kartu Asuransi Kesehatan Eropa (EHIC)",
+        "ghic": "Kartu Asuransi Kesehatan Global (GHIC)",
+        "allianz": "Allianz Care",
+        "bupa": "Bupa Global",
+        "cigna": "Cigna Global",
+        "axa": "AXA International"
+      },
+      "payment_methods": {
+        "card": "Kartu Kredit / Debit",
+        "cash": "Tunai Saat Tiba",
+        "bank": "Transfer Bank Langsung",
+        "insurance": "Tagihan Langsung ke Asuransi"
+      }
+    },
+    "profile": {
+      "about": "Tentang klinik Anda",
+      "aboutText": "Yang dibaca pasien di halaman Anda.",
+      "contact": "Kontak dan kapasitas",
+      "offers": "Yang Anda tawarkan"
+    },
+    "location": {
+      "address": "Alamat",
+      "addressText": "Pasien melihat ini di halaman Anda dan memakainya untuk mencari klinik terdekat.",
+      "map": "Letak di peta",
+      "mapText": "Letakkan pin di pintu masuk agar pasien mendapat petunjuk arah.",
+      "searchLabel": "Cari alamat Anda",
+      "searchPlaceholder": "Jalan, kota, negara",
+      "search": "Cari di peta",
+      "searching": "Mencari…",
+      "searchShort": "Masukkan minimal 3 karakter.",
+      "searchFailed": "Pencarian gagal. Letakkan pin di peta.",
+      "notFound": "Tempat tidak ditemukan. Coba lebih sedikit kata (misalnya jalan dan kota) atau letakkan pin di peta.",
+      "results": "Tempat ditemukan",
+      "locate": "Gunakan posisi saya",
+      "locating": "Mencari posisi…",
+      "locateDenied": "Browser memblokir posisi. Izinkan di pengaturan atau letakkan pin di peta.",
+      "locateFailed": "Posisi Anda tidak ditemukan. Letakkan pin di peta.",
+      "mapLabel": "Peta: pilih letak klinik Anda",
+      "hintEmpty": "Cari alamat Anda atau klik peta untuk meletakkan pin.",
+      "hintMove": "Geser pin atau klik peta untuk memindahkannya.",
+      "remove": "Hapus pin",
+      "badCoordinate": "Masukkan lintang (-90 sampai 90) dan bujur (-180 sampai 180) yang valid, atau kosongkan keduanya."
+    },
+    "photos": {
+      "title": "Foto",
+      "text": "{{count}} dari {{max}} foto. Foto pertama adalah sampul.",
+      "empty": "Belum ada foto",
+      "emptyText": "Klinik perlu minimal satu foto untuk tayang.",
+      "cover": "Sampul",
+      "add": "Tambah foto atau letakkan di sini",
+      "alt": "Foto klinik {{number}}",
+      "moveBack": "Pindahkan ke depan",
+      "moveForward": "Pindahkan ke belakang",
+      "remove": "Hapus foto"
+    },
+    "services": {
+      "title": "Layanan dan harga",
+      "text": "Harga per sesi dalam dolar AS.",
+      "add": "Tambah layanan",
+      "empty": "Belum ada layanan",
+      "emptyText": "Tambahkan minimal satu layanan dengan harga agar tayang.",
+      "name": "Nama layanan",
+      "type": "Jenis perawatan",
+      "otherType": "Lainnya",
+      "price": "Harga per sesi (USD)",
+      "duration": "Durasi, mis. 4 jam",
+      "description": "Deskripsi singkat",
+      "active": "Ditawarkan kepada pasien",
+      "inactive": "Tidak ditawarkan",
+      "noPrice": "Tetapkan harga",
+      "edit": "Ubah {{name}}",
+      "remove": "Hapus {{name}}"
+    },
+    "documents": {
+      "licenceTitle": "Izin",
+      "title": "Dokumen",
+      "text": "Pribadi: hanya Anda dan tim peninjau kami yang dapat membukanya.",
+      "empty": "Belum ada dokumen",
+      "kind": "Jenis dokumen",
+      "remove": "Hapus {{name}}",
+      "kinds": {
+        "licence": "Izin medis",
+        "accreditation": "Akreditasi",
+        "other": "Dokumen lain"
+      }
+    },
+    "availability": {
+      "title": "Hari buka dan sesi",
+      "text": "Perubahan langsung berlaku. Klinik Anda tetap tayang.",
+      "days": "Hari menerima pasien",
+      "open": "Buka",
+      "closed": "Tutup",
+      "start_time": "Dari",
+      "end_time": "Sampai",
+      "capacity": "Tempat per sesi",
+      "saved": "Ketersediaan tersimpan.",
+      "blockedTitle": "Tanggal diblokir",
+      "blockedText": "Hari libur atau pemeliharaan saat tidak ada yang dapat memesan.",
+      "date": "Tanggal",
+      "reason": "Alasan (opsional)",
+      "block": "Blokir tanggal",
+      "noBlocked": "Tidak ada tanggal diblokir",
+      "unblock": "Buka blokir {{date}}",
+      "closedTitle": "Pemesanan pada hari atau sesi yang ditutup",
+      "closedText": "Menutup hari atau sesi tidak membatalkan pemesanannya. Rawat pasien ini, atau batalkan dengan alasan.",
+      "openBookings": "Buka pemesanan"
+    },
+    "overview": {
+      "requests": "Permintaan pemesanan baru",
+      "allBookings": "Semua pemesanan",
+      "noRequests": "Tidak ada permintaan baru",
+      "noRequestsText": "Permintaan pasien muncul di sini.",
+      "open": "Buka",
+      "stats": {
+        "total": "Pemesanan",
+        "pending": "Menunggu Anda",
+        "confirmed": "Dikonfirmasi",
+        "services": "Layanan aktif",
+        "beds": "Tempat tidur"
+      }
+    },
+    "bookings": {
+      "title": "Pemesanan",
+      "text": "Terima permintaan dan pantau perawatan.",
+      "search": "Cari pasien, email, atau nomor pemesanan",
+      "filters": {
+        "all": "Semua",
+        "pending": "Menunggu",
+        "confirmed": "Dikonfirmasi",
+        "completed": "Selesai",
+        "cancelled": "Dibatalkan"
+      },
+      "actions": {
+        "confirmed": "Terima",
+        "completed": "Tandai selesai",
+        "cancelled": "Batalkan pemesanan",
+        "pending": "Menunggu",
+        "decline": "Tolak"
+      },
+      "noMatch": "Tidak ada pemesanan yang cocok",
+      "empty": "Belum ada pemesanan",
+      "emptyText": "Pemesanan muncul di sini setelah pasien memilih klinik Anda.",
+      "unknownPatient": "Pasien",
+      "isolation": "Perlu isolasi",
+      "isolationText": "Pasien ini memerlukan ruang isolasi.",
+      "details": "Detail",
+      "patient": "Pasien",
+      "treatment": "Perawatan",
+      "total": "Total",
+      "health": "Kesehatan dan dukungan",
+      "insurance": "Kartu asuransi",
+      "carePartner": "Membawa pendamping",
+      "homeClinic": "Klinik biasa pasien",
+      "reports": "Laporan medis",
+      "report": "Laporan {{number}}",
+      "noReports": "Belum ada laporan.",
+      "needsReport": "Anda dapat menerima setelah pasien menambahkan laporan medis.",
+      "answerBy": "Jawab sebelum {{date}}.",
+      "cancelKinds": {
+        "patient": "Dibatalkan oleh pasien",
+        "declined": "Ditolak oleh Anda",
+        "clinic": "Dibatalkan oleh Anda",
+        "staff": "Dibatalkan oleh tim kami",
+        "expired": "Tidak dijawab tepat waktu",
+        "no_report": "Tanpa laporan medis tepat waktu"
+      }
+    },
+    "register": {
+      "badge": "Jaringan mitra MedBook",
+      "title": "Hubungkan klinik dialisis Anda dengan pasien di seluruh dunia",
+      "subtitle": "Bergabunglah dengan jaringan pusat dialisis terverifikasi. Terima pemesanan pasien yang bepergian dan kelola semuanya di satu tempat.",
+      "benefits": {
+        "bookings": "Permintaan dari pasien yang bepergian",
+        "badge": "Halaman klinik terverifikasi",
+        "schedule": "Kendali penuh atas sesi dan kapasitas",
+        "records": "Laporan medis sebelum kedatangan"
+      },
+      "reviewTitle": "Setiap klinik diverifikasi",
+      "reviewText": "Tim kami memeriksa setiap klinik sebelum terlihat pasien. Anda dapat menyiapkan profil sambil menunggu.",
+      "steps": {
+        "owner": "Akun",
+        "clinic": "Klinik",
+        "licence": "Izin"
+      },
+      "workEmail": "Email kantor",
+      "continue": "Lanjutkan",
+      "back": "Kembali",
+      "sendingCode": "Mengirim kode…",
+      "verifyTitle": "Verifikasi email Anda",
+      "verifyText": "Kami mengirim kode 6 digit ke <email>{{email}}</email>.",
+      "changeEmail": "Gunakan email lain",
+      "haveAccount": "Sudah punya akun klinik?",
+      "submit": "Kirim untuk verifikasi",
+      "submitting": "Mengirim…",
+      "failed": "Klinik Anda tidak dapat didaftarkan. Coba lagi.",
+      "patientTitle": "Anda masuk sebagai pasien",
+      "patientText": "{{email}} adalah akun pasien. Untuk mendaftarkan klinik, keluar dan daftar dengan email lain.",
+      "useAnotherAccount": "Keluar dan lanjutkan"
+    },
+    "nearby": {
+      "title": "Di sekitar klinik",
+      "visit": "Kunjungi",
+      "stay": "Menginap",
+      "eat": "Makan",
+      "empty": "Tidak ada tempat di dekat klinik.",
+      "failed": "Tempat sekitar tidak dapat dimuat.",
+      "more": "Lihat lainnya di Google Maps",
+      "source": "© Kontributor OpenStreetMap"
+    },
+    "public": {
+      "unavailableTitle": "Klinik ini sedang tidak tersedia",
+      "unavailableText": "Mungkin sedang memperbarui datanya. Pilih klinik lain.",
+      "browse": "Lihat semua klinik",
+      "found_other": "{{count}} klinik",
+      "foundIn_other": "{{count}} klinik di {{location}}",
+      "none": "Klinik tidak ditemukan.",
+      "more": "+{{count}} lainnya",
+      "perTreatment": "Per perawatan",
+      "details": "Detail",
+      "showAll": "Tampilkan semua klinik",
+      "directions": "Petunjuk arah",
+      "mapLabel": "Peta {{name}}",
+      "noMap": "Klinik belum menambahkan letaknya di peta.",
+      "share": "Bagikan",
+      "expertCare": "Perawatan ahli untuk berbagai kondisi",
+      "accepting": "Menerima:",
+      "about": "Tentang Klinik",
+      "offers": "Yang ditawarkan klinik ini",
+      "days": "Hari Perawatan Tersedia",
+      "paymentMethods": "Metode pembayaran yang diterima",
+      "location": "Lokasi Klinik",
+      "bookNow": "Pesan Sekarang",
+      "payments": {
+        "Cash": "Tunai",
+        "Bank Transfers": "Transfer Bank",
+        "Credit Cards": "Kartu Kredit"
+      },
+      "fromCenter": "{{km}} km dari pusat kota"
+    }
+  },
+  "calendar": {
+    "open": "Tersedia",
+    "closed": "Tidak tersedia",
+    "previous": "Bulan sebelumnya",
+    "next": "Bulan berikutnya",
+    "failed": "Ketersediaan tidak dapat dimuat."
+  },
+  "reviews": {
+    "title": "Ulasan pasien",
+    "none": "Belum ada ulasan",
+    "count_other": "{{count}} ulasan",
+    "stars": "{{rating}} dari 5 bintang",
+    "patient": "Pasien",
+    "loadFailed": "Ulasan tidak dapat dimuat.",
+    "portalText": "Kata pasien setelah perawatan selesai di klinik Anda.",
+    "yours": "Ulasan Anda:",
+    "hidden": "Disembunyikan oleh tim kami",
+    "leave": "Beri Ulasan",
+    "edit": "Ubah Ulasan",
+    "writeTitle": "Nilai pengalaman Anda",
+    "editTitle": "Ubah ulasan Anda",
+    "rating": "Penilaian",
+    "ratingRequired": "Pilih 1 sampai 5 bintang.",
+    "comment": "Pengalaman Anda (opsional)",
+    "commentPlaceholder": "Apa yang baik, dan apa yang bisa lebih baik?",
+    "privacy": "Ditampilkan publik dengan nama depan dan inisial. Jangan sertakan detail medis.",
+    "save": "Kirim",
+    "saving": "Mengirim…",
+    "saved": "Terima kasih! Ulasan Anda tersimpan.",
+    "saveFailed": "Ulasan Anda tidak dapat disimpan. Coba lagi.",
+    "delete": "Hapus",
+    "deleteConfirm": "Ya, hapus",
+    "deleted": "Ulasan Anda dihapus."
+  },
+  "pagination": {
+    "label": "Halaman",
+    "previous": "Halaman sebelumnya",
+    "next": "Halaman berikutnya",
+    "page": "Halaman {{number}}",
+    "range": "Menampilkan {{from}}–{{to}} dari {{total}}"
+  },
+  "search": {
+    "filters": "Filter",
+    "allDialysis": "Semua Dialisis",
+    "sortBy": "Urutkan:",
+    "sorts": {
+      "rating": "Ulasan terbaik",
+      "distance": "Jarak",
+      "price": "Harga"
+    },
+    "failed": "Klinik tidak dapat dimuat.",
+    "location": "Lokasi Klinik",
+    "locationPlaceholder": "Kota, negara, atau klinik",
+    "date": "Tanggal Tersedia",
+    "submit": "Cari",
+    "foundOn_other": "{{count}} klinik tersedia pada {{date}}",
+    "foundInOn_other": "{{count}} klinik di {{location}} tersedia pada {{date}}",
+    "freeShifts": "Tersedia: {{shifts}}",
+    "noneOn": "Tidak ada klinik tersedia pada {{date}}.",
+    "noneInOn": "Tidak ada klinik di {{location}} pada {{date}}.",
+    "anyDate": "Cari {{location}} pada tanggal apa pun"
+  },
+  "home": {
+    "title": "Pesan Klinik Dialisis Terverifikasi Saat Bepergian",
+    "bookFrom": "Tersedia:",
+    "learnMore": "Selengkapnya",
+    "faqLabel": "Tanya Jawab",
+    "faqTitle": "Pertanyaan yang sering diajukan"
+  },
+  "blog": {
+    "none": "Belum ada artikel. Silakan kembali lagi.",
+    "failed": "Artikel tidak dapat dimuat.",
+    "notFound": "Artikel ini tidak tersedia.",
+    "title": "Kabar Terbaru Kami",
+    "subtitle": "Saran praktis, kiat ahli, dan panduan pasien agar Anda menjaga kesehatan dengan percaya diri.",
+    "share": "Bagikan di Media Sosial",
+    "related": "Artikel Terkait"
+  },
+  "booking": {
+    "title": "Ajukan perawatan Anda",
+    "subtitle": "Tiga langkah singkat. Klinik kemudian mengonfirmasi pemesanan Anda.",
+    "chooseClinicTitle": "Pilih klinik terlebih dahulu",
+    "chooseClinicText": "Buka klinik dan pilih Pesan Sekarang untuk memulai.",
+    "noTreatmentsTitle": "Klinik ini belum dapat dipesan online",
+    "noTreatmentsText": "Klinik belum mencantumkan harga dialisis.",
+    "dates": "Hari dan sesi perawatan",
+    "datesText": "Pilih hari yang Anda inginkan, lalu sesi untuk setiap hari. Pesan minimal {{hours}} jam sebelumnya, satu perawatan per hari dan maksimal {{max}} perawatan. Hari yang sudah Anda pesan tidak tersedia.",
+    "chooseShift": "Pilih sesi lain",
+    "removeDate": "Hapus {{date}}",
+    "treatment": "Jenis perawatan",
+    "patient": "Data pasien",
+    "patientText": "Orang yang menerima perawatan.",
+    "phone": "Nomor telepon dengan kode negara",
+    "birthDate": "Tanggal lahir",
+    "language": "Bahasa pilihan",
+    "languages": {
+      "English": "Inggris",
+      "Arabic": "Arab",
+      "French": "Prancis",
+      "Spanish": "Spanyol"
+    },
+    "status": {
+      "none": "Tidak ada",
+      "hiv": "HIV positif",
+      "hbv": "HBV positif",
+      "hcv": "HCV positif"
+    },
+    "insurance": "Kartu asuransi kesehatan (pilih semua yang sesuai)",
+    "cards": {
+      "ehic": "Pemegang EHIC",
+      "ghic": "Pemegang GHIC"
+    },
+    "carePartner": "Saya membawa pendamping",
+    "homeClinic": "Klinik dialisis Anda biasanya",
+    "homeClinicText": "Tempat Anda biasa menjalani dialisis, agar klinik dapat meminta rekam medis. Kosongkan jika tidak ada.",
+    "homeClinicName": "Nama klinik (opsional)",
+    "consultant": "Nama konsultan (opsional)",
+    "homeCountry": "Negara (opsional)",
+    "report": "Laporan medis",
+    "reportText": "Ringkasan terbaru dari nefrolog atau klinik dialisis. Klinik tidak dapat menerima permintaan tanpanya, tetapi Anda dapat menambahkannya nanti.",
+    "chooseReport": "Pilih file atau letakkan di sini",
+    "priceDetails": "Rincian harga",
+    "choosePrice": "Pilih jenis perawatan untuk melihat harga.",
+    "priceLine_other": "{{price}} × {{count}} perawatan",
+    "confirm": "Kirim permintaan",
+    "confirming": "Mengirim…",
+    "failed": "Permintaan Anda tidak dapat dikirim. Coba lagi.",
+    "errors": {
+      "dates": "Pilih minimal satu hari perawatan.",
+      "shift": "Sesi ini tidak lagi tersedia. Pilih yang lain.",
+      "birthDate": "Masukkan tanggal lahir yang valid.",
+      "infections": "Klinik ini tidak menerima pasien dengan {{list}}. Pilih klinik lain.",
+      "tooMany": "Pilih maksimal {{max}} hari perawatan.",
+      "answer": "Harap jawab pertanyaan ini.",
+      "weight": "Masukkan berat 10 sampai 300 kg, mis. 72,5",
+      "reports": "Tambahkan maksimal {{max}} file."
+    },
+    "signInFirst": "Masuk atau buat akun untuk memesan perawatan Anda.",
+    "sessionFailed": "Kami tidak dapat memeriksa sesi masuk Anda.",
+    "steps": {
+      "dates": "Tanggal & perawatan",
+      "patient": "Pasien & kesehatan",
+      "review": "Tinjau & kirim"
+    },
+    "shiftTime": "{{shift}} ({{start}}–{{end}})",
+    "health": "Kesehatan",
+    "healthText": "Klinik memerlukannya untuk merawat pasien dengan aman. Hanya klinik ini dan tim kami yang dapat melihatnya.",
+    "infections": "Infeksi",
+    "infectionsLabel": "Apakah pasien memiliki salah satu infeksi ini?",
+    "noAnswer": "Tidak dijawab",
+    "access": "Akses vaskular",
+    "accessLabel": "Akses vaskular (opsional)",
+    "accessTypes": {
+      "fistula": "Fistula AV",
+      "graft": "Graft AV",
+      "catheter": "Kateter"
+    },
+    "mobility": "Mobilitas",
+    "mobilityLabel": "Mobilitas (opsional)",
+    "mobilityTypes": {
+      "walks": "Berjalan tanpa bantuan",
+      "help": "Berjalan dengan bantuan",
+      "wheelchair": "Menggunakan kursi roda",
+      "stretcher": "Memerlukan tandu"
+    },
+    "dryWeight": "Berat kering dalam kg",
+    "dryWeightLabel": "Berat kering dalam kg (opsional)",
+    "sessionsPerWeek": "Perawatan per minggu",
+    "sessionsLabel": "Perawatan biasa per minggu (opsional)",
+    "allergies": "Alergi",
+    "allergiesLabel": "Alergi, mis. heparin, lateks, atau obat (opsional)",
+    "emergencyContact": "Kontak darurat",
+    "emergencyLabel": "Kontak darurat: nama dan telepon (opsional)",
+    "stayAddress": "Alamat selama menginap",
+    "stayAddressLabel": "Alamat selama menginap (opsional)",
+    "removeReport": "Hapus {{name}}",
+    "noReportYet": "Belum ada laporan medis. Anda dapat mengirim permintaan sekarang dan menambahkannya dalam {{hours}} jam.",
+    "uploading": "Mengunggah…",
+    "uploadFailed": "File tidak dapat diunggah. Coba lagi.",
+    "reportAdded": "Ditambahkan. Klinik telah diberi tahu.",
+    "edit": "Ubah",
+    "nextTitle": "Langkah selanjutnya",
+    "nextAnswer": "{{clinic}} menjawab dalam {{hours}} jam, dan kami mengabari Anda lewat email.",
+    "nextPay": "Anda membayar klinik langsung saat dirawat. Tidak ada biaya sekarang.",
+    "nextCancel": "Anda dapat membatalkan online gratis sampai {{hours}} jam sebelum perawatan pertama.",
+    "healthConsent": "Saya setuju {{clinic}} dan tim MedBook menerima informasi kesehatan dan laporan medis dalam pemesanan ini untuk menyiapkan dan melaksanakan perawatan.",
+    "payAtClinic": "Tanpa pembayaran online: Anda membayar klinik saat dirawat.",
+    "sent": {
+      "title": "Permintaan Anda terkirim",
+      "text": "{{clinic}} kini memeriksa permintaan Anda. Kami telah mengirim ringkasan lewat email, dan Anda dapat memantaunya di halaman ini kapan saja."
+    },
+    "stages": {
+      "pending": "Permintaan terkirim",
+      "confirmed": "Diterima",
+      "completed": "Dirawat"
+    },
+    "next": {
+      "reportTitle": "Tambahkan laporan medis",
+      "reportText": "Klinik tidak dapat menerima permintaan tanpanya. Tambahkan di bawah sebelum {{date}}, jika tidak permintaan dibatalkan.",
+      "reportTextOpen": "Klinik tidak dapat menerima permintaan tanpanya. Anda dapat menambahkannya di bawah.",
+      "waitTitle": "Menunggu klinik",
+      "waitText": "Klinik menjawab sebelum {{date}}. Jika tidak, permintaan dibatalkan dan tempatnya kosong kembali.",
+      "acceptedTitle": "Tempat Anda sudah dipesan",
+      "acceptedText": "Bawa paspor atau KTP, kartu asuransi, dan dokumen medis terbaru.",
+      "completedTitle": "Perawatan Anda selesai"
+    },
+    "sessionCount_other": "{{count}} perawatan, {{treatment}}",
+    "clinic": "Klinik",
+    "viewClinic": "Lihat klinik",
+    "contactLater": "Nomor telepon terlihat setelah klinik menerima.",
+    "notFoundTitle": "Pemesanan ini tidak ditemukan",
+    "notFoundText": "Mungkin milik akun lain.",
+    "cancel": {
+      "patient": {
+        "title": "Batalkan pemesanan ini?",
+        "text": "Klinik akan membaca alasan Anda. Tempat Anda tersedia untuk pasien lain. Ini tidak dapat diurungkan.",
+        "confirm": "Batalkan pemesanan"
+      },
+      "decline": {
+        "title": "Tolak permintaan ini?",
+        "text": "Pasien menerima email berisi alasan Anda. Ini tidak dapat diurungkan.",
+        "confirm": "Tolak permintaan"
+      },
+      "clinic": {
+        "title": "Batalkan pemesanan ini?",
+        "text": "Pasien mengandalkan perawatan ini dan menerima email berisi alasan Anda. Ini tidak dapat diurungkan.",
+        "confirm": "Batalkan pemesanan"
+      },
+      "reason": "Alasan (akan dibaca pasien)",
+      "reasonRequired": "Beri tahu pasien alasannya.",
+      "keep": "Pertahankan pemesanan",
+      "sending": "Mengirim…",
+      "failed": "Pemesanan tidak dapat dibatalkan. Coba lagi.",
+      "until": "Anda dapat membatalkan online sampai {{date}}.",
+      "tooLate": "Sudah terlambat untuk membatalkan online. Hubungi klinik jika tidak dapat datang.",
+      "why": "Mengapa Anda membatalkan?",
+      "codeRequired": "Pilih alasan.",
+      "details": "Ada tambahan? (opsional)",
+      "describe": "Jelaskan alasan Anda",
+      "describeRequired": "Jelaskan alasan Anda.",
+      "codes": {
+        "plans": "Rencana perjalanan berubah",
+        "health": "Alasan kesehatan",
+        "dates": "Tanggal atau sesi tidak lagi cocok",
+        "slow_reply": "Klinik terlalu lama menjawab",
+        "communication": "Komunikasi dengan klinik sulit",
+        "price": "Harga terlalu tinggi",
+        "location": "Klinik sulit dijangkau",
+        "other_clinic": "Menemukan klinik lain",
+        "mistake": "Salah memesan",
+        "other": "Alasan lain"
+      }
+    }
+  },
+  "billing": {
+    "title": "Komisi & Tagihan",
+    "intro": "Platform mengenakan {{rate}}% dari harga perawatan setiap pemesanan yang selesai. Setiap Senin Anda menerima satu tagihan untuk minggu sebelumnya.",
+    "loadFailed": "Tagihan tidak dapat dimuat. Silakan coba lagi.",
+    "suspended": "Klinik Anda disembunyikan dari pencarian dan tidak menerima pemesanan baru karena ada tagihan yang lewat jatuh tempo. Pemesanan yang sudah ada tidak terpengaruh. Bayar tagihannya dan pasien dapat memesan lagi dalam beberapa menit.",
+    "overdue": "Ada tagihan yang lewat jatuh tempo. Bayar sebelum {{date}} agar tetap terlihat oleh pasien.",
+    "open": "Buka tagihan",
+    "timeNote": "Tanggal dan waktu ditampilkan dalam zona waktu Anda.",
+    "pdf": "Unduh PDF",
+    "stats": {
+      "outstanding": "Belum dibayar",
+      "unpaid": "Tagihan belum dibayar: {{count}}",
+      "nextDue": "Jatuh tempo berikutnya",
+      "none": "Tidak ada tagihan",
+      "rate": "Tarif komisi",
+      "notInvoiced": "Belum ditagihkan",
+      "generated": "Komisi sejauh ini",
+      "paid": "Dibayar sejauh ini"
+    },
+    "invoices": {
+      "title": "Tagihan",
+      "empty": "Belum ada tagihan",
+      "emptyText": "Tagihan pertama Anda datang pada hari Senin setelah pemesanan pertama Anda selesai.",
+      "period": "Perawatan {{start}} – {{end}}",
+      "due": "Jatuh tempo {{date}}",
+      "paidOn": "Dibayar {{date}}"
+    },
+    "stage": {
+      "open": "Terbuka",
+      "overdue": "Lewat jatuh tempo",
+      "late": "Klinik disembunyikan",
+      "paid": "Lunas",
+      "cancelled": "Dibatalkan"
+    },
+    "upcoming": {
+      "title": "Tagihan berikutnya",
+      "text": "Pemesanan selesai yang belum ditagihkan. Total di bawah {{minimum}} dipindahkan ke minggu berikutnya."
+    },
+    "line": {
+      "booking": "Pemesanan",
+      "completed": "Selesai",
+      "sessions": "Sesi",
+      "treatment": "Perawatan",
+      "rate": "Tarif",
+      "commission": "Komisi"
+    },
+    "details": {
+      "issued": "Diterbitkan",
+      "due": "Jatuh tempo",
+      "graceEnds": "Klinik disembunyikan setelah",
+      "paid": "Dibayar",
+      "treatments": "Perawatan (dibayar kepada Anda)",
+      "commission": "Komisi",
+      "adjustments": "Penyesuaian",
+      "total": "Total",
+      "adjustmentsTitle": "Penyesuaian"
+    },
+    "pay": {
+      "button": "Bayar sekarang",
+      "confirmTitle": "Bayar tagihan {{number}}",
+      "confirmText": "Anda membayar {{amount}} di halaman pembayaran aman Stripe. Data kartu Anda tidak pernah sampai ke situs kami.",
+      "confirm": "Lanjut ke pembayaran",
+      "back": "Kembali",
+      "starting": "Membuka halaman pembayaran…",
+      "confirming": "Stripe telah menerima pembayaran Anda. Kami sedang mengonfirmasinya, hanya beberapa detik…",
+      "slow": "Konfirmasi belum masuk. Jika Anda sudah membayar, tagihan diperbarui dalam satu jam. Jangan membayar lagi.",
+      "done": "Terima kasih! Tagihan {{number}} sudah lunas.",
+      "cancelled": "Pembayaran dibatalkan. Tidak ada yang ditagih.",
+      "failed": "Halaman pembayaran tidak dapat dibuka. Silakan coba lagi."
+    },
+    "payments": {
+      "title": "Riwayat pembayaran",
+      "empty": "Belum ada pembayaran."
+    },
+    "paymentStatus": {
+      "pending": "Menunggu",
+      "succeeded": "Lunas",
+      "failed": "Gagal",
+      "cancelled": "Dibatalkan",
+      "expired": "Kedaluwarsa"
+    }
+  },
+  "resources": {
+    "loadFailed": "Halaman ini tidak dapat dimuat.",
+    "findClinic": "Cari klinik",
+    "askForHelp": "Minta bantuan",
+    "readUpdates": "Baca kabar terbaru"
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "text": "Halaman ini tidak ada atau telah dihapus.",
+    "home": "Ke Beranda"
+  },
+  "contact": {
+    "heroTitle": "Membantu Anda di Setiap Langkah",
+    "heroText": "Hubungi tim kami untuk bantuan atau informasi",
+    "happyPatients": "Pasien Puas",
+    "title": "Cara menghubungi kami",
+    "subtitle": "Kami siap membantu: temukan cara terbaik untuk terhubung",
+    "address": "Alamat",
+    "email": "Email:",
+    "phone": "Telepon:",
+    "connect": "Terhubung dengan kami",
+    "partner": "Ingin menjangkau lebih banyak pasien? Jadilah mitra kami hari ini!",
+    "office": "Kantor kami",
+    "formTitle": "Ada pertanyaan? Kami siap membantu",
+    "namePlaceholder": "Nama Anda",
+    "queryType": "Jenis Pertanyaan",
+    "queryPlaceholder": "Pilih jenis pertanyaan",
+    "queryTypes": {
+      "general_inquiry": "Pertanyaan Umum",
+      "book_an_appointment": "Buat Janji Temu",
+      "list_my_clinic": "Daftarkan Klinik Saya",
+      "technical_support": "Dukungan Teknis",
+      "billing_payments": "Tagihan & Pembayaran",
+      "partnership": "Kemitraan",
+      "other": "Lainnya"
+    },
+    "message": "Pesan",
+    "messagePlaceholder": "Tulis pesan Anda…",
+    "agree": "Dengan mengirim informasi, Anda menyetujui penggunaan dan pemrosesan data pribadi sesuai <legal />.",
+    "submit": "Kirim",
+    "sending": "Mengirim…",
+    "sent": "Pesan Anda terkirim.",
+    "failed": "Pesan Anda tidak dapat dikirim. Coba lagi.",
+    "incomplete": "Lengkapi semua kolom terlebih dahulu.",
+    "agreeFirst": "Setujui kebijakan privasi terlebih dahulu."
+  },
+  "about": {
+    "heroTitle": "Mendukung Perjalanan Kesehatan Anda di Seluruh Dunia",
+    "heroText": "Klinik tepercaya, pemesanan mudah, jangkauan global",
+    "number1": "No. 1",
+    "platform": "Platform Pemesanan Dialisis",
+    "whyTitle": "Mengapa Memilih Kami",
+    "why": {
+      "safe": {
+        "title": "Klinik Terverifikasi & Aman",
+        "text": "Setiap klinik di platform kami bersertifikat, tepercaya, dan memenuhi standar medis ketat, sehingga perawatan selalu aman."
+      },
+      "easy": {
+        "title": "Pemesanan Mudah dan Cepat",
+        "text": "Dari pencarian sampai konfirmasi janji temu, seluruh proses lancar, cepat, dan mudah."
+      },
+      "global": {
+        "title": "Cakupan Global",
+        "text": "Akses klinik di banyak negara: perjalanan medis menjadi sederhana, aman, dan tenang ke mana pun Anda pergi."
+      },
+      "transparent": {
+        "title": "Informasi Transparan",
+        "text": "Harga jelas, ulasan jujur, dan detail klinik lengkap, sehingga pasien selalu tahu apa yang diharapkan."
+      }
+    },
+    "missionTitle": "Misi Kami",
+    "missionText": "Misi kami adalah membuat layanan kesehatan berkualitas dapat diakses pasien di seluruh dunia sekaligus membantu klinik mencapai potensi penuhnya. Kami menyederhanakan proses mencari, memesan, dan menerima perawatan lintas negara, menghilangkan stres dan ketidakpastian perjalanan pasien. Kami mendukung penyedia layanan kesehatan dengan menghubungkan mereka dengan pasien yang membutuhkan, membantu klinik tumbuh berkelanjutan, dan memastikan setiap pasien menerima perawatan yang tepat waktu, andal, dan penuh kepedulian.",
+    "visionTitle": "Visi Kami",
+    "visionText": "Menjadi platform terdepan di dunia yang menghubungkan pasien dan klinik lintas negara, sehingga layanan kesehatan berkualitas dapat diakses semua orang, di mana pun. Kami membayangkan masa depan di mana berobat ke luar negeri itu sederhana, transparan, dan bebas stres. Kami ingin membantu klinik memperluas jangkauan, tumbuh berkelanjutan, dan memberi perawatan luar biasa bagi pasien dari seluruh dunia. Kami juga ingin memberi pasien keyakinan, kemudahan, dan ketenangan saat mengakses perawatan yang dibutuhkan.",
+    "performanceTitle": "Kinerja yang Membangun Kepercayaan",
+    "performanceText": "Data nyata tentang pertumbuhan dan dedikasi kami",
+    "team": "Tim Ahli Kami",
+    "roles": {
+      "ceo": "CEO & Pendiri",
+      "medical": "Kepala Bidang Medis",
+      "consultant": "Konsultan Senior",
+      "booking": "Koordinator Pemesanan Internasional",
+      "support": "Manajer Dukungan Pasien",
+      "travel": "Penasihat Perjalanan Medis",
+      "marketing": "Manajer Pemasaran"
+    },
+    "cardTitle": "Jangan Kesampingkan Kesehatan Anda!",
+    "cardText": "Buat janji temu dengan tenaga medis kami yang berpengalaman hari ini!"
+  },
+  "network": {
+    "title": "Bergabunglah dengan Jaringan Kesehatan Kami",
+    "text": "Tampilkan klinik Anda dan bantu pasien menemukan perawatan yang mereka butuhkan",
+    "countries": "Negara",
+    "centers": "Pusat Dialisis",
+    "bookings": "Pemesanan Selesai"
+  },
+  "footer": {
+    "quickLinks": "Tautan Cepat",
+    "findClinics": "Cari Klinik",
+    "blog": "Blog Kesehatan",
+    "abroad": "Dialisis di Luar Negeri",
+    "insurance": "Asuransi Perjalanan",
+    "help": "Bantuan & Tanya Jawab",
+    "contact": "Informasi Kontak"
+  },
+  "errors": {
+    "title": "Terjadi kesalahan",
+    "reload": "Muat Ulang Halaman",
+    "unexpected": "Terjadi kesalahan. Coba lagi.",
+    "invalid": "Periksa informasi Anda dan coba lagi.",
+    "session": "Sesi Anda telah berakhir. Masuk lagi.",
+    "forbidden": "Anda tidak memiliki izin untuk melakukan ini.",
+    "notFound": "Tidak ditemukan.",
+    "server": "Layanan sedang tidak tersedia. Coba lagi sebentar lagi.",
+    "network": "Tidak ada koneksi ke server. Periksa koneksi internet Anda."
+  }
+}

@@ -1,0 +1,1110 @@
+{
+  "common": {
+    "or": "or",
+    "close": "Close",
+    "loading": "Loading…",
+    "tryAgain": "Try again",
+    "notAvailable": "Not available",
+    "emailAddress": "Email Address",
+    "password": "Password",
+    "fullName": "Full Name",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "cancel": "Cancel",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "validation": {
+    "emailRequired": "Email address is required",
+    "emailInvalid": "Please enter a valid email address",
+    "passwordRequired": "Password is required",
+    "passwordMin": "Password must be at least {{count}} characters",
+    "confirmPasswordRequired": "Please confirm your password",
+    "passwordsDontMatch": "Passwords do not match",
+    "fullNameRequired": "Full name is required",
+    "fullNameMin": "Full name must be at least {{count}} characters",
+    "acceptLegal": "Please accept the terms and privacy policy to continue",
+    "required": "Please fill this in",
+    "phoneInvalid": "Please enter a valid phone number",
+    "bedsRange": "Enter a number from 1 to 1000",
+    "chooseOne": "Choose at least one",
+    "documentRequired": "Please upload your licence document",
+    "acceptCompliance": "Please confirm this to continue",
+    "pricePositive": "Enter a price above 0"
+  },
+  "nav": {
+    "home": "Home",
+    "listYourClinic": "List Your Clinic",
+    "finishRegistration": "Finish Registration",
+    "myBookings": "My Bookings",
+    "newRequests_one": "{{count}} new booking request",
+    "newRequests_other": "{{count}} new booking requests",
+    "blog": "Blog",
+    "allClinics": "See All Clinic",
+    "aboutUs": "About Us",
+    "contact": "Contact",
+    "resources": "Resources",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "getStarted": "Get Started",
+    "chooseRole": "Choose your role",
+    "getStartedAs": "GET STARTED AS",
+    "account": "ACCOUNT",
+    "userAccount": "My Account",
+    "patient": "I'm a Patient",
+    "patientHint": "Book appointments",
+    "clinicOwner": "I'm a Clinic Owner",
+    "clinicOwnerHint": "List & onboard your clinic",
+    "clinicDashboard": "Clinic Dashboard",
+    "clinicDashboardHint": "Manage clinic & bookings",
+    "userAccountHint": "View account and bookings",
+    "logout": "Logout",
+    "loggingOut": "Logging out...",
+    "logoutHint": "Sign out of this device",
+    "roles": {
+      "PATIENT": "Patient",
+      "CLINIC_OWNER": "Clinic owner",
+      "ADMIN": "Admin",
+      "SUPERADMIN": "Superadmin"
+    }
+  },
+  "language": {
+    "button": "Language",
+    "title": "Select Preferred Language",
+    "current": "Current language"
+  },
+  "auth": {
+    "google": {
+      "signingIn": "Signing you in with Google…",
+      "failed": "Google sign-in failed. Please try again."
+    },
+    "signIn": {
+      "title": "Welcome Back!",
+      "subtitle": "Sign in to continue with MedBook.",
+      "emailPlaceholder": "Enter your email address",
+      "passwordPlaceholder": "Enter your password",
+      "rememberMe": "Remember me",
+      "forgotPassword": "Forgot Password",
+      "submit": "Sign In",
+      "failed": "Login failed. Please try again.",
+      "noAccount": "Don't have an account?",
+      "signUpAsPatient": "Sign Up as Patient",
+      "areYouProvider": "Are you a healthcare provider?",
+      "listYourClinic": "List Your Clinic",
+      "notVerified": "Your email isn't verified yet. We sent you a new code."
+    },
+    "signUp": {
+      "title": "Create your account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "patient": "Patient",
+      "clinicOwner": "Clinic Owner",
+      "clinicOwnerNotice": "Clinic owners register through our clinic onboarding portal.",
+      "listYourClinic": "List your clinic →",
+      "fullNamePlaceholder": "Your full name",
+      "emailPlaceholder": "you@example.com",
+      "passwordPlaceholder": "At least 8 characters",
+      "confirmPassword": "Confirm Password",
+      "confirmPasswordPlaceholder": "Repeat password",
+      "submit": "Create Account",
+      "failed": "Signup failed. Please try again.",
+      "googleConsent": "By continuing with Google you agree to the <legal />."
+    },
+    "verification": {
+      "title": "Enter the Code We Sent",
+      "subtitle": "Enter the 6-digit code sent to your email to verify your MedBook account.",
+      "emailPlaceholder": "youremail@example.com",
+      "codeLabel": "Verification Code",
+      "expiresIn": "Code expires in <time>{{time}}</time>",
+      "expired": "Code expired. Request a new one below.",
+      "submit": "Verify & Confirm",
+      "verifying": "Verifying...",
+      "noCode": "Didn't receive code?",
+      "resend": "Resend Code",
+      "resendSent": "A new code is on its way. Check your inbox.",
+      "codeIncomplete": "Please enter the complete {{count}}-digit code",
+      "codeExpired": "This code has expired. Please request a new one.",
+      "failed": "Verification failed. Please try again."
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "subtitle": "Enter your registered email address and we'll send you a verification code to reset your password.",
+      "submit": "Send Reset Code",
+      "back": "Back to Sign In",
+      "failed": "The code could not be sent. Please try again."
+    },
+    "reset": {
+      "title": "Reset your password",
+      "subtitle": "One more step to get your account back.",
+      "submit": "Reset Password",
+      "submitting": "Resetting…",
+      "failed": "The password could not be reset. Please try again.",
+      "doneTitle": "Your password is reset",
+      "doneText": "You are taken to the sign-in page."
+    }
+  },
+  "legal": {
+    "agree": "I have read and agree to the <legal />.",
+    "fallback": "Terms and Conditions and Privacy Policy",
+    "listSeparator": ", ",
+    "listLastSeparator": " and ",
+    "meta": "Version {{version}} · Effective {{date}}",
+    "loadFailed": "We couldn't load this document."
+  },
+  "account": {
+    "title": "My Account",
+    "subtitle": "Your bookings, profile and settings in one place.",
+    "tabs": {
+      "booking": "My Bookings",
+      "profile": "My Profile",
+      "setting": "Settings"
+    },
+    "profile": {
+      "photo": "Profile Photo",
+      "photoAlt": "Profile",
+      "changePhoto": "Change profile photo",
+      "edit": "Edit",
+      "uploading": "Uploading...",
+      "fullNamePlaceholder": "Enter your full name",
+      "gender": "Gender",
+      "selectGender": "Select gender",
+      "genders": {
+        "Male": "Male",
+        "Female": "Female",
+        "Other": "Other"
+      },
+      "dob": "Date of Birth",
+      "nationality": "Nationality",
+      "nationalityPlaceholder": "Enter your nationality",
+      "phone": "Phone Number",
+      "phonePlaceholder": "Enter your phone number",
+      "emailPlaceholder": "Enter your email",
+      "address": "Address",
+      "addressPlaceholder": "Enter your address",
+      "save": "Save Changes",
+      "saving": "Saving...",
+      "saved": "Profile updated successfully!",
+      "photoSaved": "Avatar updated successfully!",
+      "saveFailed": "Failed to update profile. Please try again.",
+      "signInRequired": "Please sign in to update your profile."
+    },
+    "bookings": {
+      "categories": "Booking categories",
+      "loading": "Loading bookings",
+      "loadFailed": "Unable to load your bookings.",
+      "findClinic": "Find a clinic",
+      "bookingId": "Booking {{id}}",
+      "treatmentType": "Treatment Type",
+      "treatmentDates": "Treatment Dates",
+      "selectedShift": "Selected Shift",
+      "location": "Location",
+      "awaitingClinic": "Waiting for the clinic to confirm your request.",
+      "bookAgain": "Book Again",
+      "shifts": {
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening"
+      },
+      "treatments": {
+        "HD": "Dialysis HD",
+        "HDF": "Dialysis HDF"
+      },
+      "tabs": {
+        "requests": {
+          "label": "Requests",
+          "badge": "Waiting for the clinic",
+          "emptyTitle": "You have no open booking requests.",
+          "emptyText": "Requests you send to a clinic wait here until the clinic confirms them."
+        },
+        "accepted": {
+          "label": "Accepted",
+          "badge": "Accepted",
+          "emptyTitle": "There are currently no active bookings.",
+          "emptyText": "Start searching for your next destination."
+        },
+        "completed": {
+          "label": "Completed",
+          "badge": "Completed",
+          "emptyTitle": "No completed treatments yet.",
+          "emptyText": "Once a treatment is finished you can review the clinic here."
+        },
+        "cancelled": {
+          "label": "Cancelled",
+          "badge": "Cancelled",
+          "emptyTitle": "No cancelled bookings.",
+          "emptyText": "Bookings that you or a clinic cancel will be listed here."
+        }
+      },
+      "destinations": {
+        "title": "Explore Popular Destinations",
+        "previous": "Previous destinations",
+        "next": "Next destinations",
+        "findClinics": "Find clinics"
+      },
+      "answerBy": "The clinic answers before {{date}}.",
+      "reportBy": "Please add a medical report before {{date}}.",
+      "addReport": "Add report",
+      "view": "View booking",
+      "viewOf": "View booking {{id}}",
+      "cancelKinds": {
+        "patient": "Cancelled by you",
+        "declined": "Declined by the clinic",
+        "clinic": "Cancelled by the clinic",
+        "staff": "Cancelled by our team",
+        "expired": "The clinic did not answer in time",
+        "no_report": "No medical report was added in time"
+      },
+      "print": {
+        "button": "Print booking",
+        "title": "MedBook booking",
+        "clinic": "Clinic",
+        "total": "Price, paid at the clinic",
+        "note": "This is a summary of your booking, not a receipt. You pay the clinic when you are treated."
+      }
+    },
+    "setting": {
+      "title": "Change Password",
+      "subtitle": "Update your password to keep your account secure.",
+      "currentPassword": "Current Password",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm New Password",
+      "save": "Update Password",
+      "saving": "Updating…",
+      "saved": "Your password is changed.",
+      "failed": "The password could not be changed. Please try again."
+    }
+  },
+  "upload": {
+    "wrongType": "{{name}}: this file type is not allowed",
+    "tooLarge": "{{name}} is larger than {{max}} MB",
+    "uploading": "Uploading…",
+    "documentHint": "PDF, JPG or PNG, up to 10 MB",
+    "photoHint": "JPG, PNG or WebP, up to {{max}} MB each"
+  },
+  "clinic": {
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Your changes are saved.",
+    "discard": "Discard",
+    "saveFailed": "We couldn't save this. Please try again.",
+    "loadFailed": "We couldn't load your clinic. Please try again.",
+    "infections": {
+      "HIV": "HIV",
+      "HBV": "Hepatitis B",
+      "HCV": "Hepatitis C"
+    },
+    "requirements": {
+      "location": "Country, city and address",
+      "description": "Clinic description",
+      "photo": "At least one photo",
+      "service": "At least one active service with a price",
+      "licence": "Medical licence number and document"
+    },
+    "status": {
+      "pending": {
+        "label": "Under review",
+        "title": "Your clinic is under review",
+        "text": "You can already complete your profile, photos, services and opening hours. Patients will see your clinic once it is approved."
+      },
+      "changes_requested": {
+        "label": "Information requested",
+        "title": "We need more information",
+        "text": "Your clinic is hidden from patients until you respond. Update your details or documents, then submit for review."
+      },
+      "approved": {
+        "label": "Live",
+        "title": "Your clinic is live",
+        "text": "Patients can find and book your clinic. Changing your profile, photos, services or licence hides it until we approve the change."
+      },
+      "draft": {
+        "label": "Hidden",
+        "title": "Your changes are not submitted yet",
+        "text": "Your clinic is hidden from patients. When you have finished editing, submit it for review."
+      },
+      "rejected": {
+        "label": "Not approved",
+        "title": "Your registration was not approved",
+        "text": "Please read the reason, correct it and submit again."
+      }
+    },
+    "events": {
+      "submitted": "Submitted for review",
+      "edited": "Edited while live (hidden)",
+      "info_requested": "Information requested",
+      "approved": "Approved",
+      "rejected": "Not approved"
+    },
+    "review": {
+      "viewListing": "View listing",
+      "requestTitle": "Message from our team",
+      "reason": "Reason",
+      "checklist": "Ready to go live: {{done}} of {{total}}",
+      "messageLabel": "Message to our team (optional)",
+      "submit": "Submit for review",
+      "submitting": "Submitting…",
+      "details": "See details",
+      "completeFirst": "Complete the checklist above first.",
+      "history": "Review history"
+    },
+    "liveEdit": {
+      "title": "This will hide your clinic",
+      "text": "Your clinic is live. After this change, patients can't see it until you submit it for review and we approve it. Existing bookings are not affected.",
+      "confirm": "Make the change"
+    },
+    "portal": {
+      "menu": "Clinic portal",
+      "tabs": {
+        "overview": "Dashboard",
+        "appointments": "Bookings",
+        "reviews": "Reviews",
+        "profile": "Clinic profile",
+        "location": "Location",
+        "photos": "Photos",
+        "services": "Services & prices",
+        "availability": "Availability",
+        "documents": "Licence & documents",
+        "setting": "Settings",
+        "billing": "Commission & Billing"
+      }
+    },
+    "form": {
+      "name": "Clinic or hospital name",
+      "group": "Healthcare group (optional)",
+      "country": "Country",
+      "selectCountry": "Select a country",
+      "city": "City",
+      "address": "Street address",
+      "contactPerson": "Contact person",
+      "phone": "Phone number",
+      "beds": "Dialysis beds",
+      "treatments": "Treatments you offer",
+      "infections": "Patients you accept with isolation",
+      "licenceNumber": "Licence or registration number",
+      "accreditation": "Accreditation authority (optional)",
+      "licenceDocument": "Medical licence or certificate",
+      "chooseDocument": "Choose a document or drop it here",
+      "compliance": "I confirm that the clinic meets dialysis safety and hygiene standards, and I understand that it is reviewed before patients can see it.",
+      "title": "Headline (optional)",
+      "description": "Description",
+      "distance": "Distance from city centre",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "facilities": "Facilities",
+      "insurances": "Accepted insurance",
+      "payment_methods": "Payment methods",
+      "addOther": "Add another",
+      "add": "Add"
+    },
+    "lists": {
+      "facilities": {
+        "multilingual": "Multilingual Staff",
+        "wifi": "Free High-Speed Wi-Fi",
+        "privateRooms": "Private Treatment Rooms",
+        "tv": "Personal Entertainment TV",
+        "nephrologist": "24/7 On-Call Nephrologist",
+        "wheelchair": "Wheelchair Accessible",
+        "meals": "Light Meals & Refreshments",
+        "parking": "Free Patient Parking",
+        "transfer": "Airport Transfer Assistance"
+      },
+      "insurances": {
+        "ehic": "European Health Insurance Card (EHIC)",
+        "ghic": "Global Health Insurance Card (GHIC)",
+        "allianz": "Allianz Care",
+        "bupa": "Bupa Global",
+        "cigna": "Cigna Global",
+        "axa": "AXA International"
+      },
+      "payment_methods": {
+        "card": "Credit / Debit Card",
+        "cash": "Cash on Arrival",
+        "bank": "Direct Bank Transfer",
+        "insurance": "Insurance Direct Billing"
+      }
+    },
+    "profile": {
+      "about": "About your clinic",
+      "aboutText": "What patients read on your listing.",
+      "contact": "Contact and capacity",
+      "offers": "What you offer"
+    },
+    "location": {
+      "address": "Address",
+      "addressText": "Patients see this on your listing and use it to find clinics near them.",
+      "map": "Place on the map",
+      "mapText": "Put the pin on your entrance, so patients can get directions.",
+      "searchLabel": "Search for your address",
+      "searchPlaceholder": "Street, city, country",
+      "search": "Find on map",
+      "searching": "Searching…",
+      "searchShort": "Enter at least 3 characters.",
+      "searchFailed": "The search did not work. Place the pin on the map instead.",
+      "notFound": "No place found. Try fewer words (for example street and city), or place the pin on the map.",
+      "results": "Places found",
+      "locate": "Use my position",
+      "locating": "Locating…",
+      "locateDenied": "Your browser blocked the position. Allow it in the browser settings, or place the pin on the map.",
+      "locateFailed": "Your position could not be found. Place the pin on the map instead.",
+      "mapLabel": "Map: choose where your clinic is",
+      "hintEmpty": "Search for your address, or click the map to place the pin.",
+      "hintMove": "Drag the pin or click the map to move it.",
+      "remove": "Remove pin",
+      "badCoordinate": "Enter a valid latitude (-90 to 90) and longitude (-180 to 180), or leave both empty."
+    },
+    "photos": {
+      "title": "Photos",
+      "text": "{{count}} of {{max}} photos. The first one is the cover.",
+      "empty": "No photos yet",
+      "emptyText": "Clinics need at least one photo to go live.",
+      "cover": "Cover",
+      "add": "Add photos or drop them here",
+      "alt": "Clinic photo {{number}}",
+      "moveBack": "Move earlier",
+      "moveForward": "Move later",
+      "remove": "Remove photo"
+    },
+    "services": {
+      "title": "Services and prices",
+      "text": "Prices are per session, in US dollars.",
+      "add": "Add service",
+      "empty": "No services yet",
+      "emptyText": "Add at least one service with a price to go live.",
+      "name": "Service name",
+      "type": "Treatment type",
+      "otherType": "Other",
+      "price": "Price per session (USD)",
+      "duration": "Duration, e.g. 4 hours",
+      "description": "Short description",
+      "active": "Offered to patients",
+      "inactive": "Not offered",
+      "noPrice": "Set a price",
+      "edit": "Edit {{name}}",
+      "remove": "Remove {{name}}"
+    },
+    "documents": {
+      "licenceTitle": "Licence",
+      "title": "Documents",
+      "text": "Private: only you and our review team can open these.",
+      "empty": "No documents yet",
+      "kind": "Document type",
+      "remove": "Remove {{name}}",
+      "kinds": {
+        "licence": "Medical licence",
+        "accreditation": "Accreditation",
+        "other": "Other document"
+      }
+    },
+    "availability": {
+      "title": "Opening days and shifts",
+      "text": "Changes apply straight away. Your clinic stays live.",
+      "days": "Days you accept patients",
+      "open": "Open",
+      "closed": "Closed",
+      "start_time": "From",
+      "end_time": "To",
+      "capacity": "Places per shift",
+      "saved": "Availability saved.",
+      "blockedTitle": "Blocked dates",
+      "blockedText": "Holidays or maintenance days when nobody can book.",
+      "date": "Date",
+      "reason": "Reason (optional)",
+      "block": "Block date",
+      "noBlocked": "No blocked dates",
+      "unblock": "Unblock {{date}}",
+      "closedTitle": "Bookings on closed days or shifts",
+      "closedText": "Closing a day or shift does not cancel its bookings. Treat these patients, or cancel with a reason.",
+      "openBookings": "Open bookings"
+    },
+    "overview": {
+      "requests": "New booking requests",
+      "allBookings": "All bookings",
+      "noRequests": "No new requests",
+      "noRequestsText": "Requests from patients appear here.",
+      "open": "Open",
+      "stats": {
+        "total": "Bookings",
+        "pending": "Waiting for you",
+        "confirmed": "Confirmed",
+        "services": "Active services",
+        "beds": "Beds"
+      }
+    },
+    "bookings": {
+      "title": "Bookings",
+      "text": "Accept requests and follow treatments.",
+      "search": "Search by patient, email or booking number",
+      "filters": {
+        "all": "All",
+        "pending": "Pending",
+        "confirmed": "Confirmed",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "actions": {
+        "confirmed": "Accept",
+        "completed": "Mark completed",
+        "cancelled": "Cancel booking",
+        "pending": "Pending",
+        "decline": "Decline"
+      },
+      "noMatch": "No bookings match",
+      "empty": "No bookings yet",
+      "emptyText": "Bookings appear here once patients choose your clinic.",
+      "unknownPatient": "Patient",
+      "isolation": "Isolation needed",
+      "isolationText": "This patient needs an isolation bay.",
+      "details": "Details",
+      "patient": "Patient",
+      "treatment": "Treatment",
+      "total": "Total",
+      "health": "Health and support",
+      "insurance": "Insurance cards",
+      "carePartner": "Bringing a care partner",
+      "homeClinic": "Patient's usual clinic",
+      "reports": "Medical reports",
+      "report": "Report {{number}}",
+      "noReports": "No reports uploaded.",
+      "needsReport": "You can accept once the patient has added a medical report.",
+      "answerBy": "Answer before {{date}}.",
+      "cancelKinds": {
+        "patient": "Cancelled by the patient",
+        "declined": "Declined by you",
+        "clinic": "Cancelled by you",
+        "staff": "Cancelled by our team",
+        "expired": "Not answered in time",
+        "no_report": "No medical report in time"
+      }
+    },
+    "register": {
+      "badge": "MedBook partner network",
+      "title": "Connect your dialysis clinic with patients worldwide",
+      "subtitle": "Join our verified network of dialysis centres. Receive bookings from travelling patients and manage everything in one place.",
+      "benefits": {
+        "bookings": "Booking requests from travelling patients",
+        "badge": "Verified clinic listing",
+        "schedule": "Full control of shifts and capacity",
+        "records": "Medical reports before arrival"
+      },
+      "reviewTitle": "Every clinic is verified",
+      "reviewText": "Our team checks each clinic before patients can see it. You can set up your profile while you wait.",
+      "steps": {
+        "owner": "Account",
+        "clinic": "Clinic",
+        "licence": "Licence"
+      },
+      "workEmail": "Work email",
+      "continue": "Continue",
+      "back": "Back",
+      "sendingCode": "Sending code…",
+      "verifyTitle": "Verify your email",
+      "verifyText": "We sent a 6-digit code to <email>{{email}}</email>.",
+      "changeEmail": "Use a different email",
+      "haveAccount": "Already have a clinic account?",
+      "submit": "Submit for verification",
+      "submitting": "Submitting…",
+      "failed": "We couldn't register your clinic. Please try again.",
+      "patientTitle": "You are signed in as a patient",
+      "patientText": "{{email}} is a patient account. To list a clinic, sign out and register with a different email.",
+      "useAnotherAccount": "Sign out and continue"
+    },
+    "nearby": {
+      "title": "What's nearby the clinic",
+      "visit": "Visit",
+      "stay": "Stay",
+      "eat": "Eat",
+      "empty": "No places found close to the clinic.",
+      "failed": "Nearby places could not be loaded.",
+      "more": "See more on Google Maps",
+      "source": "© OpenStreetMap contributors"
+    },
+    "public": {
+      "unavailableTitle": "This clinic is not available right now",
+      "unavailableText": "It may be updating its details. Please choose another clinic.",
+      "browse": "Browse all clinics",
+      "found_one": "{{count}} clinic",
+      "found_other": "{{count}} clinics",
+      "foundIn_one": "{{count}} clinic in {{location}}",
+      "foundIn_other": "{{count}} clinics in {{location}}",
+      "none": "No clinics found.",
+      "more": "+{{count}} more",
+      "perTreatment": "Per treatment",
+      "details": "Details",
+      "showAll": "Show all clinics",
+      "directions": "Get directions",
+      "mapLabel": "Map showing {{name}}",
+      "noMap": "The clinic has not added its place on the map yet.",
+      "share": "Share",
+      "expertCare": "Expert care for diverse conditions",
+      "accepting": "Accepting:",
+      "about": "About the Clinic",
+      "offers": "What this clinic offers",
+      "days": "Available Treatment Days",
+      "paymentMethods": "Accepted payment methods",
+      "location": "Clinic Location",
+      "bookNow": "Book Now",
+      "payments": {
+        "Cash": "Cash",
+        "Bank Transfers": "Bank Transfers",
+        "Credit Cards": "Credit Cards"
+      },
+      "fromCenter": "{{km}} km from the city center"
+    }
+  },
+  "calendar": {
+    "open": "Available",
+    "closed": "Not available",
+    "previous": "Previous month",
+    "next": "Next month",
+    "failed": "Availability could not be loaded."
+  },
+  "reviews": {
+    "title": "Patient reviews",
+    "none": "No reviews yet",
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews",
+    "stars": "{{rating}} out of 5 stars",
+    "patient": "Patient",
+    "loadFailed": "The reviews could not be loaded.",
+    "portalText": "What patients say after a completed treatment at your clinic.",
+    "yours": "Your review:",
+    "hidden": "Hidden by our team",
+    "leave": "Leave Review",
+    "edit": "Edit Review",
+    "writeTitle": "Rate your experience",
+    "editTitle": "Edit your review",
+    "rating": "Rating",
+    "ratingRequired": "Please choose 1 to 5 stars.",
+    "comment": "Your experience (optional)",
+    "commentPlaceholder": "What was good, and what could be better?",
+    "privacy": "Shown publicly with your first name and initial. Please leave out medical details.",
+    "save": "Send",
+    "saving": "Sending…",
+    "saved": "Thank you! Your review is saved.",
+    "saveFailed": "Your review could not be saved. Please try again.",
+    "delete": "Delete",
+    "deleteConfirm": "Yes, delete it",
+    "deleted": "Your review is deleted."
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{number}}",
+    "range": "Showing {{from}}–{{to}} of {{total}}"
+  },
+  "search": {
+    "filters": "Filters",
+    "allDialysis": "All Dialysis",
+    "sortBy": "Sort by:",
+    "sorts": {
+      "rating": "Best reviewed",
+      "distance": "Distance",
+      "price": "Price"
+    },
+    "failed": "Unable to load clinics.",
+    "location": "Clinic Location",
+    "locationPlaceholder": "City, country or clinic",
+    "date": "Available Date",
+    "submit": "Search",
+    "foundOn_one": "{{count}} clinic free on {{date}}",
+    "foundOn_other": "{{count}} clinics free on {{date}}",
+    "foundInOn_one": "{{count}} clinic in {{location}} free on {{date}}",
+    "foundInOn_other": "{{count}} clinics in {{location}} free on {{date}}",
+    "freeShifts": "Free: {{shifts}}",
+    "noneOn": "No clinics are free on {{date}}.",
+    "noneInOn": "No clinics in {{location}} are free on {{date}}.",
+    "anyDate": "Search {{location}} on any date"
+  },
+  "home": {
+    "title": "Book Verified Dialysis Clinics While You Travel",
+    "bookFrom": "Book from",
+    "learnMore": "Learn more",
+    "faqLabel": "FAQ",
+    "faqTitle": "Most asked questions"
+  },
+  "blog": {
+    "none": "No posts yet. Please come back soon.",
+    "failed": "The posts could not be loaded.",
+    "notFound": "This post is not available.",
+    "title": "Our Latest Updates",
+    "subtitle": "Practical advice, expert tips and patient guidance to help you care for your health with confidence.",
+    "share": "Share on Social Media",
+    "related": "Related Blogs"
+  },
+  "booking": {
+    "title": "Request your treatment",
+    "subtitle": "Three short steps. The clinic then confirms your booking.",
+    "chooseClinicTitle": "Choose a clinic first",
+    "chooseClinicText": "Open a clinic and select Book Now to start a booking.",
+    "noTreatmentsTitle": "This clinic cannot be booked online yet",
+    "noTreatmentsText": "It has not added prices for its dialysis treatments.",
+    "dates": "Treatment days and shifts",
+    "datesText": "Select the days you want, then a shift for each day. Book at least {{hours}} hours ahead, one treatment per day and up to {{max}} treatments. Days you already booked are not available.",
+    "chooseShift": "Choose another shift",
+    "removeDate": "Remove {{date}}",
+    "treatment": "Treatment type",
+    "patient": "Patient details",
+    "patientText": "The person the treatment is for.",
+    "phone": "Phone number with country code",
+    "birthDate": "Date of birth",
+    "language": "Preferred language",
+    "languages": {
+      "English": "English",
+      "Arabic": "Arabic",
+      "French": "French",
+      "Spanish": "Spanish"
+    },
+    "status": {
+      "none": "None of these",
+      "hiv": "HIV positive",
+      "hbv": "HBV positive",
+      "hcv": "HCV positive"
+    },
+    "insurance": "Health insurance card (select all that apply)",
+    "cards": {
+      "ehic": "EHIC holder",
+      "ghic": "GHIC holder"
+    },
+    "carePartner": "I'm bringing my care partner",
+    "homeClinic": "Your usual dialysis clinic",
+    "homeClinicText": "Where you normally get dialysis, so the clinic can ask for your records. Leave it empty if there is none.",
+    "homeClinicName": "Clinic name (optional)",
+    "consultant": "Consultant name (optional)",
+    "homeCountry": "Country (optional)",
+    "report": "Medical reports",
+    "reportText": "A recent summary from the nephrologist or dialysis clinic. The clinic cannot accept the request without it, but you can also add it later.",
+    "chooseReport": "Choose files or drop them here",
+    "priceDetails": "Price details",
+    "choosePrice": "Choose a treatment type to see the price.",
+    "priceLine_one": "{{price}} × {{count}} treatment",
+    "priceLine_other": "{{price}} × {{count}} treatments",
+    "confirm": "Send booking request",
+    "confirming": "Sending…",
+    "failed": "Your request could not be sent. Please try again.",
+    "errors": {
+      "dates": "Select at least one treatment day.",
+      "shift": "This shift is no longer available. Choose another one.",
+      "birthDate": "Enter a valid date of birth.",
+      "infections": "This clinic does not accept patients with {{list}}. Please choose another clinic.",
+      "tooMany": "Select at most {{max}} treatment days.",
+      "answer": "Please answer this question.",
+      "weight": "Enter a weight from 10 to 300 kg, e.g. 72.5",
+      "reports": "Add at most {{max}} files."
+    },
+    "signInFirst": "Sign in or create an account to book your treatment.",
+    "sessionFailed": "We could not check your sign-in.",
+    "steps": {
+      "dates": "Dates & treatment",
+      "patient": "Patient & health",
+      "review": "Review & send"
+    },
+    "shiftTime": "{{shift}} ({{start}}–{{end}})",
+    "health": "Health",
+    "healthText": "The clinic needs this to treat the patient safely. Only this clinic and our team can see it.",
+    "infections": "Infections",
+    "infectionsLabel": "Does the patient have one of these infections?",
+    "noAnswer": "No answer",
+    "access": "Vascular access",
+    "accessLabel": "Vascular access (optional)",
+    "accessTypes": {
+      "fistula": "AV fistula",
+      "graft": "AV graft",
+      "catheter": "Catheter"
+    },
+    "mobility": "Mobility",
+    "mobilityLabel": "Mobility (optional)",
+    "mobilityTypes": {
+      "walks": "Walks without help",
+      "help": "Walks with help",
+      "wheelchair": "Uses a wheelchair",
+      "stretcher": "Needs a stretcher"
+    },
+    "dryWeight": "Dry weight in kg",
+    "dryWeightLabel": "Dry weight in kg (optional)",
+    "sessionsPerWeek": "Treatments per week",
+    "sessionsLabel": "Usual treatments per week (optional)",
+    "allergies": "Allergies",
+    "allergiesLabel": "Allergies, e.g. heparin, latex or medicines (optional)",
+    "emergencyContact": "Emergency contact",
+    "emergencyLabel": "Emergency contact: name and phone (optional)",
+    "stayAddress": "Address during the stay",
+    "stayAddressLabel": "Address during the stay (optional)",
+    "removeReport": "Remove {{name}}",
+    "noReportYet": "No medical report yet. You can send the request now and add it to your booking within {{hours}} hours.",
+    "uploading": "Uploading…",
+    "uploadFailed": "The files could not be uploaded. Please try again.",
+    "reportAdded": "Added. The clinic has been told.",
+    "edit": "Change",
+    "nextTitle": "What happens next",
+    "nextAnswer": "{{clinic}} answers within {{hours}} hours, and we email you either way.",
+    "nextPay": "You pay the clinic directly when you are treated. Nothing is charged now.",
+    "nextCancel": "You can cancel online free of charge until {{hours}} hours before the first treatment.",
+    "healthConsent": "I agree that {{clinic}} and the MedBook team receive the health information and medical reports in this booking, to prepare and carry out the treatment.",
+    "payAtClinic": "No online payment: you pay the clinic when you are treated.",
+    "sent": {
+      "title": "Your request was sent",
+      "text": "{{clinic}} now checks your request. We have emailed you a summary, and you can follow it on this page at any time."
+    },
+    "stages": {
+      "pending": "Request sent",
+      "confirmed": "Accepted",
+      "completed": "Treated"
+    },
+    "next": {
+      "reportTitle": "Please add a medical report",
+      "reportText": "The clinic cannot accept your request without it. Add it below before {{date}}, otherwise the request is cancelled.",
+      "reportTextOpen": "The clinic cannot accept your request without it. You can add it below.",
+      "waitTitle": "Waiting for the clinic",
+      "waitText": "The clinic answers before {{date}}. Otherwise the request is cancelled and the places are free again.",
+      "acceptedTitle": "Your places are reserved",
+      "acceptedText": "Bring your passport or ID, your insurance card and your latest medical documents.",
+      "completedTitle": "Your treatment is completed"
+    },
+    "sessionCount_one": "{{count}} treatment, {{treatment}}",
+    "sessionCount_other": "{{count}} treatments, {{treatment}}",
+    "clinic": "Clinic",
+    "viewClinic": "View clinic",
+    "contactLater": "You see the phone number once the clinic has accepted.",
+    "notFoundTitle": "We could not find this booking",
+    "notFoundText": "It may belong to another account.",
+    "cancel": {
+      "patient": {
+        "title": "Cancel this booking?",
+        "text": "The clinic will read your reason. Your places become free for other patients. This cannot be undone.",
+        "confirm": "Cancel booking"
+      },
+      "decline": {
+        "title": "Decline this request?",
+        "text": "The patient gets an email with your reason. This cannot be undone.",
+        "confirm": "Decline request"
+      },
+      "clinic": {
+        "title": "Cancel this booking?",
+        "text": "The patient relies on this treatment and gets an email with your reason. This cannot be undone.",
+        "confirm": "Cancel booking"
+      },
+      "reason": "Reason (the patient will read it)",
+      "reasonRequired": "Please tell the patient why.",
+      "keep": "Keep booking",
+      "sending": "Sending…",
+      "failed": "The booking could not be cancelled. Please try again.",
+      "until": "You can cancel online until {{date}}.",
+      "tooLate": "It is too late to cancel online. Please call the clinic if you cannot come.",
+      "why": "Why are you cancelling?",
+      "codeRequired": "Please choose a reason.",
+      "details": "Anything to add? (optional)",
+      "describe": "Please describe your reason",
+      "describeRequired": "Please describe your reason.",
+      "codes": {
+        "plans": "Travel plans changed",
+        "health": "Health reasons",
+        "dates": "The dates or shifts no longer suit",
+        "slow_reply": "The clinic took too long to answer",
+        "communication": "Difficult communication with the clinic",
+        "price": "The price is too high",
+        "location": "The clinic is hard to reach",
+        "other_clinic": "Found another clinic",
+        "mistake": "Booked by mistake",
+        "other": "Another reason"
+      }
+    }
+  },
+  "billing": {
+    "title": "Commission & Billing",
+    "intro": "The platform charges {{rate}}% of the treatment price of each completed booking. Every Monday you receive one invoice for the week before.",
+    "loadFailed": "Billing could not be loaded. Please try again.",
+    "suspended": "Your clinic is hidden from search and new bookings because an invoice is overdue. Existing bookings are not affected. Pay the invoice and patients can book you again within minutes.",
+    "overdue": "An invoice is overdue. Pay it before {{date}} to stay visible to patients.",
+    "open": "Go to billing",
+    "timeNote": "Dates and times are shown in your time zone.",
+    "pdf": "Download PDF",
+    "stats": {
+      "outstanding": "Outstanding",
+      "unpaid": "Unpaid invoices: {{count}}",
+      "nextDue": "Next payment due",
+      "none": "Nothing due",
+      "rate": "Commission rate",
+      "notInvoiced": "Not invoiced yet",
+      "generated": "Commission so far",
+      "paid": "Paid so far"
+    },
+    "invoices": {
+      "title": "Invoices",
+      "empty": "No invoices yet",
+      "emptyText": "Your first invoice arrives on the Monday after your first completed booking.",
+      "period": "Treatments {{start}} – {{end}}",
+      "due": "Due {{date}}",
+      "paidOn": "Paid on {{date}}"
+    },
+    "stage": {
+      "open": "Open",
+      "overdue": "Overdue",
+      "late": "Clinic hidden",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "upcoming": {
+      "title": "Next invoice",
+      "text": "Completed bookings that are not invoiced yet. Totals under {{minimum}} move to the following week."
+    },
+    "line": {
+      "booking": "Booking",
+      "completed": "Completed",
+      "sessions": "Sessions",
+      "treatment": "Treatment",
+      "rate": "Rate",
+      "commission": "Commission"
+    },
+    "details": {
+      "issued": "Issued",
+      "due": "Due",
+      "graceEnds": "Clinic hidden after",
+      "paid": "Paid",
+      "treatments": "Treatments (paid to you)",
+      "commission": "Commission",
+      "adjustments": "Adjustments",
+      "total": "Total",
+      "adjustmentsTitle": "Adjustments"
+    },
+    "pay": {
+      "button": "Pay now",
+      "confirmTitle": "Pay invoice {{number}}",
+      "confirmText": "You pay {{amount}} on Stripe's secure payment page. Your card details never reach our website.",
+      "confirm": "Continue to payment",
+      "back": "Back",
+      "starting": "Opening the payment page…",
+      "confirming": "Stripe has your payment. We are confirming it, this takes a few seconds…",
+      "slow": "The confirmation has not arrived yet. If you paid, the invoice is updated within the hour. Please don't pay again.",
+      "done": "Thank you! Invoice {{number}} is paid.",
+      "cancelled": "The payment was cancelled. Nothing was charged.",
+      "failed": "The payment page could not be opened. Please try again."
+    },
+    "payments": {
+      "title": "Payment history",
+      "empty": "No payments yet."
+    },
+    "paymentStatus": {
+      "pending": "Waiting",
+      "succeeded": "Paid",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    }
+  },
+  "resources": {
+    "loadFailed": "This page could not be loaded.",
+    "findClinic": "Find a clinic",
+    "askForHelp": "Ask for help",
+    "readUpdates": "Read latest updates"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist, or it has been removed.",
+    "home": "Go to Home"
+  },
+  "contact": {
+    "heroTitle": "Helping You Every Step of the Way",
+    "heroText": "Connect with our team for support or information",
+    "happyPatients": "Happy Patients",
+    "title": "How to reach us",
+    "subtitle": "We're here to help: find the best way to connect",
+    "address": "Address",
+    "email": "Email:",
+    "phone": "Phone:",
+    "connect": "Connect with us",
+    "partner": "Looking to reach more patients? Partner with us today!",
+    "office": "Our office",
+    "formTitle": "Have questions? We're ready to help",
+    "namePlaceholder": "Your name",
+    "queryType": "Query Type",
+    "queryPlaceholder": "Select a query type",
+    "queryTypes": {
+      "general_inquiry": "General Inquiry",
+      "book_an_appointment": "Book an Appointment",
+      "list_my_clinic": "List My Clinic",
+      "technical_support": "Technical Support",
+      "billing_payments": "Billing & Payments",
+      "partnership": "Partnership",
+      "other": "Other"
+    },
+    "message": "Message",
+    "messagePlaceholder": "Write your message…",
+    "agree": "By submitting your information, you agree to the use and processing of your personal data in accordance with our <legal />.",
+    "submit": "Submit",
+    "sending": "Sending…",
+    "sent": "Your message was sent.",
+    "failed": "Your message could not be sent. Please try again.",
+    "incomplete": "Please complete all fields first.",
+    "agreeFirst": "Please agree to the privacy policy first."
+  },
+  "about": {
+    "heroTitle": "Supporting Your Health Journey Worldwide",
+    "heroText": "Trusted clinics, easy booking, global reach",
+    "number1": "No. 1",
+    "platform": "Platform for Dialysis Booking",
+    "whyTitle": "Why Choose Us",
+    "why": {
+      "safe": {
+        "title": "Verified & Safe Clinics",
+        "text": "Every clinic on our platform is certified, trusted, and meets strict medical standards—ensuring safe treatment every time."
+      },
+      "easy": {
+        "title": "Easy, Fast Booking",
+        "text": "From searching to confirming your appointment, the entire process is smooth, quick, and user-friendly."
+      },
+      "global": {
+        "title": "Global Coverage",
+        "text": "Access clinics across multiple countries, making medical travel simple, secure, and worry-free no matter where you go."
+      },
+      "transparent": {
+        "title": "Transparent Information",
+        "text": "Clear pricing, honest reviews, and complete clinic details—so patients always know exactly what to expect."
+      }
+    },
+    "missionTitle": "Our Mission",
+    "missionText": "Our mission is to make quality healthcare accessible to patients around the world while helping clinics reach their full potential. We aim to simplify the process of finding, booking, and receiving medical care across borders, removing stress and uncertainty from international patient travel. We are committed to supporting healthcare providers by connecting them with patients who need their expertise, helping clinics grow sustainably, and ensuring that every patient receives timely, reliable, and compassionate care.",
+    "visionTitle": "Our Vision",
+    "visionText": "To become the world's leading platform that seamlessly connects patients and clinics across borders, making quality healthcare accessible to everyone, everywhere. We envision a future where seeking medical care internationally is simple, transparent, and stress-free. Our goal is to empower clinics to expand their reach, grow sustainably, and provide exceptional care to patients from around the globe. At the same time, we aim to give patients confidence, convenience, and peace of mind when accessing the healthcare they need.",
+    "performanceTitle": "Performance That Drives Trust",
+    "performanceText": "Real data showcasing our growth and dedication",
+    "team": "Our Expert Team",
+    "roles": {
+      "ceo": "CEO & Founder",
+      "medical": "Chief Medical Officer",
+      "consultant": "Senior Consultant",
+      "booking": "International Booking Coordinator",
+      "support": "Patient Support Manager",
+      "travel": "Medical Travel Advisor",
+      "marketing": "Marketing Manager"
+    },
+    "cardTitle": "Don't Let Your Health Take a Backseat!",
+    "cardText": "Schedule an appointment with one of our experienced medical professionals today!"
+  },
+  "network": {
+    "title": "Become Part of Our Healthcare Network",
+    "text": "Showcase your clinic and help patients find the care they need",
+    "countries": "Countries",
+    "centers": "Dialysis Care Centers",
+    "bookings": "Bookings Completed"
+  },
+  "footer": {
+    "quickLinks": "Quick Links",
+    "findClinics": "Find Clinics",
+    "blog": "Health Blog",
+    "abroad": "Dialysis Abroad",
+    "insurance": "Travel Insurance",
+    "help": "Help & FAQ",
+    "contact": "Contact Information"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "reload": "Reload Page",
+    "unexpected": "Something went wrong. Please try again.",
+    "invalid": "Please check your information and try again.",
+    "session": "Your session has ended. Please sign in again.",
+    "forbidden": "You do not have permission to do this.",
+    "notFound": "This could not be found.",
+    "server": "The service is not available right now. Please try again shortly.",
+    "network": "No connection to the server. Please check your internet connection."
+  }
+}

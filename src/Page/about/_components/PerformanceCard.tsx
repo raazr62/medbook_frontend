@@ -1,21 +1,14 @@
+import { useTranslation } from "react-i18next";
 import type { AboutStatistic } from "../../../lib/aboutApi";
-
-const fallbackStatistics = [
-  { id: 1, title: "Partner Clinics", value: "500+", order: 1 },
-  { id: 2, title: "Happy Patients", value: "50k+", order: 2 },
-  { id: 3, title: "Average Rating", value: "4.9/5", order: 3 },
-  { id: 4, title: "Satisfaction Rate", value: "98%", order: 4 },
-];
 
 type PerformanceCardProps = {
   statistics?: AboutStatistic[];
 };
 
 export default function PerformanceCard({ statistics }: PerformanceCardProps) {
-  const displayStatistics =
-    statistics && statistics.length > 0
-      ? statistics.slice().sort((a, b) => a.order - b.order)
-      : fallbackStatistics;
+  const { t } = useTranslation();
+  if (!statistics?.length) return null;
+  const displayStatistics = statistics.slice().sort((a, b) => a.order - b.order);
 
   return (
     <section className="w-full py-5 px-6 bg-white">
@@ -30,12 +23,12 @@ export default function PerformanceCard({ statistics }: PerformanceCardProps) {
           <div className="relative z-10">
             {/* Main Heading */}
             <h2 className="text-2xl font-bold leading-tight mb-1">
-              Performance That Drives Trust
+              {t("about.performanceTitle")}
             </h2>
 
             {/* Description */}
             <p className="max-w-4xl mx-auto text-sm  opacity-90 leading-relaxed mb-10">
-              Real data showcasing our growth and dedication
+              {t("about.performanceText")}
             </p>
 
             {/* Button */}

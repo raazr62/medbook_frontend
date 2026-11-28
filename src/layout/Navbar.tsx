@@ -1,70 +1,54 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Building2,
   ChevronDown,
   CircleUserRound,
-  HelpCircle,
-  Landmark,
   LogOut,
   Menu,
-  Plane,
-  Salad,
-  Ship,
-  ShieldCheck,
-  Stethoscope,
-  Umbrella,
   User,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import { signout } from "../lib/authApi";
+import SiteBrand from "../components/site/SiteBrand";
+import { useRoleLink } from "../lib/roleLink";
 import { useAuthStore } from "../store/authStore";
-import { resourceLinks } from "../Page/resources/resourceData";
+import { resourceIcon } from "../components/site/resourceIcons";
+import { resourcePath, useResources } from "../lib/resourcesApi";
+import LanguagePicker from "../components/language/LanguagePicker";
 
-const logo = "/Images/logo.svg";
 
-const navLinks = [
-  { label: "Home", to: "/" },
-  { label: "List Your Clinic", to: "/list-your-clinic" },
-  { label: "Blog", to: "/blog" },
-  { label: "See All Clinic", to: "/see-all-clinic" },
-  { label: "About Us", to: "/about-us" },
-  { label: "Contact", to: "/contact" },
-];
+const pageLinks = [
+  { labelKey: "nav.blog", to: "/blog" },
+  { labelKey: "nav.allClinics", to: "/see-all-clinic" },
+  { labelKey: "nav.aboutUs", to: "/about-us" },
+  { labelKey: "nav.contact", to: "/contact" },
+] as const;
+
+const KNOWN_ROLES = ["PATIENT", "CLINIC_OWNER", "ADMIN", "SUPERADMIN"] as const;
 
 const guestLinks = [
   {
-    label: "I'm a Patient",
-    description: "Book appointments",
+    labelKey: "nav.patient",
+    descriptionKey: "nav.patientHint",
     to: "/signup?account_type=PATIENT",
     icon: <User size={24} className="text-blue-600" />,
     iconClass: "bg-blue-100",
   },
   {
-    label: "I'm a Clinic Owner",
-    description: "List & onboard your clinic",
+    labelKey: "nav.clinicOwner",
+    descriptionKey: "nav.clinicOwnerHint",
     to: "/list-your-clinic",
     icon: <Building2 size={24} className="text-emerald-600" />,
     iconClass: "bg-emerald-100",
   },
-];
-
-const resourceIconMap = {
-  "Book Dialysis Abroad": Plane,
-  "Holiday Destinations": Umbrella,
-  "Travel Insurance": ShieldCheck,
-  "Cruise Dialysis": Ship,
-  "Dialysis at Sea": Ship,
-  "Patient Guides": Stethoscope,
-  "Benefits & Financial Help": Landmark,
-  "Kidney Diet": Salad,
-  "Travel Tips": Plane,
-  FAQs: HelpCircle,
-};
+] as const;
 
 export default function Navbar() {
+  const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showNavbar, setShowNavbar] = useState(true);
   const [isAtTop, setIsAtTop] = useState(true);
@@ -87,11 +71,12 @@ export default function Navbar() {
       if (!accessToken || !refreshToken) return null;
       return signout(accessToken, refreshToken);
     },
-    onSettled: () => {
-      clearAuth();
+    onSettled: async () => {
       setUserDropdownOpen(false);
       setMenuOpen(false);
-      navigate("/signin");
+      // Leave first: a protected page would ask to come back to it.
+      await navigate("/signin", { flushSync: true });
+      clearAuth();
     },
   });
 
@@ -161,10 +146,36 @@ export default function Navbar() {
     logoutMutation.mutate();
   }, [logoutMutation]);
 
-  const formattedRole = user?.role?.replace(/_/g, " ").toLowerCase();
+  const roleLink = useRoleLink();
+  const resources = useResources();
+  const resourcePages = resources.data?.pages ?? [];
+  // While loading the menu keeps its place; without pages there is nothing to open.
+  const hasResources = resources.isLoading || resourcePages.length > 0;
+  const navLinks = [
+    { labelKey: "nav.home", to: "/", count: 0 },
+    ...(roleLink ? [{ labelKey: `nav.${roleLink.id}` as const, to: roleLink.to, count: roleLink.count }] : []),
+    ...pageLinks.map((link) => ({ ...link, count: 0 })),
+  ] as const;
+
+  /** A link to one tab is only active on that tab. */
+  const { search } = useLocation();
+  const onTab = (to: string) => !to.includes("?") || to.endsWith(search || "?");
+
+  const countBadge = (count: number) =>
+    count > 0 && (
+      <span className="ms-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-amber-100 px-1.5 text-[11px] leading-5 font-bold text-amber-800">
+        <span aria-hidden>{count > 99 ? "99+" : count}</span>
+        <span className="sr-only">{t("nav.newRequests", { count })}</span>
+      </span>
+    );
+
+  const knownRole = KNOWN_ROLES.find((role) => role === user?.role?.toUpperCase());
+  const formattedRole = knownRole
+    ? t(`nav.roles.${knownRole}`)
+    : user?.role?.replace(/_/g, " ").toLowerCase();
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `relative text-sm font-medium transition-colors duration-200 ${
+    `relative text-[13px] xl:text-sm font-medium transition-colors duration-200 ${
       isActive ? "text-primary" : "text-gray-700 hover:text-primary"
     }`;
 
@@ -197,10 +208,10 @@ export default function Navbar() {
         </div>
         <div>
           <p className={isMobile ? "font-semibold" : "font-medium"}>
-            {item.label}
+            {t(item.labelKey)}
           </p>
           <p className={isMobile ? "text-sm text-gray-500" : "text-xs text-gray-500"}>
-            {item.description}
+            {t(item.descriptionKey)}
           </p>
         </div>
       </Link>
@@ -232,10 +243,10 @@ export default function Navbar() {
         </div>
         <div className="min-w-0">
           <p className={isMobile ? "font-semibold" : "font-medium"}>
-            {isClinicOwner ? "Clinic Dashboard" : "User Account"}
+            {isClinicOwner ? t("nav.clinicDashboard") : t("nav.userAccount")}
           </p>
           <p className={isMobile ? "text-sm text-gray-500" : "text-xs text-gray-500"}>
-            {isClinicOwner ? "Manage clinic & bookings" : "View account and bookings"}
+            {isClinicOwner ? t("nav.clinicDashboardHint") : t("nav.userAccountHint")}
           </p>
         </div>
       </Link>
@@ -244,7 +255,7 @@ export default function Navbar() {
         type="button"
         onClick={handleLogout}
         disabled={logoutMutation.isPending}
-        className={`w-full flex items-center gap-4 hover:bg-red-50 rounded-2xl transition-all text-left disabled:opacity-60 ${
+        className={`w-full flex items-center gap-4 hover:bg-red-50 rounded-2xl transition-all text-start disabled:opacity-60 ${
           isMobile ? "px-6 py-5" : "px-5 py-4"
         }`}
       >
@@ -257,10 +268,10 @@ export default function Navbar() {
         </div>
         <div>
           <p className="font-semibold text-red-600">
-            {logoutMutation.isPending ? "Logging out..." : "Logout"}
+            {logoutMutation.isPending ? t("nav.loggingOut") : t("nav.logout")}
           </p>
           <p className={isMobile ? "text-sm text-gray-500" : "text-xs text-gray-500"}>
-            Sign out of this device
+            {t("nav.logoutHint")}
           </p>
         </div>
       </button>
@@ -270,7 +281,7 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
           showNavbar ? "translate-y-0" : "-translate-y-full"
         }`}
       >
@@ -283,28 +294,22 @@ export default function Navbar() {
         >
           <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
             <nav className="flex items-center justify-between h-16">
-              <div className="hidden lg:flex items-center justify-between w-full">
+              <div className="hidden lg:flex items-center justify-between gap-3 w-full">
                 <Link to="/" className="flex items-center gap-3 group">
-                  <img
-                    src={logo}
-                    alt="MedBook"
-                    className="h-11 w-auto transition-transform group-hover:scale-105"
-                  />
-                  <h1 className="text-2xl font-semibold tracking-tighter text-primary">
-                    MedBook
-                  </h1>
+                  <SiteBrand logoClassName="h-11 w-auto transition-transform group-hover:scale-105" nameClassName="text-2xl font-semibold tracking-tighter text-primary" />
                 </Link>
 
-                <ul className="flex items-center gap-6 xl:gap-8">
-                  {navLinks.map(({ label, to }) => (
+                <ul className="flex items-center gap-3 xl:gap-8">
+                  {navLinks.map(({ labelKey, to, count }) => (
                     <li key={to}>
-                      <NavLink to={to} end className={navLinkClass}>
+                      <NavLink to={to} end className={({ isActive }) => `whitespace-nowrap ${navLinkClass({ isActive: isActive && onTab(to) })}`}>
                         {({ isActive }) => (
                           <>
-                            {label}
+                            {t(labelKey)}
+                            {countBadge(count)}
                             <span
-                              className={`absolute -bottom-1 left-0 h-[2.5px] bg-primary rounded-full transition-all duration-300 ${
-                                isActive ? "w-full" : "w-0"
+                              className={`absolute -bottom-1 start-0 h-[2.5px] bg-primary rounded-full transition-all duration-300 ${
+                                isActive && onTab(to) ? "w-full" : "w-0"
                               }`}
                             />
                           </>
@@ -313,73 +318,77 @@ export default function Navbar() {
                     </li>
                   ))}
 
-                  <li className="relative" ref={resourcesRef}>
-                    <button
-                      type="button"
-                      onClick={() => setResourcesOpen((prev) => !prev)}
-                      onMouseEnter={() => setResourcesOpen(true)}
-                      aria-expanded={resourcesOpen}
-                      aria-haspopup="true"
-                      className="relative flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-primary transition-colors duration-200"
-                    >
-                      Resources
-                      <ChevronDown
-                        size={16}
-                        className={`transition-transform duration-300 ${
-                          resourcesOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
+                  {hasResources && (
+                    <li className="relative" ref={resourcesRef}>
+                      <button
+                        type="button"
+                        onClick={() => setResourcesOpen((prev) => !prev)}
+                        onMouseEnter={() => setResourcesOpen(true)}
+                        aria-expanded={resourcesOpen}
+                        aria-haspopup="true"
+                        className="relative flex items-center gap-1 text-[13px] xl:text-sm font-medium text-gray-700 hover:text-primary transition-colors duration-200"
+                      >
+                        {t("nav.resources")}
+                        <ChevronDown
+                          size={16}
+                          className={`transition-transform duration-300 ${
+                            resourcesOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
 
-                    <AnimatePresence>
-                      {resourcesOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 10, scale: 0.98 }}
-                          transition={{ duration: 0.2, ease: "easeOut" }}
-                          onMouseLeave={() => setResourcesOpen(false)}
-                          className="absolute left-1/2 top-full z-50 mt-5 w-[680px] -translate-x-1/2 rounded-3xl border border-gray-100 bg-white p-4 shadow-2xl"
-                        >
-                          <div className="grid grid-cols-2 gap-1">
-                            {resourceLinks.map((item) => {
-                              const Icon = resourceIconMap[item.label];
+                      <AnimatePresence>
+                        {resourcesOpen && resourcePages.length > 0 && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 10, scale: 0.98 }}
+                            transition={{ duration: 0.2, ease: "easeOut" }}
+                            onMouseLeave={() => setResourcesOpen(false)}
+                            className="absolute end-0 top-full z-50 mt-5 max-h-[75vh] w-[680px] overflow-y-auto rounded-3xl border border-gray-100 bg-white p-4 shadow-2xl"
+                          >
+                            <div className="grid grid-cols-2 gap-1">
+                              {resourcePages.map((item) => {
+                                const Icon = resourceIcon(item.icon);
 
-                              return (
-                                <NavLink
-                                  key={item.to}
-                                  to={item.to}
-                                  onClick={() => setResourcesOpen(false)}
-                                  className={resourceDropdownLinkClass}
-                                >
-                                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                                    <Icon size={19} />
-                                  </span>
-                                  <span>
-                                    <span className="block text-sm font-semibold">
-                                      {item.label}
+                                return (
+                                  <NavLink
+                                    key={item.slug}
+                                    to={resourcePath(item.slug)}
+                                    onClick={() => setResourcesOpen(false)}
+                                    className={resourceDropdownLinkClass}
+                                  >
+                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                                      <Icon size={19} />
                                     </span>
-                                    <span className="mt-0.5 block text-xs leading-5 text-gray-500">
-                                      {item.description}
+                                    <span>
+                                      <span className="block text-sm font-semibold">
+                                        {item.label}
+                                      </span>
+                                      <span className="mt-0.5 block text-xs leading-5 text-gray-500">
+                                        {item.description}
+                                      </span>
                                     </span>
-                                  </span>
-                                </NavLink>
-                              );
-                            })}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </li>
+                                  </NavLink>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </li>
+                  )}
                 </ul>
 
+                <div className="flex items-center gap-2">
+                <LanguagePicker />
                 <div className="relative" ref={dropdownRef}>
                   <button
                     type="button"
                     onClick={() => setUserDropdownOpen((prev) => !prev)}
                     aria-expanded={userDropdownOpen}
                     aria-haspopup="true"
-                    className="flex items-center gap-3 bg-white border border-gray-200 hover:border-gray-300 px-5 py-2.5 rounded-full transition-all active:scale-95"
+                    className="flex items-center gap-3 bg-white border border-gray-200 hover:border-gray-300 px-3 xl:px-5 py-2.5 rounded-full transition-all active:scale-95"
                   >
                     <CircleUserRound size={26} className="text-gray-600" />
                     <ChevronDown
@@ -397,13 +406,13 @@ export default function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.97 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="absolute right-0 mt-4 w-72 bg-white rounded-3xl shadow-2xl border border-gray-100 py-2 z-50"
+                        className="absolute end-0 mt-4 w-72 bg-white rounded-3xl shadow-2xl border border-gray-100 py-2 z-50"
                       >
                         {isAuthenticated ? (
                           <>
                             <div className="px-6 py-4 border-b">
                               <p className="font-semibold truncate">
-                                {user?.email || "User Account"}
+                                {user?.email || t("nav.userAccount")}
                               </p>
                               {formattedRole && (
                                 <p className="text-sm text-gray-500 capitalize">
@@ -416,9 +425,9 @@ export default function Navbar() {
                         ) : (
                           <>
                             <div className="px-6 py-4 border-b">
-                              <p className="font-semibold">Get Started</p>
+                              <p className="font-semibold">{t("nav.getStarted")}</p>
                               <p className="text-sm text-gray-500">
-                                Choose your role
+                                {t("nav.chooseRole")}
                               </p>
                             </div>
                             <div className="p-2">{renderGuestLinks()}</div>
@@ -428,16 +437,16 @@ export default function Navbar() {
                     )}
                   </AnimatePresence>
                 </div>
+                </div>
               </div>
 
               <div className="lg:hidden flex items-center justify-between w-full">
                 <Link to="/" className="flex items-center gap-3">
-                  <img src={logo} alt="MedBook" className="h-10 w-auto" />
-                  <h1 className="text-xl font-semibold tracking-tighter text-primary">
-                    MedBook
-                  </h1>
+                  <SiteBrand logoClassName="h-10 w-auto" nameClassName="text-xl font-semibold tracking-tighter text-primary" />
                 </Link>
 
+                <div className="flex items-center gap-1">
+                <LanguagePicker />
                 <button
                   type="button"
                   onClick={() => {
@@ -447,7 +456,7 @@ export default function Navbar() {
                       return next;
                     });
                   }}
-                  aria-label={menuOpen ? "Close menu" : "Open menu"}
+                  aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
                   aria-expanded={menuOpen}
                   className="p-3 text-gray-700 hover:bg-gray-100 rounded-xl transition-all"
                 >
@@ -475,6 +484,7 @@ export default function Navbar() {
                     )}
                   </AnimatePresence>
                 </button>
+                </div>
               </div>
             </nav>
           </div>
@@ -490,7 +500,7 @@ export default function Navbar() {
                 className="lg:hidden bg-white border-t shadow-xl overflow-hidden"
               >
                 <div className="px-6 py-8">
-                  {navLinks.map(({ label, to }, i) => (
+                  {navLinks.map(({ labelKey, to, count }, i) => (
                     <motion.div
                       key={to}
                       initial={{ opacity: 0, x: -16 }}
@@ -501,65 +511,68 @@ export default function Navbar() {
                         to={to}
                         end
                         onClick={closeMenu}
-                        className={mobileNavLinkClass}
+                        className={({ isActive }) => mobileNavLinkClass({ isActive: isActive && onTab(to) })}
                       >
-                        {label}
+                        {t(labelKey)}
+                        {countBadge(count)}
                       </NavLink>
                     </motion.div>
                   ))}
 
-                  <motion.div
-                    className="mt-4 rounded-3xl bg-gray-50 p-3"
-                    initial={{ opacity: 0, x: -16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: navLinks.length * 0.05, duration: 0.25 }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setResourcesOpen((prev) => !prev)}
-                      className="flex w-full items-center justify-between px-3 py-3 text-left text-lg font-semibold text-secondary"
-                      aria-expanded={resourcesOpen}
+                  {hasResources && (
+                    <motion.div
+                      className="mt-4 rounded-3xl bg-gray-50 p-3"
+                      initial={{ opacity: 0, x: -16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: navLinks.length * 0.05, duration: 0.25 }}
                     >
-                      Resources
-                      <ChevronDown
-                        size={20}
-                        className={`transition-transform duration-300 ${
-                          resourcesOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => setResourcesOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between px-3 py-3 text-start text-lg font-semibold text-secondary"
+                        aria-expanded={resourcesOpen}
+                      >
+                        {t("nav.resources")}
+                        <ChevronDown
+                          size={20}
+                          className={`transition-transform duration-300 ${
+                            resourcesOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
 
-                    <AnimatePresence initial={false}>
-                      {resourcesOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.25 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="grid gap-1 pt-2">
-                            {resourceLinks.map((item) => (
-                              <NavLink
-                                key={item.to}
-                                to={item.to}
-                                onClick={closeMenu}
-                                className={({ isActive }) =>
-                                  `rounded-2xl px-4 py-3 text-base font-medium transition-all ${
-                                    isActive
-                                      ? "bg-white text-primary shadow-sm"
-                                      : "text-gray-700 hover:bg-white"
-                                  }`
-                                }
-                              >
-                                {item.label}
-                              </NavLink>
-                            ))}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
+                      <AnimatePresence initial={false}>
+                        {resourcesOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.25 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="grid gap-1 pt-2">
+                              {resourcePages.map((item) => (
+                                <NavLink
+                                  key={item.slug}
+                                  to={resourcePath(item.slug)}
+                                  onClick={closeMenu}
+                                  className={({ isActive }) =>
+                                    `rounded-2xl px-4 py-3 text-base font-medium transition-all ${
+                                      isActive
+                                        ? "bg-white text-primary shadow-sm"
+                                        : "text-gray-700 hover:bg-white"
+                                    }`
+                                  }
+                                >
+                                  {item.label}
+                                </NavLink>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+                  )}
 
                   <motion.div
                     className="pt-4 mt-8 border-t"
@@ -571,10 +584,10 @@ export default function Navbar() {
                       <>
                         <div className="px-6 mb-4">
                           <p className="text-xs font-semibold text-gray-500 tracking-widest">
-                            ACCOUNT
+                            {t("nav.account")}
                           </p>
                           <p className="font-semibold truncate mt-2">
-                            {user?.email || "User Account"}
+                            {user?.email || t("nav.userAccount")}
                           </p>
                           {formattedRole && (
                             <p className="text-sm text-gray-500 capitalize">
@@ -587,7 +600,7 @@ export default function Navbar() {
                     ) : (
                       <>
                         <p className="px-6 text-xs font-semibold text-gray-500 mb-4 tracking-widest">
-                          GET STARTED AS
+                          {t("nav.getStartedAs")}
                         </p>
                         {renderGuestLinks(true)}
                       </>
