@@ -172,44 +172,6 @@ export const getClinicStats = async () => {
     throw error;
   }
 };
-
-// ─── Subscriptions ────────────────────────────────────────────────────────────
-export const getSubscriptionPackages = async (accessToken?: string | null) => {
-  try {
-    return await apiGet<ApiEnvelope<any>>("/subscription/packages/", { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const getCurrentSubscription = async (accessToken?: string | null) => {
-  try {
-    return await apiGet<ApiEnvelope<any>>("/current/subscription/", { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
-export const cancelSubscription = async (priceId: string, accessToken?: string | null) => {
-  const formData = new FormData();
-  formData.append("price_id", priceId);
-
-  try {
-    return await apiPostForm<ApiEnvelope<any>>("/cancel/subscription/", formData, { accessToken });
-  } catch (error) {
-    if (error instanceof ApiClientError) {
-      throw new ClinicApiError(error.message, error.status);
-    }
-    throw error;
-  }
-};
-
 // ─── Notifications ────────────────────────────────────────────────────────────
 export const saveDeviceToken = async (
   token: string,
