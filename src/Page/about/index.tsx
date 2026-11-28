@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { getAboutUs } from "../../lib/aboutApi"
+import { useLanding } from "../../lib/landingApi"
 import AboutUs from "../home/_components/AboutUs"
 import AboutHero from "./_components/AboutHero"
 import BottomCard from "./_components/BottomCard"
@@ -13,11 +14,12 @@ const AboutPage = () => {
     queryKey: ["about-us"],
     queryFn: getAboutUs,
   })
+  const { data: page } = useLanding()
 
   return (
     <div className="md:space-y-35 space-y-20">
        <AboutHero /> 
-       <AboutUs />
+       {page && <AboutUs about={page.about} />}
        <WhyChooseUs items={data?.why_choose_us}/>
        <MissionVision items={data?.mission_vision}/>
        <PerformanceCard statistics={data?.statistics}/>

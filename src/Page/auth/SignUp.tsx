@@ -1,23 +1,33 @@
 import React, { useState } from "react";
-import { Eye, EyeOff, User, Building2 } from "lucide-react";
+import { User, Building2 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
+import { Trans, useTranslation } from "react-i18next";
 import {
   ApiError,
+  getApiErrorField,
   signup,
   type AccountType,
   type SignupPayload,
 } from "../../lib/authApi";
 import { ApiClientError } from "../../lib/apiClient";
+import { useKeepNext } from "../../lib/authFlow";
 import { useAuthStore } from "../../store/authStore";
+import GoogleSignInButton from "../../components/auth/GoogleSignInButton";
+import LegalConsentCheckbox from "../../components/legal/LegalConsentCheckbox";
+import LegalLinks from "../../components/legal/LegalLinks";
+import FormField from "../../components/form/FormField";
+import { inputClassName } from "../../components/form/inputClassName";
+import PasswordInput from "../../components/form/PasswordInput";
+import { audienceForAccountType } from "../../lib/legalApi";
 
 interface FormData {
   fullName: string;
   email: string;
   password: string;
   confirmPassword: string;
-  termAndCondition: boolean;
-  privacyPolicy: boolean;
+  /** One consent covering every current legal document for this audience. */
+  acceptedLegal: boolean;
 }
 
 interface Errors {
@@ -25,8 +35,7 @@ interface Errors {
   email?: string;
   password?: string;
   confirmPassword?: string;
-  termAndCondition?: string;
-  privacyPolicy?: string;
+  acceptedLegal?: string;
 }
 
 const getAccountTypeFromQuery = (value: string | null): AccountType =>
@@ -34,16 +43,30 @@ const getAccountTypeFromQuery = (value: string | null): AccountType =>
     ? "CLINIC_OWNER"
     : "PATIENT";
 
-const getErrorMessage = (error: unknown) => {
+// Backend field name -> form field, so server errors appear under the input.
+const SERVER_FIELD_MAP: Record<string, keyof Errors> = {
+  full_name: "fullName",
+  email: "email",
+  password: "password",
+  confirm_password: "confirmPassword",
+  privacy_and_terms_accepted: "acceptedLegal",
+};
+
+const getErrorMessage = (error: unknown, fallback: string) => {
   if (error instanceof ApiError) return error.message;
   if (error instanceof ApiClientError) return error.message;
   if (error instanceof Error) return error.message;
-  return "Signup failed. Please try again.";
+  return fallback;
 };
 
+const MIN_NAME_LENGTH = 3;
+const MIN_PASSWORD_LENGTH = 8;
+
 const SignUp: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const keepNext = useKeepNext();
   const setPendingVerificationEmail = useAuthStore(
     (state) => state.setPendingVerificationEmail
   );
@@ -55,13 +78,10 @@ const SignUp: React.FC = () => {
     email: "",
     password: "",
     confirmPassword: "",
-    termAndCondition: false,
-    privacyPolicy: false,
+    acceptedLegal: false,
   });
 
   const [errors, setErrors] = useState<Errors>({});
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const signupMutation = useMutation({
     mutationFn: (payload: SignupPayload) => signup(payload),
@@ -70,45 +90,51 @@ const SignUp: React.FC = () => {
       setPendingVerificationEmail(email);
       setPendingFullName(variables.fullName);
       navigate(
-        `/verification?email=${encodeURIComponent(email)}&account_type=${accountType}`
+        keepNext(`/verification?email=${encodeURIComponent(email)}&account_type=${accountType}&purpose=signup`),
+        { state: { otpExpiresIn: response.data.otp_expires_in } }
       );
     },
+    onError: (error) => {
+      const field = SERVER_FIELD_MAP[getApiErrorField<string>(error, "field") || ""];
+      if (field) setErrors((prev) => ({ ...prev, [field]: getErrorMessage(error, t("auth.signUp.failed")) }));
+    },
   });
+
+  // Field-level server errors are shown under their input instead of the banner.
+  const serverFieldError =
+    signupMutation.isError &&
+    !!SERVER_FIELD_MAP[getApiErrorField<string>(signupMutation.error, "field") || ""];
 
   const validateForm = (): boolean => {
     const newErrors: Errors = {};
 
     if (!formData.fullName.trim()) {
-      newErrors.fullName = "Full name is required";
-    } else if (formData.fullName.trim().length < 3) {
-      newErrors.fullName = "Full name must be at least 3 characters";
+      newErrors.fullName = t("validation.fullNameRequired");
+    } else if (formData.fullName.trim().length < MIN_NAME_LENGTH) {
+      newErrors.fullName = t("validation.fullNameMin", { count: MIN_NAME_LENGTH });
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!formData.email) {
-      newErrors.email = "Email address is required";
+      newErrors.email = t("validation.emailRequired");
     } else if (!emailRegex.test(formData.email)) {
-      newErrors.email = "Please enter a valid email address";
+      newErrors.email = t("validation.emailInvalid");
     }
 
     if (!formData.password) {
-      newErrors.password = "Password is required";
-    } else if (formData.password.length < 8) {
-      newErrors.password = "Password must be at least 8 characters";
+      newErrors.password = t("validation.passwordRequired");
+    } else if (formData.password.length < MIN_PASSWORD_LENGTH) {
+      newErrors.password = t("validation.passwordMin", { count: MIN_PASSWORD_LENGTH });
     }
 
     if (!formData.confirmPassword) {
-      newErrors.confirmPassword = "Please confirm your password";
+      newErrors.confirmPassword = t("validation.confirmPasswordRequired");
     } else if (formData.confirmPassword !== formData.password) {
-      newErrors.confirmPassword = "Passwords do not match";
+      newErrors.confirmPassword = t("validation.passwordsDontMatch");
     }
 
-    if (!formData.termAndCondition) {
-      newErrors.termAndCondition = "Please accept the terms and conditions";
-    }
-
-    if (!formData.privacyPolicy) {
-      newErrors.privacyPolicy = "Please accept the privacy policy";
+    if (!formData.acceptedLegal) {
+      newErrors.acceptedLegal = t("validation.acceptLegal");
     }
 
     setErrors(newErrors);
@@ -124,6 +150,8 @@ const SignUp: React.FC = () => {
       ...formData,
       fullName: formData.fullName.trim(),
       email: formData.email.trim(),
+      termAndCondition: formData.acceptedLegal,
+      privacyPolicy: formData.acceptedLegal,
       accountType,
     });
   };
@@ -141,228 +169,166 @@ const SignUp: React.FC = () => {
   };
 
   const handleAccountTypeChange = (value: AccountType) => {
-    setSearchParams({ account_type: value });
+    setSearchParams((current) => {
+      current.set("account_type", value);
+      return current;
+    });
   };
 
   const isLoading = signupMutation.isPending;
+  const legalAudience = audienceForAccountType(accountType);
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8 pt-24 sm:pt-28">
-      <div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-6 sm:p-8">
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-semibold text-gray-900">
-            Sign up for an account
-          </h1>
-          <p className="text-gray-600 mt-2 text-sm">
-            Create your MedBook account to continue.
+    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 pt-20 pb-6">
+      <div className="bg-white rounded-3xl shadow-xl w-full max-w-lg p-5 sm:p-7">
+        <div className="text-center mb-4">
+          <h1 className="text-2xl font-semibold text-gray-900">{t("auth.signUp.title")}</h1>
+          <p className="text-gray-600 mt-1 text-sm">
+            {t("auth.signUp.haveAccount")}{" "}
+            <Link to={keepNext("/signin")} className="text-blue-600 font-medium hover:underline">
+              {t("auth.signUp.signIn")}
+            </Link>
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-gray-100 p-1 mb-6">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-gray-100 p-1 mb-4">
           <button
             type="button"
             onClick={() => handleAccountTypeChange("PATIENT")}
-            className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all ${
+            className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-all ${
               accountType === "PATIENT"
                 ? "bg-white text-blue-600 shadow-sm"
                 : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            <User size={17} />
-            Patient
+            <User size={16} />
+            {t("auth.signUp.patient")}
           </button>
           <Link
             to="/list-your-clinic"
-            className="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/50 transition-all"
+            className="flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/50 transition-all"
           >
-            <Building2 size={17} className="text-emerald-600" />
-            Clinic Owner
+            <Building2 size={16} className="text-emerald-600" />
+            {t("auth.signUp.clinicOwner")}
           </Link>
         </div>
 
         {accountType === "CLINIC_OWNER" && (
-          <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs">
-            <p className="font-bold text-sm mb-1">Looking to list your clinic?</p>
-            <p className="text-emerald-700 mb-2">
-              Clinic owners register through our unified healthcare onboarding portal with facility verification.
-            </p>
-            <Link
-              to="/list-your-clinic"
-              className="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:underline"
-            >
-              Go to Clinic Onboarding & Listing →
+          <p className="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-800">
+            {t("auth.signUp.clinicOwnerNotice")}{" "}
+            <Link to="/list-your-clinic" className="font-bold hover:underline">
+              {t("auth.signUp.listYourClinic")}
             </Link>
-          </div>
+          </p>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Full Name
-            </label>
-            <input
-              type="text"
-              name="fullName"
-              value={formData.fullName}
-              onChange={handleChange}
-              placeholder="Enter your full name"
-              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                errors.fullName ? "border-red-500" : "border-gray-300"
-              }`}
-            />
-            {errors.fullName && (
-              <p className="text-red-500 text-xs mt-1">{errors.fullName}</p>
-            )}
+        <form onSubmit={handleSubmit} className="space-y-3" noValidate>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <FormField label={t("common.fullName")} error={errors.fullName}>
+              {(id) => (
+                <input
+                  id={id}
+                  type="text"
+                  name="fullName"
+                  autoComplete="name"
+                  value={formData.fullName}
+                  onChange={handleChange}
+                  placeholder={t("auth.signUp.fullNamePlaceholder")}
+                  className={inputClassName(!!errors.fullName)}
+                />
+              )}
+            </FormField>
+            <FormField label={t("common.emailAddress")} error={errors.email}>
+              {(id) => (
+                <input
+                  id={id}
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder={t("auth.signUp.emailPlaceholder")}
+                  className={inputClassName(!!errors.email)}
+                />
+              )}
+            </FormField>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email Address
-            </label>
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Enter your email address"
-              className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${
-                errors.email ? "border-red-500" : "border-gray-300"
-              }`}
-            />
-            {errors.email && (
-              <p className="text-red-500 text-xs mt-1">{errors.email}</p>
-            )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <FormField label={t("common.password")} error={errors.password}>
+              {(id) => (
+                <PasswordInput
+                  id={id}
+                  name="password"
+                  autoComplete="new-password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder={t("auth.signUp.passwordPlaceholder")}
+                  hasError={!!errors.password}
+                />
+              )}
+            </FormField>
+            <FormField label={t("auth.signUp.confirmPassword")} error={errors.confirmPassword}>
+              {(id) => (
+                <PasswordInput
+                  id={id}
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  placeholder={t("auth.signUp.confirmPasswordPlaceholder")}
+                  hasError={!!errors.confirmPassword}
+                />
+              )}
+            </FormField>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Enter your password"
-                className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all pr-12 ${
-                  errors.password ? "border-red-500" : "border-gray-300"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-              </button>
-            </div>
-            {errors.password && (
-              <p className="text-red-500 text-xs mt-1">{errors.password}</p>
-            )}
-          </div>
+          <LegalConsentCheckbox
+            audience={legalAudience}
+            checked={formData.acceptedLegal}
+            onChange={(checked) => {
+              setFormData((prev) => ({ ...prev, acceptedLegal: checked }));
+              setErrors((prev) => ({ ...prev, acceptedLegal: undefined }));
+            }}
+            error={errors.acceptedLegal}
+          />
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Confirm Password
-            </label>
-            <div className="relative">
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                placeholder="Confirm your password"
-                className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all pr-12 ${
-                  errors.confirmPassword ? "border-red-500" : "border-gray-300"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                aria-label={
-                  showConfirmPassword
-                    ? "Hide confirm password"
-                    : "Show confirm password"
-                }
-              >
-                {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-              </button>
-            </div>
-            {errors.confirmPassword && (
-              <p className="text-red-500 text-xs mt-1">
-                {errors.confirmPassword}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-3 pt-2">
-            <label className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                name="privacyPolicy"
-                checked={formData.privacyPolicy}
-                onChange={handleChange}
-                className="mt-1 w-4 h-4 accent-blue-600 border-gray-300 rounded"
-              />
-              <span className="text-sm text-gray-600">
-                I agree to the{" "}
-                <a href="#" className="text-blue-600 hover:underline">
-                  Privacy Policy
-                </a>
-              </span>
-            </label>
-            {errors.privacyPolicy && (
-              <p className="text-red-500 text-xs">{errors.privacyPolicy}</p>
-            )}
-
-            <label className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                name="termAndCondition"
-                checked={formData.termAndCondition}
-                onChange={handleChange}
-                className="mt-1 w-4 h-4 accent-blue-600 border-gray-300 rounded"
-              />
-              <span className="text-sm text-gray-600">
-                I agree to the{" "}
-                <a href="#" className="text-blue-600 hover:underline">
-                  Terms and Conditions
-                </a>
-              </span>
-            </label>
-            {errors.termAndCondition && (
-              <p className="text-red-500 text-xs">{errors.termAndCondition}</p>
-            )}
-          </div>
-
-          {signupMutation.isError && (
-            <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">
-              {getErrorMessage(signupMutation.error)}
+          {signupMutation.isError && !serverFieldError && (
+            <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">
+              {getErrorMessage(signupMutation.error, t("auth.signUp.failed"))}
             </p>
           )}
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-blue-400 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-2xl transition-all duration-200 flex items-center justify-center text-base"
+            className="w-full bg-blue-500 hover:bg-blue-600 disabled:bg-blue-400 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-2xl transition-all duration-200 flex items-center justify-center"
           >
             {isLoading ? (
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
-              "Sign Up"
+              t("auth.signUp.submit")
             )}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-600 mt-6">
-          Already have an account?{" "}
-          <Link to="/signin" className="text-black font-medium hover:underline">
-            Sign in
-          </Link>
-        </p>
+        {/* Alternative to the form; kept compact so the whole page fits on screen. */}
+        {accountType === "PATIENT" && (
+          <>
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-200" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-white px-3 text-gray-500">{t("common.or")}</span>
+              </div>
+            </div>
+            <GoogleSignInButton accountType="PATIENT" text="signup_with" />
+            <p className="mt-2 text-center text-[11px] leading-snug text-gray-500">
+              <Trans i18nKey="auth.signUp.googleConsent" components={{ legal: <LegalLinks audience={legalAudience} /> }} />
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,14 @@
-export default function ConnectPlatform() {
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import type { Landing } from "../../../lib/landingApi";
+import { useRoleLink } from "../../../lib/roleLink";
+
+/** For clinic owners, so signed-in patients and admins don't see it. */
+export default function ConnectPlatform({ banner }: { banner: NonNullable<Landing["banner"]> }) {
+  const { t } = useTranslation();
+  const roleLink = useRoleLink();
+  if (!roleLink || roleLink.id === "myBookings") return null;
+
   return (
     <section className="w-full  px-6 bg-white">
       <div className="max-w-7xl mx-auto">
@@ -12,26 +22,23 @@ export default function ConnectPlatform() {
           <div className="relative z-10">
             {/* Small top text */}
             <p className="text-sm font-medium tracking-widest mb-3 opacity-90">
-              Connect With Our Platform
+              {banner.label}
             </p>
 
             {/* Main Heading */}
             <h2 className="text-4xl md:text-5xl font-bold leading-tight mb-6">
-              Are You Clinic Owners? This Is for You
+              {banner.title}
             </h2>
 
             {/* Description */}
             <p className="max-w-2xl mx-auto text-lg md:text-xl opacity-90 leading-relaxed mb-10">
-              Serve international patients with ease, increase your bookings, <br className="hidden md:block" />
-              and help more people access your services
+              {banner.text}
             </p>
 
             {/* Button */}
-            <button 
-              className="bg-primary hover:bg-primary/80 transition-colors text-white font-semibold text-base px-8 py-3.5 rounded-md shadow-md hover:shadow-lg active:scale-95"
-            >
-              List your clinic
-            </button>
+            <Link to={roleLink.to} className="inline-block bg-primary hover:bg-primary/80 transition-colors text-white font-semibold text-base px-8 py-3.5 rounded-md shadow-md hover:shadow-lg active:scale-95">
+              {t(`nav.${roleLink.id}`)}
+            </Link>
           </div>
         </div>
       </div>

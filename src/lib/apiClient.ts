@@ -1,3 +1,5 @@
+import i18n, { currentLanguage } from "../i18n";
+
 const getResolvedBaseUrl = (): string => {
   const raw = import.meta.env.VITE_API_BASE_URL;
   // If undefined, empty, or pointing to old dead domain, fallback to "/api"
@@ -46,37 +48,23 @@ export class ApiClientError extends Error {
   }
 }
 
-export const extractErrorMessage = (
-  body: ApiErrorBody | string | null | undefined,
-  status?: number,
-  fallback = "Something went wrong. Please try again."
-): string => {
-  if (!body) {
-    if (status === 400) return "Invalid request. Please check your information and try again.";
-    if (status === 401) return "Invalid credentials or session expired. Please try again.";
-    if (status === 404) return "Requested API endpoint not found (404). Please ensure the dev server proxy is active.";
-    if (status === 403) return "Access forbidden (403). Please verify your account permissions.";
-    if (status === 405) return "Method not allowed (405). The server rejected this HTTP method.";
-    if (status && status >= 500) return `Backend service temporarily unavailable (${status}). Please try again shortly.`;
-    return fallback;
-  }
+/** When the server sends no readable message. */
+const statusMessage = (status?: number): string => {
+  if (status === 401) return i18n.t("errors.session");
+  if (status === 403) return i18n.t("errors.forbidden");
+  if (status === 404) return i18n.t("errors.notFound");
+  if (status && status >= 500) return i18n.t("errors.server");
+  if (status === 400) return i18n.t("errors.invalid");
+  return i18n.t("errors.unexpected");
+};
 
+export const extractErrorMessage = (body: ApiErrorBody | string | null | undefined, status?: number): string => {
   if (typeof body === "string") {
     const text = body.trim();
-    if (text.includes("<html") || text.includes("<!DOCTYPE")) {
-      if (status === 200) {
-        return "API endpoint returned an HTML page instead of JSON. Please ensure the dev server proxy is active.";
-      }
-      if (status === 404) return "Requested API endpoint not found (404). Please verify the server connection.";
-      if (status === 403) return "Access forbidden (403).";
-      if (status === 405) return "Method not allowed (405). The server rejected this HTTP method.";
-      if (status && status >= 500) return `Backend service temporarily unavailable (${status}).`;
-      return "Backend service returned an invalid HTML response. Please verify the API proxy.";
-    }
-    return text || fallback;
+    return text && !/<html|<!doctype/i.test(text) ? text : statusMessage(status);
   }
 
-  if (typeof body === "object") {
+  if (body) {
     if (body.message && typeof body.message === "string" && body.message.trim()) {
       return body.message;
     }
@@ -116,13 +104,7 @@ export const extractErrorMessage = (
     }
   }
 
-  if (status === 400) return "Invalid request. Please check your information and try again.";
-  if (status === 401) return "Invalid credentials or session expired. Please try again.";
-  if (status === 404) return "Requested API endpoint not found (404).";
-  if (status === 403) return "Access forbidden (403).";
-  if (status && status >= 500) return `Backend service temporarily unavailable (${status}).`;
-
-  return fallback;
+  return statusMessage(status);
 };
 
 type TokenRefreshHandler = () => Promise<string | null>;
@@ -180,8 +162,11 @@ const executeFetch = async <T>(
   retryFn?: (newToken: string) => Promise<T>
 ): Promise<T> => {
   let response: Response;
+  // Tell the backend which language the user chose (messages, emails).
+  const headers = new Headers(init.headers);
+  if (!headers.has("Accept-Language")) headers.set("Accept-Language", currentLanguage());
   try {
-    response = await fetch(url, init);
+    response = await fetch(url, { ...init, headers });
   } catch (fetchErr) {
     const errText = fetchErr instanceof Error ? fetchErr.message : String(fetchErr);
     if (
@@ -189,10 +174,7 @@ const executeFetch = async <T>(
       errText.includes("NetworkError") ||
       errText.includes("fetch failed")
     ) {
-      throw new ApiClientError(
-        "Unable to connect to the backend server. Please verify your network and ensure the local dev server is running.",
-        undefined
-      );
+      throw new ApiClientError(i18n.t("errors.network"));
     }
     throw fetchErr;
   }
@@ -220,15 +202,30 @@ const executeFetch = async <T>(
       return {} as T;
     }
     if (rawText && (rawText.includes("<!DOCTYPE") || rawText.includes("<html"))) {
-      throw new ApiClientError(
-        "API endpoint returned an HTML page instead of JSON. Please verify that the API proxy is running.",
-        response.status
-      );
+      throw new ApiClientError(statusMessage(response.status), response.status);
     }
     throw new ApiClientError(extractErrorMessage(rawText || null, response.status), response.status);
   }
 
   return body as T;
+};
+
+/** A file the signed-in user may download, e.g. an invoice PDF. */
+export const apiGetFile = async (path: string, options?: RequestOptions): Promise<Blob> => {
+  const headers = new Headers({ "Accept-Language": currentLanguage() });
+  if (options?.accessToken) headers.set("Authorization", `Bearer ${options.accessToken}`);
+  const response = await fetch(normalizeUrl(path), { headers }).catch(() => {
+    throw new ApiClientError(i18n.t("errors.network"));
+  });
+  if (response.status === 401 && options?.accessToken && !options._isRetry) {
+    const newToken = await handleTokenRefresh();
+    if (newToken) return apiGetFile(path, { ...options, accessToken: newToken, _isRetry: true });
+  }
+  if (!response.ok) {
+    const { data, rawText } = await parseResponseBody<ApiErrorBody>(response);
+    throw new ApiClientError(extractErrorMessage(data ?? rawText, response.status), response.status);
+  }
+  return response.blob();
 };
 
 export const apiGet = async <T>(
@@ -347,25 +344,6 @@ export const apiPutJson = async <T>(
     },
     options,
     (newToken) => apiPutJson<T>(path, data, { ...options, accessToken: newToken, _isRetry: true })
-  );
-};
-
-export const apiPatchForm = async <T>(
-  path: string,
-  formData: FormData,
-  options?: RequestOptions
-): Promise<T> => {
-  return executeFetch<T>(
-    normalizeUrl(path),
-    {
-      method: "PATCH",
-      headers: options?.accessToken
-        ? { Authorization: `Bearer ${options.accessToken}` }
-        : undefined,
-      body: formData,
-    },
-    options,
-    (newToken) => apiPatchForm<T>(path, formData, { ...options, accessToken: newToken, _isRetry: true })
   );
 };
 

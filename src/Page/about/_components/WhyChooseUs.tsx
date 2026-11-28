@@ -1,39 +1,16 @@
+import { useTranslation } from "react-i18next";
 import award from "../../../../public/Icon/awardSmall.svg";
 import doctorImage from "../../../../public/Images/why_choose_us.png";
 import type { AboutWhyChooseUs } from "../../../lib/aboutApi";
 
-const features = [
-  {
-    icon: award,
-    title: "Verified & Safe Clinics",
-    description:
-      "Every clinic on our platform is certified, trusted, and meets strict medical standards—ensuring safe treatment every time.",
-  },
-  {
-    icon: award,
-    title: "Easy, Fast Booking",
-    description:
-      "From searching to confirming your appointment, the entire process is smooth, quick, and user-friendly.",
-  },
-  {
-    icon: award,
-    title: "Global Coverage",
-    description:
-      "Access clinics across multiple countries, making medical travel simple, secure, and worry-free no matter where you go.",
-  },
-  {
-    icon: award,
-    title: "Transparent Information",
-    description:
-      "Clear pricing, honest reviews, and complete clinic details—so patients always know exactly what to expect.",
-  },
-];
+const FEATURES = ["safe", "easy", "global", "transparent"] as const;
 
 type WhyChooseUsProps = {
   items?: AboutWhyChooseUs[];
 };
 
 const WhyChooseUs = ({ items }: WhyChooseUsProps) => {
+  const { t } = useTranslation();
   const displayFeatures =
     items && items.length > 0
       ? items
@@ -44,18 +21,18 @@ const WhyChooseUs = ({ items }: WhyChooseUsProps) => {
             title: item.title,
             description: item.description,
           }))
-      : features;
+      : FEATURES.map((name) => ({ icon: award, title: t(`about.why.${name}.title`), description: t(`about.why.${name}.text`) }));
 
   return (
     <section className="w-full py-12 sm:py-14 md:py-16 px-4 sm:px-6 bg-white">
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-10 md:gap-12">
-        
+
         {/* Left — Doctor Image */}
         <div className="flex-shrink-0 w-full md:w-[480px]">
           <div className="relative w-full h-[300px] sm:h-[420px] md:h-[580px] rounded-2xl overflow-hidden">
             <img
               src={doctorImage}
-              alt="Doctor"
+              alt=""
               className="object-cover"
             />
           </div>
@@ -63,8 +40,8 @@ const WhyChooseUs = ({ items }: WhyChooseUsProps) => {
 
         {/* Right — Content */}
         <div className="flex-1 w-full">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-6 md:mb-8 text-center md:text-left">
-            Why Choose Us
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-6 md:mb-8 text-center md:text-start">
+            {t("about.whyTitle")}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
@@ -77,7 +54,7 @@ const WhyChooseUs = ({ items }: WhyChooseUsProps) => {
                 <div className="w-10 h-10 flex items-center justify-center flex-shrink-0">
                   <img
                     src={feature.icon}
-                    alt={feature.title}
+                    alt=""
                     width={40}
                     height={40}
                   />

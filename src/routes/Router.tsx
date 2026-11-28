@@ -15,15 +15,14 @@ import ForgotPassword from "../Page/auth/ForgotPassword";
 import ResetPassword from "../Page/auth/ResetPassword";
 import ClinicDetails from "../Page/ClinicDetails";
 import BookingPage from "../Page/clinicBooking";
+import BookingDetailsPage from "../Page/booking";
 import UserAccount from "../Page/userAccount";
 import ClinicDashboard from "../Page/clinicDashboard";
 import ResourcePage from "../Page/resources";
-import { resourceLinks } from "../Page/resources/resourceData";
+import NotFound from "../components/common/NotFound";
 import LoadingFallback from "../components/common/LoadingFallback";
 import RouteErrorBoundary from "../components/common/RouteErrorBoundary";
 import ProtectedRoute from "../components/common/ProtectedRoute";
-import BillingSuccess from "../Page/billing/BillingSuccess";
-import BillingCancel from "../Page/billing/BillingCancel";
 
 /* -------------------- ROUTER -------------------- */
 const router = createBrowserRouter([
@@ -144,14 +143,6 @@ const router = createBrowserRouter([
           </Suspense>
         ),
       },
-      ...resourceLinks.map(({ to }) => ({
-        path: to,
-        element: (
-          <Suspense fallback={<LoadingFallback />}>
-            <ResourcePage />
-          </Suspense>
-        ),
-      })),
       {
         path: "/clinic-details/:slug",
         element: (
@@ -180,7 +171,7 @@ const router = createBrowserRouter([
         path: "/user-account",
         element: (
           <Suspense fallback={<LoadingFallback />}>
-            <ProtectedRoute allowedRoles={["PATIENT", "CLINIC_OWNER"]}>
+            <ProtectedRoute>
               <UserAccount />
             </ProtectedRoute>
           </Suspense>
@@ -197,21 +188,25 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: "/billing/success",
+        path: "/booking/:id",
         element: (
           <Suspense fallback={<LoadingFallback />}>
-            <BillingSuccess />
+            <ProtectedRoute>
+              <BookingDetailsPage />
+            </ProtectedRoute>
           </Suspense>
         ),
       },
+      // Pages made in the admin. A new path above also belongs in the backend's RESERVED_SLUGS (apps/cms/models.py).
       {
-        path: "/billing/cancel",
+        path: "/:slug",
         element: (
           <Suspense fallback={<LoadingFallback />}>
-            <BillingCancel />
+            <ResourcePage />
           </Suspense>
         ),
       },
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);

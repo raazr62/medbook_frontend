@@ -1,4 +1,5 @@
 import { Target, Eye } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { AboutMissionVision } from "../../../lib/aboutApi";
 
 const img1 = "/Images/our_mission.png";
@@ -8,25 +9,14 @@ type MissionVisionProps = {
   items?: AboutMissionVision[];
 };
 
-const fallbackMission = {
-  title: "Our Mission",
-  description:
-    "Our mission is to make quality healthcare accessible to patients around the world while helping clinics reach their full potential. We aim to simplify the process of finding, booking, and receiving medical care across borders, removing stress and uncertainty from international patient travel. We are committed to supporting healthcare providers by connecting them with patients who need their expertise, helping clinics grow sustainably, and ensuring that every patient receives timely, reliable, and compassionate care.",
-  image: img1,
-};
-
-const fallbackVision = {
-  title: "Our Vision",
-  description:
-    "To become the world's leading platform that seamlessly connects patients and clinics across borders, making quality healthcare accessible to everyone, everywhere. We envision a future where seeking medical care internationally is simple, transparent, and stress-free. Our goal is to empower clinics to expand their reach, grow sustainably, and provide exceptional care to patients from around the globe. At the same time, we aim to give patients confidence, convenience, and peace of mind when accessing the healthcare they need.",
-  image: img2,
-};
-
 const MissionVision = ({ items }: MissionVisionProps) => {
-  const mission =
-    items?.find((item) => item.section_type === "mission") ?? fallbackMission;
-  const vision =
-    items?.find((item) => item.section_type === "vision") ?? fallbackVision;
+  const { t } = useTranslation();
+  const mission = items?.find((item) => item.section_type === "mission") ?? {
+    title: t("about.missionTitle"), description: t("about.missionText"), image: img1,
+  };
+  const vision = items?.find((item) => item.section_type === "vision") ?? {
+    title: t("about.visionTitle"), description: t("about.visionText"), image: img2,
+  };
 
   return (
     <section className="w-full  px-6 bg-white">
