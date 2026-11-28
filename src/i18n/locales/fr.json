@@ -363,7 +363,8 @@
         "services": "Services et prix",
         "availability": "Disponibilités",
         "documents": "Licence et documents",
-        "setting": "Réglages"
+        "setting": "Réglages",
+        "billing": "Commission et facturation"
       }
     },
     "form": {
@@ -906,6 +907,88 @@
         "mistake": "Réservé par erreur",
         "other": "Autre raison"
       }
+    }
+  },
+  "billing": {
+    "title": "Commission et facturation",
+    "intro": "La plateforme facture {{rate}} % du prix du traitement de chaque réservation terminée. Chaque lundi, vous recevez une facture pour la semaine précédente.",
+    "loadFailed": "Impossible de charger la facturation. Veuillez réessayer.",
+    "suspended": "Votre clinique est masquée dans la recherche et ne reçoit plus de nouvelles réservations, car une facture est en retard. Les réservations existantes ne sont pas concernées. Payez la facture et les patients pourront réserver à nouveau en quelques minutes.",
+    "overdue": "Une facture est en retard. Payez-la avant le {{date}} pour rester visible pour les patients.",
+    "open": "Aller à la facturation",
+    "timeNote": "Les dates et heures sont affichées dans votre fuseau horaire.",
+    "pdf": "Télécharger le PDF",
+    "stats": {
+      "outstanding": "À payer",
+      "unpaid": "Factures impayées : {{count}}",
+      "nextDue": "Prochaine échéance",
+      "none": "Rien à payer",
+      "rate": "Taux de commission",
+      "notInvoiced": "Pas encore facturé",
+      "generated": "Commission à ce jour",
+      "paid": "Payé à ce jour"
+    },
+    "invoices": {
+      "title": "Factures",
+      "empty": "Pas encore de facture",
+      "emptyText": "Votre première facture arrive le lundi qui suit votre première réservation terminée.",
+      "period": "Traitements {{start}} – {{end}}",
+      "due": "Échéance {{date}}",
+      "paidOn": "Payée le {{date}}"
+    },
+    "stage": {
+      "open": "Ouverte",
+      "overdue": "En retard",
+      "late": "Clinique masquée",
+      "paid": "Payée",
+      "cancelled": "Annulée"
+    },
+    "upcoming": {
+      "title": "Prochaine facture",
+      "text": "Réservations terminées pas encore facturées. Les totaux inférieurs à {{minimum}} passent à la semaine suivante."
+    },
+    "line": {
+      "booking": "Réservation",
+      "completed": "Terminée",
+      "sessions": "Séances",
+      "treatment": "Traitement",
+      "rate": "Taux",
+      "commission": "Commission"
+    },
+    "details": {
+      "issued": "Émise",
+      "due": "Échéance",
+      "graceEnds": "Clinique masquée après",
+      "paid": "Payée",
+      "treatments": "Traitements (payés à vous)",
+      "commission": "Commission",
+      "adjustments": "Ajustements",
+      "total": "Total",
+      "adjustmentsTitle": "Ajustements"
+    },
+    "pay": {
+      "button": "Payer maintenant",
+      "confirmTitle": "Payer la facture {{number}}",
+      "confirmText": "Vous payez {{amount}} sur la page de paiement sécurisée de Stripe. Vos données de carte n'arrivent jamais sur notre site.",
+      "confirm": "Continuer vers le paiement",
+      "back": "Retour",
+      "starting": "Ouverture de la page de paiement…",
+      "confirming": "Stripe a reçu votre paiement. Nous le confirmons, cela prend quelques secondes…",
+      "slow": "La confirmation n'est pas encore arrivée. Si vous avez payé, la facture est mise à jour dans l'heure. Ne payez pas une seconde fois.",
+      "done": "Merci ! La facture {{number}} est payée.",
+      "cancelled": "Le paiement a été annulé. Rien n'a été débité.",
+      "failed": "Impossible d'ouvrir la page de paiement. Veuillez réessayer."
+    },
+    "payments": {
+      "title": "Historique des paiements",
+      "empty": "Aucun paiement pour l'instant."
+    },
+    "paymentStatus": {
+      "pending": "En attente",
+      "succeeded": "Payé",
+      "failed": "Échoué",
+      "cancelled": "Annulé",
+      "expired": "Expiré"
     }
   },
   "resources": {

@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
-import { Building2, CalendarCheck, Clock, FileText, Images, LayoutDashboard, MapPin, Settings, Star, Stethoscope } from "lucide-react";
+import { Building2, CalendarCheck, Clock, FileText, Images, LayoutDashboard, MapPin, Receipt, Settings, Star, Stethoscope } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ReviewList from "../../components/clinic/ReviewList";
+import { useBillingOverview } from "../../lib/billingApi";
 import { useBookings } from "../../lib/bookingApi";
 import { useMyClinic, type MyClinic } from "../../lib/clinicPortalApi";
 import { errorMessage } from "../../lib/errorMessage";
 import ClinicAppointments from "./_components/clinic/ClinicAppointments";
 import ClinicAvailability from "./_components/clinic/ClinicAvailability";
+import ClinicBilling from "./_components/clinic/ClinicBilling";
 import ClinicDocuments from "./_components/clinic/ClinicDocuments";
 import ClinicLocation from "./_components/clinic/ClinicLocation";
 import ClinicOverview from "./_components/clinic/ClinicOverview";
@@ -22,6 +24,7 @@ import Setting from "./_components/Setting";
 const TABS = [
   { id: "overview", icon: LayoutDashboard },
   { id: "appointments", icon: CalendarCheck },
+  { id: "billing", icon: Receipt },
   { id: "reviews", icon: Star },
   { id: "profile", icon: Building2 },
   { id: "location", icon: MapPin },
@@ -48,6 +51,8 @@ function Portal({ clinic }: { clinic: MyClinic }) {
   }, [tab]);
 
   const bookings = useBookings();
+  const billing = useBillingOverview();
+  const isSuspended = billing.data?.status === "suspended";
 
   // The owner's own bookings as a patient elsewhere don't belong here.
   const appointments = (bookings.data?.data ?? []).filter((item) => item.clinic === clinic.profile.id);
@@ -66,12 +71,19 @@ function Portal({ clinic }: { clinic: MyClinic }) {
         <ReviewBar clinic={clinic} onOpen={() => setTab("overview")} />
       )}
 
+      {isSuspended && tab !== "billing" && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <p className="min-w-0 flex-1">{t("billing.suspended")}</p>
+          <Button tone="danger" onClick={() => setTab("billing")}>{t("billing.open")}</Button>
+        </div>
+      )}
+
       <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:gap-8">
         <nav aria-label={t("clinic.portal.menu")} className="shrink-0 lg:w-60">
           <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-3xl lg:border lg:border-gray-100 lg:bg-white lg:p-2 lg:shadow-xs">
             {TABS.map(({ id, icon: Icon }) => {
               const isActive = tab === id;
-              const badge = id === "appointments" ? summary?.pending ?? 0 : 0;
+              const badge = id === "appointments" ? summary?.pending ?? 0 : id === "billing" ? billing.data?.unpaid_invoices ?? 0 : 0;
               return (
                 <li key={id} className="shrink-0">
                   <button
@@ -106,6 +118,7 @@ function Portal({ clinic }: { clinic: MyClinic }) {
             ) : (
               <ClinicAppointments appointments={appointments} summary={summary} startOpen={linkedBooking} />
             ))}
+          {tab === "billing" && <ClinicBilling />}
           {tab === "reviews" && (
             <Card title={t("reviews.title")} text={t("reviews.portalText")}>
               <ReviewList clinicId="me" />

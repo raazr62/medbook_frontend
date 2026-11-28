@@ -362,7 +362,8 @@
         "services": "服务与价格",
         "availability": "可预约时间",
         "documents": "执照与文件",
-        "setting": "设置"
+        "setting": "设置",
+        "billing": "佣金与账单"
       }
     },
     "form": {
@@ -898,6 +899,88 @@
         "mistake": "误操作预约",
         "other": "其他原因"
       }
+    }
+  },
+  "billing": {
+    "title": "佣金与账单",
+    "intro": "平台按每笔已完成预订治疗价格的 {{rate}}% 收取佣金。每周一您会收到上一周的一张账单。",
+    "loadFailed": "无法加载账单，请重试。",
+    "suspended": "由于有账单逾期，您的诊所已在搜索中隐藏，也无法接收新预订。现有预订不受影响。支付账单后，几分钟内患者即可再次预订。",
+    "overdue": "有账单已逾期。请在 {{date}} 前支付，以继续向患者展示。",
+    "open": "前往账单",
+    "timeNote": "日期和时间按您所在时区显示。",
+    "pdf": "下载 PDF",
+    "stats": {
+      "outstanding": "待支付",
+      "unpaid": "未付账单：{{count}}",
+      "nextDue": "下次付款截止",
+      "none": "无待付款项",
+      "rate": "佣金比例",
+      "notInvoiced": "尚未开票",
+      "generated": "累计佣金",
+      "paid": "累计已付"
+    },
+    "invoices": {
+      "title": "账单",
+      "empty": "暂无账单",
+      "emptyText": "首次完成预订后的那个周一，您会收到第一张账单。",
+      "period": "治疗 {{start}} – {{end}}",
+      "due": "截止 {{date}}",
+      "paidOn": "已于 {{date}} 支付"
+    },
+    "stage": {
+      "open": "未付",
+      "overdue": "已逾期",
+      "late": "诊所已隐藏",
+      "paid": "已付",
+      "cancelled": "已作废"
+    },
+    "upcoming": {
+      "title": "下一张账单",
+      "text": "已完成但尚未开票的预订。低于 {{minimum}} 的金额顺延至下一周。"
+    },
+    "line": {
+      "booking": "预订",
+      "completed": "完成日期",
+      "sessions": "次数",
+      "treatment": "治疗费",
+      "rate": "比例",
+      "commission": "佣金"
+    },
+    "details": {
+      "issued": "开具时间",
+      "due": "截止时间",
+      "graceEnds": "此后诊所将被隐藏",
+      "paid": "支付时间",
+      "treatments": "治疗费（已付给您）",
+      "commission": "佣金",
+      "adjustments": "调整",
+      "total": "合计",
+      "adjustmentsTitle": "调整"
+    },
+    "pay": {
+      "button": "立即支付",
+      "confirmTitle": "支付账单 {{number}}",
+      "confirmText": "您将在 Stripe 的安全支付页面支付 {{amount}}。您的银行卡信息不会经过我们的网站。",
+      "confirm": "继续支付",
+      "back": "返回",
+      "starting": "正在打开支付页面…",
+      "confirming": "Stripe 已收到您的付款，我们正在确认，只需几秒钟…",
+      "slow": "尚未收到确认。如果您已付款，账单会在一小时内更新。请勿重复付款。",
+      "done": "谢谢！账单 {{number}} 已支付。",
+      "cancelled": "付款已取消，未扣任何费用。",
+      "failed": "无法打开支付页面，请重试。"
+    },
+    "payments": {
+      "title": "付款记录",
+      "empty": "暂无付款。"
+    },
+    "paymentStatus": {
+      "pending": "等待中",
+      "succeeded": "已支付",
+      "failed": "失败",
+      "cancelled": "已取消",
+      "expired": "已过期"
     }
   },
   "resources": {

@@ -210,6 +210,24 @@ const executeFetch = async <T>(
   return body as T;
 };
 
+/** A file the signed-in user may download, e.g. an invoice PDF. */
+export const apiGetFile = async (path: string, options?: RequestOptions): Promise<Blob> => {
+  const headers = new Headers({ "Accept-Language": currentLanguage() });
+  if (options?.accessToken) headers.set("Authorization", `Bearer ${options.accessToken}`);
+  const response = await fetch(normalizeUrl(path), { headers }).catch(() => {
+    throw new ApiClientError(i18n.t("errors.network"));
+  });
+  if (response.status === 401 && options?.accessToken && !options._isRetry) {
+    const newToken = await handleTokenRefresh();
+    if (newToken) return apiGetFile(path, { ...options, accessToken: newToken, _isRetry: true });
+  }
+  if (!response.ok) {
+    const { data, rawText } = await parseResponseBody<ApiErrorBody>(response);
+    throw new ApiClientError(extractErrorMessage(data ?? rawText, response.status), response.status);
+  }
+  return response.blob();
+};
+
 export const apiGet = async <T>(
   path: string,
   options?: RequestOptions

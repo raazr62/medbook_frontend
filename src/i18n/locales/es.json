@@ -363,7 +363,8 @@
         "services": "Servicios y precios",
         "availability": "Disponibilidad",
         "documents": "Licencia y documentos",
-        "setting": "Ajustes"
+        "setting": "Ajustes",
+        "billing": "Comisión y facturación"
       }
     },
     "form": {
@@ -906,6 +907,88 @@
         "mistake": "Reservé por error",
         "other": "Otro motivo"
       }
+    }
+  },
+  "billing": {
+    "title": "Comisión y facturación",
+    "intro": "La plataforma cobra el {{rate}} % del precio del tratamiento de cada reserva completada. Cada lunes recibe una factura de la semana anterior.",
+    "loadFailed": "No se pudo cargar la facturación. Inténtelo de nuevo.",
+    "suspended": "Su clínica está oculta en las búsquedas y no recibe reservas nuevas porque una factura está vencida. Las reservas existentes no se ven afectadas. Pague la factura y los pacientes podrán reservar de nuevo en pocos minutos.",
+    "overdue": "Una factura está vencida. Páguela antes del {{date}} para seguir visible para los pacientes.",
+    "open": "Ir a facturación",
+    "timeNote": "Las fechas y horas se muestran en su zona horaria.",
+    "pdf": "Descargar PDF",
+    "stats": {
+      "outstanding": "Pendiente",
+      "unpaid": "Facturas sin pagar: {{count}}",
+      "nextDue": "Próximo vencimiento",
+      "none": "Nada pendiente",
+      "rate": "Comisión",
+      "notInvoiced": "Aún sin facturar",
+      "generated": "Comisión hasta ahora",
+      "paid": "Pagado hasta ahora"
+    },
+    "invoices": {
+      "title": "Facturas",
+      "empty": "Aún no hay facturas",
+      "emptyText": "Su primera factura llega el lunes siguiente a su primera reserva completada.",
+      "period": "Tratamientos {{start}} – {{end}}",
+      "due": "Vence el {{date}}",
+      "paidOn": "Pagada el {{date}}"
+    },
+    "stage": {
+      "open": "Abierta",
+      "overdue": "Vencida",
+      "late": "Clínica oculta",
+      "paid": "Pagada",
+      "cancelled": "Anulada"
+    },
+    "upcoming": {
+      "title": "Próxima factura",
+      "text": "Reservas completadas que aún no se han facturado. Los totales inferiores a {{minimum}} pasan a la semana siguiente."
+    },
+    "line": {
+      "booking": "Reserva",
+      "completed": "Completada",
+      "sessions": "Sesiones",
+      "treatment": "Tratamiento",
+      "rate": "Tasa",
+      "commission": "Comisión"
+    },
+    "details": {
+      "issued": "Emitida",
+      "due": "Vence",
+      "graceEnds": "Clínica oculta después de",
+      "paid": "Pagada",
+      "treatments": "Tratamientos (pagados a usted)",
+      "commission": "Comisión",
+      "adjustments": "Ajustes",
+      "total": "Total",
+      "adjustmentsTitle": "Ajustes"
+    },
+    "pay": {
+      "button": "Pagar ahora",
+      "confirmTitle": "Pagar la factura {{number}}",
+      "confirmText": "Pagará {{amount}} en la página de pago segura de Stripe. Los datos de su tarjeta nunca llegan a nuestro sitio web.",
+      "confirm": "Continuar al pago",
+      "back": "Volver",
+      "starting": "Abriendo la página de pago…",
+      "confirming": "Stripe ha recibido su pago. Lo estamos confirmando, tarda unos segundos…",
+      "slow": "La confirmación aún no ha llegado. Si ha pagado, la factura se actualiza en menos de una hora. No vuelva a pagar.",
+      "done": "¡Gracias! La factura {{number}} está pagada.",
+      "cancelled": "Se canceló el pago. No se ha cobrado nada.",
+      "failed": "No se pudo abrir la página de pago. Inténtelo de nuevo."
+    },
+    "payments": {
+      "title": "Historial de pagos",
+      "empty": "Aún no hay pagos."
+    },
+    "paymentStatus": {
+      "pending": "En espera",
+      "succeeded": "Pagado",
+      "failed": "Fallido",
+      "cancelled": "Cancelado",
+      "expired": "Caducado"
     }
   },
   "resources": {

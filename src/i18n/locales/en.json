@@ -363,7 +363,8 @@
         "services": "Services & prices",
         "availability": "Availability",
         "documents": "Licence & documents",
-        "setting": "Settings"
+        "setting": "Settings",
+        "billing": "Commission & Billing"
       }
     },
     "form": {
@@ -906,6 +907,88 @@
         "mistake": "Booked by mistake",
         "other": "Another reason"
       }
+    }
+  },
+  "billing": {
+    "title": "Commission & Billing",
+    "intro": "The platform charges {{rate}}% of the treatment price of each completed booking. Every Monday you receive one invoice for the week before.",
+    "loadFailed": "Billing could not be loaded. Please try again.",
+    "suspended": "Your clinic is hidden from search and new bookings because an invoice is overdue. Existing bookings are not affected. Pay the invoice and patients can book you again within minutes.",
+    "overdue": "An invoice is overdue. Pay it before {{date}} to stay visible to patients.",
+    "open": "Go to billing",
+    "timeNote": "Dates and times are shown in your time zone.",
+    "pdf": "Download PDF",
+    "stats": {
+      "outstanding": "Outstanding",
+      "unpaid": "Unpaid invoices: {{count}}",
+      "nextDue": "Next payment due",
+      "none": "Nothing due",
+      "rate": "Commission rate",
+      "notInvoiced": "Not invoiced yet",
+      "generated": "Commission so far",
+      "paid": "Paid so far"
+    },
+    "invoices": {
+      "title": "Invoices",
+      "empty": "No invoices yet",
+      "emptyText": "Your first invoice arrives on the Monday after your first completed booking.",
+      "period": "Treatments {{start}} – {{end}}",
+      "due": "Due {{date}}",
+      "paidOn": "Paid on {{date}}"
+    },
+    "stage": {
+      "open": "Open",
+      "overdue": "Overdue",
+      "late": "Clinic hidden",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "upcoming": {
+      "title": "Next invoice",
+      "text": "Completed bookings that are not invoiced yet. Totals under {{minimum}} move to the following week."
+    },
+    "line": {
+      "booking": "Booking",
+      "completed": "Completed",
+      "sessions": "Sessions",
+      "treatment": "Treatment",
+      "rate": "Rate",
+      "commission": "Commission"
+    },
+    "details": {
+      "issued": "Issued",
+      "due": "Due",
+      "graceEnds": "Clinic hidden after",
+      "paid": "Paid",
+      "treatments": "Treatments (paid to you)",
+      "commission": "Commission",
+      "adjustments": "Adjustments",
+      "total": "Total",
+      "adjustmentsTitle": "Adjustments"
+    },
+    "pay": {
+      "button": "Pay now",
+      "confirmTitle": "Pay invoice {{number}}",
+      "confirmText": "You pay {{amount}} on Stripe's secure payment page. Your card details never reach our website.",
+      "confirm": "Continue to payment",
+      "back": "Back",
+      "starting": "Opening the payment page…",
+      "confirming": "Stripe has your payment. We are confirming it, this takes a few seconds…",
+      "slow": "The confirmation has not arrived yet. If you paid, the invoice is updated within the hour. Please don't pay again.",
+      "done": "Thank you! Invoice {{number}} is paid.",
+      "cancelled": "The payment was cancelled. Nothing was charged.",
+      "failed": "The payment page could not be opened. Please try again."
+    },
+    "payments": {
+      "title": "Payment history",
+      "empty": "No payments yet."
+    },
+    "paymentStatus": {
+      "pending": "Waiting",
+      "succeeded": "Paid",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
     }
   },
   "resources": {

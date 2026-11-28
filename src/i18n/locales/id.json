@@ -362,7 +362,8 @@
         "services": "Layanan & harga",
         "availability": "Ketersediaan",
         "documents": "Izin & dokumen",
-        "setting": "Pengaturan"
+        "setting": "Pengaturan",
+        "billing": "Komisi & Tagihan"
       }
     },
     "form": {
@@ -898,6 +899,88 @@
         "mistake": "Salah memesan",
         "other": "Alasan lain"
       }
+    }
+  },
+  "billing": {
+    "title": "Komisi & Tagihan",
+    "intro": "Platform mengenakan {{rate}}% dari harga perawatan setiap pemesanan yang selesai. Setiap Senin Anda menerima satu tagihan untuk minggu sebelumnya.",
+    "loadFailed": "Tagihan tidak dapat dimuat. Silakan coba lagi.",
+    "suspended": "Klinik Anda disembunyikan dari pencarian dan tidak menerima pemesanan baru karena ada tagihan yang lewat jatuh tempo. Pemesanan yang sudah ada tidak terpengaruh. Bayar tagihannya dan pasien dapat memesan lagi dalam beberapa menit.",
+    "overdue": "Ada tagihan yang lewat jatuh tempo. Bayar sebelum {{date}} agar tetap terlihat oleh pasien.",
+    "open": "Buka tagihan",
+    "timeNote": "Tanggal dan waktu ditampilkan dalam zona waktu Anda.",
+    "pdf": "Unduh PDF",
+    "stats": {
+      "outstanding": "Belum dibayar",
+      "unpaid": "Tagihan belum dibayar: {{count}}",
+      "nextDue": "Jatuh tempo berikutnya",
+      "none": "Tidak ada tagihan",
+      "rate": "Tarif komisi",
+      "notInvoiced": "Belum ditagihkan",
+      "generated": "Komisi sejauh ini",
+      "paid": "Dibayar sejauh ini"
+    },
+    "invoices": {
+      "title": "Tagihan",
+      "empty": "Belum ada tagihan",
+      "emptyText": "Tagihan pertama Anda datang pada hari Senin setelah pemesanan pertama Anda selesai.",
+      "period": "Perawatan {{start}} – {{end}}",
+      "due": "Jatuh tempo {{date}}",
+      "paidOn": "Dibayar {{date}}"
+    },
+    "stage": {
+      "open": "Terbuka",
+      "overdue": "Lewat jatuh tempo",
+      "late": "Klinik disembunyikan",
+      "paid": "Lunas",
+      "cancelled": "Dibatalkan"
+    },
+    "upcoming": {
+      "title": "Tagihan berikutnya",
+      "text": "Pemesanan selesai yang belum ditagihkan. Total di bawah {{minimum}} dipindahkan ke minggu berikutnya."
+    },
+    "line": {
+      "booking": "Pemesanan",
+      "completed": "Selesai",
+      "sessions": "Sesi",
+      "treatment": "Perawatan",
+      "rate": "Tarif",
+      "commission": "Komisi"
+    },
+    "details": {
+      "issued": "Diterbitkan",
+      "due": "Jatuh tempo",
+      "graceEnds": "Klinik disembunyikan setelah",
+      "paid": "Dibayar",
+      "treatments": "Perawatan (dibayar kepada Anda)",
+      "commission": "Komisi",
+      "adjustments": "Penyesuaian",
+      "total": "Total",
+      "adjustmentsTitle": "Penyesuaian"
+    },
+    "pay": {
+      "button": "Bayar sekarang",
+      "confirmTitle": "Bayar tagihan {{number}}",
+      "confirmText": "Anda membayar {{amount}} di halaman pembayaran aman Stripe. Data kartu Anda tidak pernah sampai ke situs kami.",
+      "confirm": "Lanjut ke pembayaran",
+      "back": "Kembali",
+      "starting": "Membuka halaman pembayaran…",
+      "confirming": "Stripe telah menerima pembayaran Anda. Kami sedang mengonfirmasinya, hanya beberapa detik…",
+      "slow": "Konfirmasi belum masuk. Jika Anda sudah membayar, tagihan diperbarui dalam satu jam. Jangan membayar lagi.",
+      "done": "Terima kasih! Tagihan {{number}} sudah lunas.",
+      "cancelled": "Pembayaran dibatalkan. Tidak ada yang ditagih.",
+      "failed": "Halaman pembayaran tidak dapat dibuka. Silakan coba lagi."
+    },
+    "payments": {
+      "title": "Riwayat pembayaran",
+      "empty": "Belum ada pembayaran."
+    },
+    "paymentStatus": {
+      "pending": "Menunggu",
+      "succeeded": "Lunas",
+      "failed": "Gagal",
+      "cancelled": "Dibatalkan",
+      "expired": "Kedaluwarsa"
     }
   },
   "resources": {
